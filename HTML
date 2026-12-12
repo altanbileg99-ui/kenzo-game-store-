@@ -31,7 +31,7 @@
       placeholder="Бараа хайх...">
   </div>
 
-  <button class="icon-btn" id="cartBtn">🛒</button>
+  <button class="icon-btn" id="cartBtn">🛒 0</button>
 </header>
 
 <main class="wrap">
@@ -100,7 +100,7 @@
 
     <div class="cards" id="productGrid">
       <div class="empty">
-        Бараанууд удахгүй энд харагдана.
+        Бараанууд ачаалж байна...
       </div>
     </div>
   </section>
@@ -123,7 +123,7 @@
 
       <label>
         Үнэ (₮)
-        <input type="number" name="price" required>
+        <input type="number" name="price" min="1" required>
       </label>
 
       <label>
@@ -145,8 +145,7 @@
       </button>
 
       <p class="form-note">
-        Бараа оруулах ажиллагааг JavaScript болон
-        Firebase-тай дараагийн шатанд холбоно.
+        Барааны мэдээлэл Firebase системд хадгалагдана.
       </p>
     </form>
   </section>
@@ -182,7 +181,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 
 </body>
 </html>
+
