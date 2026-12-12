@@ -4,96 +4,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080c16">
-
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="KENZO GAME STORE">
   <title>KENZO GAME STORE</title>
-
   <link rel="stylesheet" href="style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
-
 <body>
 
-<header class="topbar">
+<header class="top">
   <a href="#" class="brand">
-    <span class="brand-mark">K</span>
-    <span>
-      KENZO <b>GAME</b>
-      <small>GAME STORE</small>
-    </span>
+    <span class="logo">K</span>
+    <span><b>KENZO GAME</b><small>GAME STORE</small></span>
   </a>
-
-  <div class="search">
-    🔍
-    <input id="searchInput" type="search"
-      placeholder="Бараа хайх...">
+  <div class="top-actions">
+    <input id="searchInput" type="search" placeholder="🔍 Бараа хайх...">
+    <button class="outline" id="cartBtn">🛒 0</button>
   </div>
-
-  <button class="icon-btn" id="cartBtn">🛒</button>
 </header>
 
 <main class="wrap">
-
   <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">WELCOME TO KENZO</p>
-
-      <h1>
-        YOUR ULTIMATE
-        <em>GAME STORE</em>
-      </h1>
-
-      <p class="muted">
-        PUBG Mobile аккаунт болон тоглоомын
-        бүтээгдэхүүнүүд нэг дор.
-      </p>
-
-      <div class="hero-actions">
-        <a href="#products" class="btn primary">
-          Дэлгүүр үзэх →
-        </a>
-
-        <a href="#sell" class="btn ghost">
-          Бараа зарах
-        </a>
-      </div>
-    </div>
-
-    <div class="hero-art">
-      <div class="orbit o1"></div>
-      <div class="orbit o2"></div>
-      <div class="hero-k">K</div>
-      <div class="hero-tag">KENZO <b>STORE</b></div>
+    <p class="eyebrow">WELCOME TO KENZO</p>
+    <h1>YOUR ULTIMATE <em>GAME STORE</em></h1>
+    <p>PUBG Mobile аккаунт болон тоглоомын бүтээгдэхүүнүүд нэг дор.</p>
+    <div class="hero-actions">
+      <a href="#products" class="primary">Дэлгүүр үзэх →</a>
+      <a href="#sell" class="outline">Бараа зарах</a>
     </div>
   </section>
 
-  <nav class="quick">
-    <a href="#products"><span>🎮</span> Бүгд</a>
-    <a href="#products"><span>🔥</span> PUBG</a>
-    <a href="#products"><span>💎</span> UC</a>
-    <a href="#products"><span>👑</span> Premium</a>
-    <a href="#sell"><span>💰</span> Зарах</a>
+  <nav class="tabs">
+    <a href="#products">🎮 Бүгд</a>
+    <a href="#products">🔥 PUBG</a>
+    <a href="#products">💎 UC</a>
+    <a href="#products">👑 Premium</a>
+    <a href="#sell">💰 Зарах</a>
   </nav>
 
   <section class="deal">
     <div>
       <p class="eyebrow">SPECIAL OFFER</p>
       <h2>KENZO SPECIAL DEAL</h2>
-      <p class="muted">
-        Шилдэг бүтээгдэхүүнүүдийг эндээс.
-      </p>
+      <p class="muted">Шилдэг бүтээгдэхүүнүүдийг эндээс.</p>
     </div>
-
-    <span style="font-size:40px">🔥</span>
+    <span>🔥</span>
   </section>
 
   <section id="products">
-
     <div class="section-head">
       <h2>БҮТЭЭГДЭХҮҮН</h2>
-      <span class="count" id="productCount">0 бараа</span>
+      <span id="productCount">0 бараа</span>
     </div>
 
     <div class="filters" id="categoryFilters">
@@ -103,86 +63,48 @@
       <button class="filter" data-category="premium">Premium</button>
     </div>
 
-    <div class="cards" id="productGrid">
-      <div class="empty">
-        Бараанууд удахгүй энд харагдана.
-      </div>
+    <div class="grid" id="productGrid">
+      <div class="empty">Бараанууд ачаалж байна...</div>
     </div>
-
   </section>
 
-  <section class="sell" id="sell">
-
-    <div>
-      <p class="eyebrow">SELL WITH KENZO</p>
-      <h2>БАРААГАА ЗАРАХ</h2>
-
-      <p class="muted">
-        Өөрийн бүтээгдэхүүнийг KENZO GAME STORE-д
-        байршуулах боломжтой.
-      </p>
-    </div>
+  <section class="panel compact" id="sell">
+    <p class="eyebrow">SELL WITH KENZO</p>
+    <h2>БАРААГАА ЗАРАХ</h2>
+    <p class="muted">Бүтээгдэхүүнээ KENZO GAME STORE-д байршуулах боломжтой.</p>
 
     <form class="form" id="sellForm">
-
-      <label>
-        Барааны нэр
-        <input type="text" name="name" required>
+      <label>Барааны нэр
+        <input type="text" name="name" placeholder="Барааны нэр" required>
       </label>
-
-      <label>
-        Үнэ (₮)
-        <input type="number" name="price" required>
+      <label>Үнэ (₮)
+        <input type="number" name="price" min="1" placeholder="Үнэ" required>
       </label>
-
-      <label>
-        Ангилал
-        <select name="category">
+      <label>Ангилал
+        <select name="category" required>
           <option value="pubg">PUBG</option>
           <option value="uc">UC</option>
           <option value="premium">Premium</option>
         </select>
       </label>
-
-      <label>
-        Зургийн холбоос
-        <input type="url" name="image">
+      <label>Зургийн холбоос
+        <input type="url" name="image" placeholder="https://...">
       </label>
-
-      <button class="btn primary full" type="submit">
-        БАРАА ОРУУЛАХ
-      </button>
-
-      <p class="form-note">
-        Бараа оруулах ажиллагааг JavaScript болон
-        Firebase-тай холбоно.
-      </p>
-
+      <button class="primary full" type="submit">БАРАА ОРУУЛАХ</button>
+      <p class="muted form-note">Бараа оруулах эрхийг админ баталгаажуулна.</p>
     </form>
   </section>
 
-  <section class="trust">
-    <div>
-      <b>🛡️ АЮУЛГҮЙ</b>
-      <span>Худалдааны мэдээлэл</span>
-    </div>
-
-    <div>
-      <b>⚡ ХУРДАН</b>
-      <span>Хялбар захиалга</span>
-    </div>
-
-    <div>
-      <b>👑 KENZO</b>
-      <span>Gaming community</span>
-    </div>
+  <section class="stats">
+    <div><b>🛡️</b><small>Аюулгүй</small></div>
+    <div><b>⚡</b><small>Хурдан</small></div>
+    <div><b>👑</b><small>KENZO</small></div>
   </section>
-
 </main>
 
 <footer>
   <b>KENZO GAME STORE</b>
-  <span>© 2026 KENZO. All rights reserved.</span>
+  <p>© 2026 KENZO. All rights reserved.</p>
 </footer>
 
 <nav class="bottom">
@@ -194,7 +116,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="app.js"></script>
-
+<script type="module" src="app.js"></script>
 </body>
 </html>
+
