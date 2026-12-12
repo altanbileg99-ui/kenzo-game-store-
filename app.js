@@ -1,19 +1,20 @@
 
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
 import {
   getFirestore,
   collection,
-  addDoc,
   onSnapshot,
   query,
   orderBy
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 // FIREBASE ТОХИРГОО
+// Өөрийн өмнөх Firebase тохиргоог хэвээр үлдээнэ.
 const firebaseConfig = {
-  apiKey: "AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",
+  apiKey: "ӨӨРИЙН_API_KEY",
   authDomain: "kenzo-game-store.firebaseapp.com",
-  databaseURL: "https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "kenzo-game-store",
   storageBucket: "kenzo-game-store.firebasestorage.app",
   messagingSenderId: "514135793144",
@@ -24,6 +25,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+// ЭХНИЙ ТОХИРГОО
 const products = [];
 let cart = [];
 let activeCategory = "all";
@@ -36,9 +38,10 @@ const sellForm = document.getElementById("sellForm");
 const cartBtn = document.getElementById("cartBtn");
 const toast = document.getElementById("toast");
 
+// МЭДЭГДЭЛ
 function showToast(message) {
   if (!toast) {
-    console.log(message);
+    alert(message);
     return;
   }
 
@@ -52,6 +55,7 @@ function showToast(message) {
   }, 2500);
 }
 
+// HTML АЮУЛГҮЙ БОЛГОХ
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -62,42 +66,48 @@ function escapeHTML(value) {
   })[char]);
 }
 
+// ҮНЭ ХАРУУЛАХ
 function formatPrice(price) {
   return Number(price).toLocaleString("mn-MN") + " ₮";
 }
 
-// FIRESTORE-ООС БАРАА УНШИХ
+// FIREBASE-ААС БАРАА АВАХ
 function loadProducts() {
   const productsQuery = query(
     collection(db, "products"),
     orderBy("name")
   );
 
-  onSnapshot(productsQuery, snapshot => {
-    products.length = 0;
+  onSnapshot(
+    productsQuery,
+    snapshot => {
+      products.length = 0;
 
-    snapshot.forEach(document => {
-      const data = document.data();
+      snapshot.forEach(document => {
+        const data = document.data();
 
-      if (data.active === false) return;
+        if (data.active === false) return;
 
-      products.push({
-        id: document.id,
-        name: data.name || "Нэргүй бараа",
-        price: Number(data.price || 0),
-        category: data.category || "Бусад",
-        description: data.description || "",
-        image: data.image || ""
+        products.push({
+          id: document.id,
+          name: data.name || "Нэргүй бараа",
+          price: Number(data.price || 0),
+          category: String(data.category || "Бусад").toLowerCase(),
+          description: data.description || "",
+          image: data.image || ""
+        });
       });
-    });
 
-    renderProducts();
-  }, error => {
-    console.error("Firestore алдаа:", error);
-    showToast("Бараа ачаалахад алдаа гарлаа.");
-  });
+      renderProducts();
+    },
+    error => {
+      console.error("Firebase алдаа:", error);
+      showToast("Бараа ачаалахад алдаа гарлаа.");
+    }
+  );
 }
 
+// БАРАА ХАРУУЛАХ
 function renderProducts() {
   if (!productGrid) return;
 
@@ -122,7 +132,9 @@ function renderProducts() {
 
   if (filtered.length === 0) {
     productGrid.innerHTML = `
-      <div class="empty">Одоогоор бараа алга байна.</div>
+      <div class="empty">
+        Одоогоор бараа алга байна.
+      </div>
     `;
     return;
   }
@@ -150,22 +162,25 @@ function renderProducts() {
           ${formatPrice(product.price)}
         </strong>
 
-        <button class="btn primary full add-cart"
+        <button class="primary full add-cart"
           data-id="${escapeHTML(product.id)}">
-          САГСАНД НЭМЭХ
+          🛒 САГСАНД НЭМЭХ
         </button>
       </div>
     </article>
   `).join("");
 }
 
+// ХАЙЛТ
 if (searchInput) {
   searchInput.addEventListener("input", renderProducts);
 }
 
+// АНГИЛАЛ
 if (categoryFilters) {
   categoryFilters.addEventListener("click", event => {
     const button = event.target.closest("[data-category]");
+
     if (!button) return;
 
     activeCategory = button.dataset.category;
@@ -174,13 +189,16 @@ if (categoryFilters) {
       .forEach(item => item.classList.remove("active"));
 
     button.classList.add("active");
+
     renderProducts();
   });
 }
 
+// САГСАНД БАРАА НЭМЭХ
 if (productGrid) {
   productGrid.addEventListener("click", event => {
     const button = event.target.closest(".add-cart");
+
     if (!button) return;
 
     const product = products.find(
@@ -191,16 +209,19 @@ if (productGrid) {
 
     cart.push(product);
     updateCart();
+
     showToast("Бараа сагсанд нэмэгдлээ!");
   });
 }
 
+// САГСНЫ ТОО
 function updateCart() {
   if (cartBtn) {
     cartBtn.textContent = `🛒 ${cart.length}`;
   }
 }
 
+// САГС ХАРАХ
 if (cartBtn) {
   cartBtn.addEventListener("click", () => {
     if (cart.length === 0) {
@@ -209,7 +230,8 @@ if (cartBtn) {
     }
 
     const total = cart.reduce(
-      (sum, item) => sum + Number(item.price), 0
+      (sum, item) => sum + Number(item.price),
+      0
     );
 
     showToast(
@@ -218,44 +240,21 @@ if (cartBtn) {
   });
 }
 
-// FIRESTORE-Д ШИНЭ БАРАА НЭМЭХ
+// БАРАА НЭМЭХ ХЭСЭГ
+// Админ нэвтрэх болон Firestore дүрмийг тохируулсны
+// дараа Firebase-д бараа хадгалахыг идэвхжүүлнэ.
 if (sellForm) {
-  sellForm.addEventListener("submit", async event => {
+  sellForm.addEventListener("submit", event => {
     event.preventDefault();
 
-    const formData = new FormData(sellForm);
-
-    const name = String(formData.get("name") || "").trim();
-    const price = Number(formData.get("price"));
-    const category = String(formData.get("category") || "Бусад");
-    const image = String(formData.get("image") || "").trim();
-
-    if (!name || !Number.isFinite(price) || price <= 0) {
-      showToast("Мэдээллээ зөв оруулна уу.");
-      return;
-    }
-
-    try {
-      await addDoc(collection(db, "products"), {
-        name,
-        price,
-        category,
-        image,
-        active: true,
-        createdAt: new Date()
-      });
-
-      sellForm.reset();
-      showToast("Бараа Firebase-д хадгалагдлаа!");
-    } catch (error) {
-      console.error(error);
-      showToast("Хадгалж чадсангүй. Нэвтрэх эрх болон Firestore дүрмийг шалгана уу.");
-    }
+    showToast(
+      "Бараа нэмэхийн тулд админ нэвтрэх эрхийг тохируулах шаардлагатай."
+    );
   });
 }
 
+// ЭХЛҮҮЛЭХ
 loadProducts();
 updateCart();
 
-console.log("KENZO GAME STORE Firebase-тай холбогдлоо!");
-
+console.log("KENZO GAME STORE эхэллээ!");
