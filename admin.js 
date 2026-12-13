@@ -1,53 +1,235 @@
-const ADMIN_PASSWORD = "KENZO2026";
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
-const loginForm = document.getElementById("admin-login");
-const panel = document.getElementById("admin-panel");
-const message = document.getElementById("login-message");
-const ucForm = document.getElementById("uc-form");
-const ucList = document.getElementById("admin-uc-list");
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-let packages = JSON.parse(localStorage.getItem("kenzo_uc") || "[]");
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-loginForm.addEventListener("submit", event => {
-  event.preventDefault();
+// FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",
+  authDomain: "kenzo-game-store.firebaseapp.com",
+  databaseURL: "https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "kenzo-game-store",
+  storageBucket: "kenzo-game-store.firebasestorage.app",
+  messagingSenderId: "514135793144",
+  appId: "1:514135793144:web:6b690da38f82b8d91bca0d",
+  measurementId: "G-JQWEY101ZT"
+};
 
-  const password = document.getElementById("admin-password").value;
+const ADMIN_EMAIL = "altanbileg99@gmail.com";
 
-  if (password === ADMIN_PASSWORD) {
-    panel.hidden = false;
-    loginForm.hidden = true;
-    message.textContent = "Амжилттай нэвтэрлээ.";
-    renderUC();
-  } else {
-    message.textContent = "Нууц үг буруу байна.";
+// ЭНД 8 ОРОНТОЙ PIN КОДОО СОЛИНО.
+const ADMIN_PIN = "12345678";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let wrongAttempts = Number(sessionStorage.getItem("pinAttempts") || 0);
+let lockedUntil = Number(sessionStorage.getItem("pinLockedUntil") || 0);
+
+function message(id, text) {
+  $(id).textContent = text;
+}
+
+function showPin() {
+  $("pin-section").hidden = false;
+  $("admin-panel").hidden = true;
+}
+
+function showAdmin() {
+  $("pin-section").hidden = true;
+  $("admin-panel").hidden = false;
+  loadPackages();
+}
+
+// GOOGLE НЭВТРЭЛТ
+$("google-login").addEventListener("click", async () => {
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    message("login-message", "Нэвтрэхэд алдаа гарлаа: " + error.message);
   }
 });
 
-function renderUC() {
-  ucList.innerHTML = packages.map((item, index) => `
-    <div class="product-card">
-      <h3>${item.uc} UC</h3>
-      <p>${Number(item.price).toLocaleString("mn-MN")} ₮</p>
-      <button onclick="deleteUC(${index})">Устгах</button>
-    </div>
-  `).join("");
-}
+onAuthStateChanged(auth, user => {
+  currentUser = user;
 
-ucForm.addEventListener("submit", event => {
-  event.preventDefault();
+  $("admin-panel").hidden = true;
+  $("pin-section").hidden = true;
 
-  packages.push({
-    uc: Number(document.getElementById("uc-amount").value),
-    price: Number(document.getElementById("uc-price").value)
-  });
+  if (!user) {
+    message("login-message", "Админ Google эрхээр нэвтэрнэ үү.");
+    return;
+  }
 
-  localStorage.setItem("kenzo_uc", JSON.stringify(packages));
-  ucForm.reset();
-  renderUC();
+  if (
+    user.email !== ADMIN_EMAIL ||
+    !user.emailVerified
+  ) {
+    message("login-message", "Энэ Google хаяг админы эрхгүй байна.");
+    signOut(auth);
+    return;
+  }
+
+  message("login-message", "Google нэвтрэлт амжилттай.");
+  showPin();
 });
 
-function deleteUC(index) {
-  packages.splice(index, 1);
-  localStorage.setItem("kenzo_uc", JSON.stringify(packages));
-  renderUC();
+// 8 ОРОНТОЙ PIN
+$("pin-form").addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+    message("pin-message", "Эхлээд админ Google эрхээр нэвтэрнэ үү.");
+    return;
+  }
+
+  const now = Date.now();
+
+  if (now < lockedUntil) {
+    const seconds = Math.ceil((lockedUntil - now) / 1000);
+    message("pin-message", `${seconds} секундын дараа дахин оролдоно уу.`);
+    return;
+  }
+
+  const pin = $("admin-pin").value;
+
+  if (!/^\d{8}$/.test(pin)) {
+    message("pin-message", "PIN код 8 оронтой байх ёстой.");
+    return;
+  }
+
+  if (pin === ADMIN_PIN) {
+    wrongAttempts = 0;
+    lockedUntil = 0;
+
+    sessionStorage.removeItem("pinAttempts");
+    sessionStorage.removeItem("pinLockedUntil");
+
+    $("admin-pin").value = "";
+    showAdmin();
+    return;
+  }
+
+  wrongAttempts++;
+  sessionStorage.setItem("pinAttempts", wrongAttempts);
+
+  if (wrongAttempts >= 3) {
+    lockedUntil = Date.now() + 30000;
+    sessionStorage.setItem("pinLockedUntil", lockedUntil);
+
+    message("pin-message", "3 удаа буруу оролдлоо. 30 секунд хүлээнэ үү.");
+
+  } else {
+    message("pin-message", `PIN буруу байна. Үлдсэн оролдлого: ${3 - wrongAttempts}`);
+  }
+});
+
+// UC БАГЦ НЭМЭХ
+$("uc-form").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+    alert("Админы эрх шаардлагатай.");
+    return;
+  }
+
+  const amount = Number($("uc-amount").value);
+  const price = Number($("uc-price").value);
+
+  if (!Number.isInteger(amount) || amount < 1 ||
+      !Number.isInteger(price) || price < 1) {
+    alert("UC хэмжээ болон үнэ зөв оруулна уу.");
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "uc_packages"), {
+      amount,
+      price,
+      active: true,
+      createdAt: serverTimestamp()
+    });
+
+    $("uc-form").reset();
+    await loadPackages();
+    alert("UC багц амжилттай нэмэгдлээ.");
+
+  } catch (error) {
+    alert("Алдаа: " + error.message);
+  }
+});
+
+// UC БАГЦУУД ХАРУУЛАХ
+async function loadPackages() {
+  const list = $("admin-uc-list");
+  list.textContent = "Ачаалж байна...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "uc_packages"));
+    list.replaceChildren();
+
+    snapshot.forEach(item => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.className = "intro";
+
+      const title = document.createElement("p");
+      title.textContent = `${data.amount} UC — ${Number(data.price).toLocaleString("mn-MN")} ₮`;
+
+      const remove = document.createElement("button");
+      remove.className = "btn";
+      remove.textContent = "УСТГАХ";
+
+      remove.addEventListener("click", async () => {
+        if (!confirm("Энэ UC багцыг устгах уу?")) return;
+
+        try {
+          await deleteDoc(doc(db, "uc_packages", item.id));
+          await loadPackages();
+        } catch (error) {
+          alert("Устгахад алдаа гарлаа: " + error.message);
+        }
+      });
+
+      card.append(title, remove);
+      list.append(card);
+    });
+
+    if (snapshot.empty) {
+      list.textContent = "Одоогоор UC багц алга.";
+    }
+
+  } catch (error) {
+    list.textContent = "Ачаалахад алдаа гарлаа: " + error.message;
+  }
 }
+
+// ГАРАХ
+$("logout").addEventListener("click", async () => {
+  await signOut(auth);
+  $("admin-panel").hidden = true;
+  $("pin-section").hidden = true;
+  message("login-message", "Та системээс гарлаа.");
+});
