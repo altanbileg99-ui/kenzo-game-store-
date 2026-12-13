@@ -16,16 +16,26 @@
 <main>
   <section class="intro">
     <h2>Админ нэвтрэх</h2>
-    <form id="admin-login">
-      <input id="admin-password" type="password"
-             placeholder="Админ нууц үг" required>
+    <button class="btn" id="google-login" type="button">
+      Google-ээр нэвтрэх
+    </button>
+    <p id="login-message"></p>
+  </section>
+
+  <section class="intro" id="pin-section" hidden>
+    <h2>8 оронтой PIN код</h2>
+    <form id="pin-form">
+      <input id="admin-pin" type="password"
+             inputmode="numeric" maxlength="8"
+             placeholder="8 оронтой PIN" required>
       <button class="btn" type="submit">НЭВТРЭХ</button>
     </form>
-    <p id="login-message"></p>
+    <p id="pin-message"></p>
   </section>
 
   <section class="intro" id="admin-panel" hidden>
     <h2>UC багц удирдах</h2>
+
     <form id="uc-form">
       <input id="uc-amount" type="number" min="1"
              placeholder="UC хэмжээ" required>
@@ -33,7 +43,12 @@
              placeholder="Үнэ (₮)" required>
       <button class="btn" type="submit">БАГЦ НЭМЭХ</button>
     </form>
+
     <div id="admin-uc-list"></div>
+
+    <button class="btn" id="logout" type="button">
+      ГАРАХ
+    </button>
   </section>
 </main>
 
@@ -42,6 +57,6 @@
   <a href="uc.html">UC худалдаа</a>
 </footer>
 
-<script src="admin.js"></script>
+<script type="module" src="admin.js"></script>
 </body>
 </html>
