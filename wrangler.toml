@@ -1,7 +1,0 @@
-name = "kenzo-game-store"
-main = "worker.js"
-compatibility_date = "2025-01-01"
-
-[[kv_namespaces]]
-binding = "KENZO"
-id = "ЭНД_ТАНЫ_KV_ID"
