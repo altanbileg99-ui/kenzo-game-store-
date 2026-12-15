@@ -33,9 +33,6 @@ const firebaseConfig = {
 
 const ADMIN_EMAIL = "altanbileg99@gmail.com";
 
-// ЭНД 8 ОРОНТОЙ PIN КОДОО СОЛИНО.
-const ADMIN_PIN = "12345678";
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -43,20 +40,12 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
-let wrongAttempts = Number(sessionStorage.getItem("pinAttempts") || 0);
-let lockedUntil = Number(sessionStorage.getItem("pinLockedUntil") || 0);
 
 function message(id, text) {
   $(id).textContent = text;
 }
 
-function showPin() {
-  $("pin-section").hidden = false;
-  $("admin-panel").hidden = true;
-}
-
 function showAdmin() {
-  $("pin-section").hidden = true;
   $("admin-panel").hidden = false;
   loadPackages();
 }
@@ -73,76 +62,21 @@ $("google-login").addEventListener("click", async () => {
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
-
   $("admin-panel").hidden = true;
-  $("pin-section").hidden = true;
 
   if (!user) {
     message("login-message", "Админ Google эрхээр нэвтэрнэ үү.");
     return;
   }
 
-  if (
-    user.email !== ADMIN_EMAIL ||
-    !user.emailVerified
-  ) {
+  if (user.email !== ADMIN_EMAIL || !user.emailVerified) {
     message("login-message", "Энэ Google хаяг админы эрхгүй байна.");
     signOut(auth);
     return;
   }
 
   message("login-message", "Google нэвтрэлт амжилттай.");
-  showPin();
-});
-
-// 8 ОРОНТОЙ PIN
-$("pin-form").addEventListener("submit", event => {
-  event.preventDefault();
-
-  if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
-    message("pin-message", "Эхлээд админ Google эрхээр нэвтэрнэ үү.");
-    return;
-  }
-
-  const now = Date.now();
-
-  if (now < lockedUntil) {
-    const seconds = Math.ceil((lockedUntil - now) / 1000);
-    message("pin-message", `${seconds} секундын дараа дахин оролдоно уу.`);
-    return;
-  }
-
-  const pin = $("admin-pin").value;
-
-  if (!/^\d{8}$/.test(pin)) {
-    message("pin-message", "PIN код 8 оронтой байх ёстой.");
-    return;
-  }
-
-  if (pin === ADMIN_PIN) {
-    wrongAttempts = 0;
-    lockedUntil = 0;
-
-    sessionStorage.removeItem("pinAttempts");
-    sessionStorage.removeItem("pinLockedUntil");
-
-    $("admin-pin").value = "";
-    showAdmin();
-    return;
-  }
-
-  wrongAttempts++;
-  sessionStorage.setItem("pinAttempts", wrongAttempts);
-
-  if (wrongAttempts >= 3) {
-    lockedUntil = Date.now() + 30000;
-    sessionStorage.setItem("pinLockedUntil", lockedUntil);
-
-    message("pin-message", "3 удаа буруу оролдлоо. 30 секунд хүлээнэ үү.");
-
-  } else {
-    message("pin-message", `PIN буруу байна. Үлдсэн оролдлого: ${3 - wrongAttempts}`);
-  }
+  showAdmin();
 });
 
 // UC БАГЦ НЭМЭХ
@@ -174,7 +108,6 @@ $("uc-form").addEventListener("submit", async event => {
     $("uc-form").reset();
     await loadPackages();
     alert("UC багц амжилттай нэмэгдлээ.");
-
   } catch (error) {
     alert("Алдаа: " + error.message);
   }
@@ -220,7 +153,6 @@ async function loadPackages() {
     if (snapshot.empty) {
       list.textContent = "Одоогоор UC багц алга.";
     }
-
   } catch (error) {
     list.textContent = "Ачаалахад алдаа гарлаа: " + error.message;
   }
@@ -230,6 +162,5 @@ async function loadPackages() {
 $("logout").addEventListener("click", async () => {
   await signOut(auth);
   $("admin-panel").hidden = true;
-  $("pin-section").hidden = true;
   message("login-message", "Та системээс гарлаа.");
 });
