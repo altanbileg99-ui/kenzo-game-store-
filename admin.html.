@@ -22,17 +22,6 @@
     <p id="login-message"></p>
   </section>
 
-  <section class="intro" id="pin-section" hidden>
-    <h2>8 оронтой PIN код</h2>
-    <form id="pin-form">
-      <input id="admin-pin" type="password"
-             inputmode="numeric" maxlength="8"
-             placeholder="8 оронтой PIN" required>
-      <button class="btn" type="submit">НЭВТРЭХ</button>
-    </form>
-    <p id="pin-message"></p>
-  </section>
-
   <section class="intro" id="admin-panel" hidden>
     <h2>UC багц удирдах</h2>
 
