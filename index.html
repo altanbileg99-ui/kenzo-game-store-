@@ -64,7 +64,7 @@ let sells=store.get("sells",[{id:1,name:"Ace Rank · 100+ Skin",price:180000,des
 let uc=store.get("uc2",[[60,8000],[300,35000],[600,65000],[1500,120000],[3000,230000]].map((u,i)=>({id:i+1,uc:u[0],price:u[1],img:""})));
 let links=store.get("links",{fb:"https://facebook.com/",ms:"https://m.me/"});
 let admin=false,page=1,first=true;
-const ADMINS=[["admin@gmail.com","1234"]]; // 7 админ хүртэл нэмж болно: ["gmail","код"]
+const ADMIN_EMAILS=["altanbileg99@gmail.com"]; // Админ Gmail нэмэхдээ энд бич
 const pages=[["home","🏠","Нүүр"],["rent","🕹️","Түрээс"],["sell","👑","Зар"],["uc","🪙","UC"],["admin","⚙️","Админ"]];
 let timer,tick;
 function go(p){location.hash=p}
@@ -109,20 +109,15 @@ const views={
   <a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a></div></div>`).join("")}</div>`},
  admin(){
   if(!admin)return `<h2>Админ нэвтрэх</h2><p class="hint">Зөвхөн админ нэвтэрнэ. Энгийн зочинд энэ хуудас хэрэггүй.</p>
-   <div class="box"><input id="ae" type="email" placeholder="Gmail"><input id="ac" type="password" placeholder="Баталгаажуулах код"><button class="btn" onclick="login()">Нэвтрэх</button><p class="hint" id="ae2"></p>
-   <p class="hint">Туршилтын нэвтрэлт: admin@gmail.com / 1234</p></div>`;
+   <div class="box"><button class="btn" onclick="fbLogin()">Google-ээр нэвтрэх</button><p class="hint" id="ae2"></p></div>`;
   return `<h2>Админ хэсэг</h2>
   <div class="box"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="number" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(a=>`<div class="li"><span>${esc(a.name)} · ${esc(a.term)} <input style="width:90px;margin:0" type="number" value="${a.price}" onchange="setRent(${a.id},+this.value)"></span><span><button onclick="toggleRent(${a.id})">${a.busy?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>`).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(s=>`<div class="li"><span>${esc(s.name)} · ${fmt(s.price)}</span><button onclick="delSell(${s.id})">Устгах</button></div>`).join("")||"<p class='hint'>Зар алга</p>"}</div>
   <div class="box"><b>UC нэмэх</b><input id="un" type="number" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="number" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(u=>`<div class="li"><span>${u.uc} UC</span><span><input style="width:110px;margin:0" type="number" value="${u.price}" onchange="setUC(${u.id},+this.value)"> <button onclick="delUC(${u.id})">Устгах</button></span></div>`).join("")}</div>
   <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div>
-  <button class="btn alt" onclick="admin=false;render()">Гарах</button>`}
+  <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
 };
-function login(){
- const e=$("#ae").value.trim().toLowerCase(),c=$("#ac").value;
- if(ADMINS.some(a=>a[0]==e&&a[1]==c)){admin=true;render()}else $("#ae2").textContent="Gmail эсвэл код буруу байна."
-}
 async function addSell(){
  const n=$("#sn").value.trim(),p=+$("#sp").value;if(!n||!p)return;
  const img=await readImg("sf");sells.unshift({id:Date.now(),name:n,price:p,desc:$("#sd").value.trim(),img});store.set("sells",sells);render()
@@ -144,6 +139,19 @@ function setRent(id,v){rent.find(x=>x.id==id).price=v;store.set("rent",rent)}
 let armed="";
 function clearAll(k,b){if(armed!=k){armed=k;b.textContent="Дахин дарж баталгаажуул";return}armed="";if(k=="rent"){rent=[];store.set("rent",rent)}else if(k=="sells"){sells=[];store.set("sells",sells)}else{uc=[];store.set("uc2",uc)}render()}
 addEventListener("hashchange",render);render();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
+const auth=getAuth(app);
+window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{const m=$("#ae2");if(m)m.textContent="Нэвтрэх алдаа: "+e.code});
+window.fbLogout=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+ admin=!!(u&&u.emailVerified&&ADMIN_EMAILS.includes((u.email||"").toLowerCase()));
+ render();
+ if(u&&!admin){const m=$("#ae2");if(m)m.textContent="Энэ Gmail админ биш байна.";signOut(auth)}
+});
 </script>
 </body>
 </html>
