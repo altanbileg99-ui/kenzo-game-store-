@@ -52,6 +52,7 @@ input,textarea{width:100%;background:#0d0f18;border:1px solid var(--line);color:
 <nav id="nav"></nav>
 <script>
 const $=s=>document.querySelector(s);
+const num=v=>+String(v).replace(/[^\d.]/g,"");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>"₮"+Number(n).toLocaleString("en-US");
 const store={
@@ -61,7 +62,7 @@ const store={
 const seedRent=[["Ace · 100+ Skin",10000,"1 цаг"],["Conqueror · 120+ Skin",25000,"1 өдөр"],["Crown · 80+ Skin",20000,"1 өдөр"],["Ace · 60+ Skin",8000,"1 цаг"],["Crown · 70+ Skin",80000,"1 долоо хоног"],["Ace · 90+ Skin",12000,"1 цаг"],["Conqueror · 110+ Skin",30000,"1 өдөр"],["Crown · 95+ Skin",90000,"1 долоо хоног"]];
 let rent=store.get("rent",seedRent.map((r,i)=>({id:i+1,name:r[0],price:r[1],term:r[2],busy:i==2})));
 let sells=store.get("sells",[{id:1,name:"Ace Rank · 100+ Skin",price:180000,desc:"Бүрэн хамгаалалттай аккаунт"}]);
-let uc=store.get("uc2",[[60,8000],[300,35000],[600,65000],[1500,120000],[3000,230000]].map((u,i)=>({id:i+1,uc:u[0],price:u[1],img:""})));
+let uc=store.get("uc3",[[60,8000],[300,35000],[600,65000],[1500,120000],[3000,230000]].map((u,i)=>({id:i+1,uc:u[0],price:u[1],img:""})));
 let links=store.get("links",{fb:"https://facebook.com/",ms:"https://m.me/"});
 let admin=false,page=1,first=true;
 const ADMIN_EMAILS=["altanbileg99@gmail.com"]; // Админ Gmail нэмэхдээ энд бич
@@ -101,7 +102,7 @@ const views={
   ${a.busy?`<button class="btn alt" disabled>Захиалах боломжгүй</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
   <div class="pg">${Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>`},
  sell(){return `<h2>Аккаунт зар</h2>
-  <div class="box"><b>Зар оруулах</b><input id="sn" placeholder="Аккаунтын нэр (жишээ: Ace · 100+ Skin)"><input id="sp" type="number" placeholder="Үнэ (₮)"><textarea id="sd" rows="2" placeholder="Тайлбар"></textarea>
+  <div class="box"><b>Зар оруулах</b><input id="sn" placeholder="Аккаунтын нэр (жишээ: Ace · 100+ Skin)"><input id="sp" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><textarea id="sd" rows="2" placeholder="Тайлбар"></textarea>
   <input id="sf" type="file" accept="image/*"><button class="btn" onclick="addSell()">Зар нийтлэх</button></div>
   ${sells.map(s=>`<div class="box">${s.img?`<img class="pic" src="${s.img}" alt="">`:""}<b>${esc(s.name)}</b><div class="price">${fmt(s.price)}</div><p class="hint">${esc(s.desc||"")}</p>
   <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(links.fb)}" target="_blank" rel="noopener">Холбогдох (Facebook)</a></div>`).join("")}`},
@@ -112,10 +113,10 @@ const views={
   if(!admin)return `<h2>Админ нэвтрэх</h2><p class="hint">Зөвхөн админ нэвтэрнэ. Энгийн зочинд энэ хуудас хэрэггүй.</p>
    <div class="box"><button class="btn" onclick="fbLogin()">Google-ээр нэвтрэх</button><p class="hint" id="ae2"></p></div>`;
   return `<h2>Админ хэсэг</h2>
-  <div class="box"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="number" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
+  <div class="box"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="text" inputmode="numeric" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
-  <div class="box"><b>UC нэмэх</b><input id="un" type="number" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="number" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
+  <div class="box"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
   <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div>
   <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
 };
@@ -126,26 +127,26 @@ function cancelEdit(){editing=null;render()}
 const isEd=(k,id)=>editing&&editing.k==k&&editing.id==id;
 const edBtns='<input id="ef" type="file" accept="image/*"><button class="btn" onclick="saveEdit()">Хадгалах</button> <button class="btn alt" onclick="cancelEdit()">Болих</button>';
 function rentRow(a){
- if(isEd("rent",a.id))return `<div class="li" style="display:block"><input id="en" value="${esc(a.name)}" placeholder="Нэр"><input id="et" value="${esc(a.term)}" placeholder="Хугацаа"><input id="ep" type="number" value="${a.price}" placeholder="Үнэ">${edBtns}</div>`;
+ if(isEd("rent",a.id))return `<div class="li" style="display:block"><input id="en" value="${esc(a.name)}" placeholder="Нэр"><input id="et" value="${esc(a.term)}" placeholder="Хугацаа"><input id="ep" type="text" inputmode="numeric" value="${a.price}" placeholder="Үнэ">${edBtns}</div>`;
  return `<div class="li"><span>${esc(a.name)} · ${esc(a.term)} · ${fmt(a.price)}</span><span><button onclick="startEdit('rent',${a.id})">Засах</button> <button onclick="toggleRent(${a.id})">${a.busy?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>`}
 function sellRow(x){
- if(isEd("sells",x.id))return `<div class="li" style="display:block"><input id="en" value="${esc(x.name)}" placeholder="Нэр"><input id="ep" type="number" value="${x.price}" placeholder="Үнэ"><textarea id="ed" rows="2" placeholder="Тайлбар">${esc(x.desc||"")}</textarea>${edBtns}</div>`;
+ if(isEd("sells",x.id))return `<div class="li" style="display:block"><input id="en" value="${esc(x.name)}" placeholder="Нэр"><input id="ep" type="text" inputmode="numeric" value="${x.price}" placeholder="Үнэ"><textarea id="ed" rows="2" placeholder="Тайлбар">${esc(x.desc||"")}</textarea>${edBtns}</div>`;
  return `<div class="li"><span>${esc(x.name)} · ${fmt(x.price)}</span><span><button onclick="startEdit('sells',${x.id})">Засах</button> <button onclick="delSell(${x.id})">Устгах</button></span></div>`}
 function ucRow(u){
- if(isEd("uc",u.id))return `<div class="li" style="display:block"><input id="en" type="number" value="${u.uc}" placeholder="UC хэмжээ"><input id="ep" type="number" value="${u.price}" placeholder="Үнэ">${edBtns}</div>`;
+ if(isEd("uc",u.id))return `<div class="li" style="display:block"><input id="en" type="text" inputmode="numeric" value="${u.uc}" placeholder="UC хэмжээ"><input id="ep" type="text" inputmode="numeric" value="${u.price}" placeholder="Үнэ">${edBtns}</div>`;
  return `<div class="li"><span>${u.uc} UC · ${fmt(u.price)}</span><span><button onclick="startEdit('uc',${u.id})">Засах</button> <button onclick="delUC(${u.id})">Устгах</button></span></div>`}
 async function saveEdit(){
  const {k,id}=editing,img=await readImg("ef");
- if(k=="rent"){const a=rent.find(x=>x.id==id);a.name=$("#en").value.trim()||a.name;a.term=$("#et").value.trim()||a.term;a.price=+$("#ep").value||a.price;if(img)a.img=img;store.set("rent",rent)}
- else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=+$("#ep").value||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
- else{const u=uc.find(y=>y.id==id);u.uc=+$("#en").value||u.uc;u.price=+$("#ep").value||u.price;if(img)u.img=img;store.set("uc2",uc)}
+ if(k=="rent"){const a=rent.find(x=>x.id==id);a.name=$("#en").value.trim()||a.name;a.term=$("#et").value.trim()||a.term;a.price=num($("#ep").value)||a.price;if(img)a.img=img;store.set("rent",rent)}
+ else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
+ else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img)u.img=img;store.set("uc3",uc)}
  editing=null;render();toast("Хадгалагдлаа ✓","#1f9d55")}
 async function addSell(){
- const n=$("#sn").value.trim(),p=+$("#sp").value;if(!n||!p)return;
- const img=await readImg("sf");sells.unshift({id:Date.now(),name:n,price:p,desc:$("#sd").value.trim(),img});store.set("sells",sells);render()
+ const n=$("#sn").value.trim(),p=num($("#sp").value);if(!n)return toast("Аккаунтын нэрээ бичнэ үү.");if(!p)return toast("Үнээ тоогоор бичнэ үү.");
+ const img=await readImg("sf");sells.unshift({id:Date.now(),name:n,price:p,desc:$("#sd").value.trim(),img});store.set("sells",sells);render();toast("Зар нийтлэгдлээ ✓","#1f9d55")
 }
 async function addRent(){
- const n=$("#rn").value.trim(),p=+$("#rp").value;if(!n||!p)return;
+ const n=$("#rn").value.trim(),p=num($("#rp").value);if(!n)return toast("Нэрээ бичнэ үү.");if(!p)return toast("Үнээ тоогоор бичнэ үү.");
  const img=await readImg("rf");rent.push({id:Date.now(),name:n,price:p,term:$("#rt").value.trim()||"1 цаг",busy:false,img});store.set("rent",rent);render()
 }
 function toggleRent(id){const a=rent.find(x=>x.id==id);a.busy=!a.busy;store.set("rent",rent);render()}
@@ -154,22 +155,20 @@ function delSell(id){sells=sells.filter(x=>x.id!=id);store.set("sells",sells);re
 function saveLinks(){links={fb:$("#lf").value.trim(),ms:$("#lm").value.trim()};store.set("links",links);render();toast("Хадгалагдлаа ✓","#1f9d55")}
 function readImg(id){return new Promise(res=>{const el=$("#"+id),f=el&&el.files[0];if(!f)return res("");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(f)})}
 function imgTag(s,e){return `<div class="img">${s?`<img src="${s}" alt="">`:e}</div>`}
-async function addUC(){const n=+$("#un").value,p=+$("#up").value;if(!n||!p)return;const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img});store.set("uc2",uc);render()}
-function setUC(id,v){uc.find(x=>x.id==id).price=v;store.set("uc2",uc)}
-function delUC(id){uc=uc.filter(x=>x.id!=id);store.set("uc2",uc);render()}
-function setRent(id,v){rent.find(x=>x.id==id).price=v;store.set("rent",rent)}
+async function addUC(){const n=num($("#un").value),p=num($("#up").value);if(!n)return toast("UC хэмжээгээ бичнэ үү.");if(!p)return toast("Үнээ бичнэ үү.");const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img});store.set("uc3",uc);render()}
+function delUC(id){uc=uc.filter(x=>x.id!=id);store.set("uc3",uc);render()}
 let armed="";
-function clearAll(k,b){if(armed!=k){armed=k;b.textContent="Дахин дарж баталгаажуул";return}armed="";if(k=="rent"){rent=[];store.set("rent",rent)}else if(k=="sells"){sells=[];store.set("sells",sells)}else{uc=[];store.set("uc2",uc)}render()}
+function clearAll(k,b){if(armed!=k){armed=k;b.textContent="Дахин дарж баталгаажуул";return}armed="";if(k=="rent"){rent=[];store.set("rent",rent)}else if(k=="sells"){sells=[];store.set("sells",sells)}else{uc=[];store.set("uc3",uc)}render()}
 addEventListener("focusin",e=>{if(e.target.matches("input,textarea")){$("#nav").style.display="none";setTimeout(()=>e.target.scrollIntoView({block:"center"}),300)}});
 addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement.matches("input,textarea"))$("#nav").style.display=""},150));
 addEventListener("hashchange",render);render();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
-const auth=getAuth(app);
-window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{const m=$("#ae2");if(m)m.textContent="Нэвтрэх алдаа: "+e.code});
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
+window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider(),browserPopupRedirectResolver).catch(e=>{const m=$("#ae2");if(m)m.textContent="Нэвтрэх алдаа: "+e.code});
 window.fbLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
  const was=admin;
