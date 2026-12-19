@@ -68,6 +68,7 @@ const ADMIN_EMAILS=["altanbileg99@gmail.com"]; // Админ Gmail нэмэхд�
 const pages=[["home","🏠","Нүүр"],["rent","🕹️","Түрээс"],["sell","👑","Зар"],["uc","🪙","UC"],["admin","⚙️","Админ"]];
 let timer,tick;
 function go(p){location.hash=p}
+function softRender(){const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea")){setTimeout(softRender,800);return}render()}
 function render(){
  clearInterval(timer);clearInterval(tick);
  const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)?h:"home";
@@ -86,7 +87,7 @@ const views={
   <button class="btn" onclick="go('rent')">Дэлгүүрт нэвтрэх</button></div>`},
  home_init(){
   const s=[...document.querySelectorAll(".slide")];let i=0;
-  setTimeout(()=>$("#hero").classList.add("go"),50);
+  setTimeout(()=>{const h=$("#hero");if(h)h.classList.add("go")},50);
   tick=setInterval(()=>{s[i].classList.remove("on");i=(i+1)%s.length;s[i].classList.add("on")},2500);
   if(first){first=false;timer=setTimeout(()=>go("rent"),10000)}
  },
@@ -171,8 +172,9 @@ const auth=getAuth(app);
 window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{const m=$("#ae2");if(m)m.textContent="Нэвтрэх алдаа: "+e.code});
 window.fbLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
+ const was=admin;
  admin=!!(u&&u.emailVerified&&ADMIN_EMAILS.includes((u.email||"").toLowerCase()));
- render();
+ if(admin!==was)softRender();
  if(u&&!admin){const m=$("#ae2");if(m)m.textContent="Энэ Gmail админ биш байна.";signOut(auth)}
 });
 </script>
