@@ -55,10 +55,16 @@ const $=s=>document.querySelector(s);
 const num=v=>+String(v).replace(/[^\d.]/g,"");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>"₮"+Number(n).toLocaleString("en-US");
+
+/* ДАТА ХАДГАЛАЛТ: Firebase Realtime Database (бүх хүнд харагдана) */
 const store={
- get(k,d){try{const v=localStorage.getItem("kz_"+k);return v?JSON.parse(v):d}catch(e){return d}},
- set(k,v){try{localStorage.setItem("kz_"+k,JSON.stringify(v))}catch(e){toast("Хадгалах зай дүүрсэн. Зургийн тоог цөөлөөд дахин оролд.")}}
+ get(k,d){return d},
+ set(k,v){
+  if(window.fbSave){window.fbSave(k,v).catch(e=>toast("Хадгалж чадсангүй: "+(e.code||e.message)))}
+  else toast("Firebase холбогдоогүй байна")
+ }
 };
+
 const seedRent=[["Ace · 100+ Skin",10000,"1 цаг"],["Conqueror · 120+ Skin",25000,"1 өдөр"],["Crown · 80+ Skin",20000,"1 өдөр"],["Ace · 60+ Skin",8000,"1 цаг"],["Crown · 70+ Skin",80000,"1 долоо хоног"],["Ace · 90+ Skin",12000,"1 цаг"],["Conqueror · 110+ Skin",30000,"1 өдөр"],["Crown · 95+ Skin",90000,"1 долоо хоног"]];
 let rent=store.get("rent",seedRent.map((r,i)=>({id:i+1,name:r[0],price:r[1],term:r[2],busy:i==2})));
 let sells=store.get("sells",[{id:1,name:"Ace Rank · 100+ Skin",price:180000,desc:"Бүрэн хамгаалалттай аккаунт"}]);
@@ -166,8 +172,24 @@ addEventListener("hashchange",render);render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
+import {getDatabase,ref,set,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",databaseURL:"https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
+
+/* REALTIME DATABASE: бичих (зөвхөн админ) ба унших (бүх хүн) */
+const db=getDatabase(app);
+window.fbSave=(k,v)=>set(ref(db,"kz/"+k),{items:v,t:Date.now()});
+onValue(ref(db,"kz"),s=>{
+ const v=s.val()||{};
+ const nr=v.rent?(v.rent.items||[]):rent;
+ const ns=v.sells?(v.sells.items||[]):sells;
+ const nu=v.uc3?(v.uc3.items||[]):uc;
+ const nl=(v.links&&v.links.items)?v.links.items:links;
+ const changed=JSON.stringify([nr,ns,nu,nl])!==JSON.stringify([rent,sells,uc,links]);
+ rent=nr;sells=ns;uc=nu;links=nl;
+ if(changed&&(location.hash||"#home")!=="#home")softRender();
+},e=>console.error("DB унших алдаа:",e));
+
 window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider(),browserPopupRedirectResolver).catch(e=>{const m=$("#ae2");if(m)m.textContent="Нэвтрэх алдаа: "+e.code});
 window.fbLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
