@@ -36,7 +36,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d0f18;borde
 nav a{flex:1;text-align:center;padding:9px 2px;color:var(--mut);text-decoration:none;font-size:12px}
 nav a span{display:block;font-size:20px}
 nav a.on{color:var(--red)}
-input,textarea{width:100%;background:#0d0f18;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font:inherit;margin-bottom:8px}
+input,textarea,select{width:100%;background:#0d0f18;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font:inherit;margin-bottom:8px}
 .pg{display:flex;justify-content:center;gap:8px;margin:14px 0}
 .pg button{background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:8px}
 .pg button.on{background:var(--red);border-color:var(--red)}
@@ -44,6 +44,9 @@ input,textarea{width:100%;background:#0d0f18;border:1px solid var(--line);color:
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .li button{background:#262a3b;padding:5px 10px;border-radius:8px}
 .hint{color:var(--mut);font-size:13px;margin:6px 0}.img img{width:100%;height:100%;object-fit:cover}.pic{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:8px}
+.wait{color:var(--gold);font-weight:700}.two{display:flex;gap:8px;margin-top:8px}.two .btn.ok{background:#1b8449}
+nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;margin-left:3px;font-size:11px}
+.btn:disabled{opacity:.6}a.btn{color:#fff}
 </style>
 </head>
 <body>
@@ -73,13 +76,20 @@ let links=store.get("links",{fb:"https://facebook.com/",ms:"https://m.me/"});
 let admin=false,page=1,first=true;
 const ADMIN_EMAILS=["altanbileg99@gmail.com"]; // Админ Gmail нэмэхдээ энд бич
 const pages=[["home","🏠","Нүүр"],["rent","🕹️","Түрээс"],["sell","👑","Зар"],["uc","🪙","UC"],["admin","⚙️","Админ"]];
-let timer,tick;
+let timer,tick,softT;
+let user=null,pend=[],info={},working=false; // pend: хүлээгдэж буй зар, info: зар эзний холбоо барих (зөвхөн админ)
+const TYPES={sell:"Зарах",rent:"Түрээслүүлэх"};
 function go(p){location.hash=p}
-function softRender(){const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea")){setTimeout(softRender,800);return}render()}
+function softRender(){
+ clearTimeout(softT);const a=document.activeElement;
+ if(editing||working||(a&&a.matches&&a.matches("input,textarea,select"))){softT=setTimeout(softRender,800);return}
+ // Бөглөж байгаа маягт, сонгосон зургийг алдагдуулахгүй
+ const keep=["sform","rform","uform"].map(i=>[i,document.getElementById(i)]),y=scrollY;
+ render();keep.forEach(([i,o])=>{const n=document.getElementById(i);if(o&&n)n.replaceWith(o)});scrollTo(0,y)}
 function render(){
  clearInterval(timer);clearInterval(tick);
  const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)?h:"home";
- $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==cur?"on":""}"><span>${p[1]}</span>${p[2]}</a>`).join("");
+ $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==cur?"on":""}"><span>${p[1]}</span>${p[2]}${p[0]=="admin"&&admin&&pend.length?`<em>${pend.length}</em>`:""}</a>`).join("");
  $("#app").innerHTML=views[cur]();
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
@@ -103,26 +113,33 @@ const views={
   const list=rent.slice((page-1)*pp,page*pp);
   return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Улаан нь түрээслэгдсэн, ногоон нь сул.</p>
   <div class="grid">${list.map(a=>`<div class="card">${imgTag(a.img,"🎮")}<div class="cb"><b>${esc(a.name)}</b>
-  <small>${esc(a.term)}</small><span class="price">${fmt(a.price)}</span>
+  <small>${esc(a.term)}</small>${a.desc?`<small>${esc(a.desc)}</small>`:""}<span class="price">${fmt(a.price)}</span>
   <span class="${a.busy?"busy":"free"}">${a.busy?"Түрээслэгдсэн":"Сул"}</span>
   ${a.busy?`<button class="btn alt" disabled>Захиалах боломжгүй</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
   <div class="pg">${Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>`},
  sell(){return `<h2>Аккаунт зар</h2>
-  <div class="box"><b>Зар оруулах</b><input id="sn" placeholder="Аккаунтын нэр (жишээ: Ace · 100+ Skin)"><input id="sp" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><textarea id="sd" rows="2" placeholder="Тайлбар"></textarea>
-  <input id="sf" type="file" accept="image/*"><button class="btn" onclick="addSell()">Зар нийтлэх</button></div>
-  ${sells.map(s=>`<div class="box">${s.img?`<img class="pic" src="${s.img}" alt="">`:""}<b>${esc(s.name)}</b><div class="price">${fmt(s.price)}</div><p class="hint">${esc(s.desc||"")}</p>
+  ${user?`<div class="box" id="sform"><b>Зар оруулах</b><p class="hint">Админ баталгаажуулсны дараа сайт дээр гарна.</p>
+  <select id="sk" aria-label="Зарын төрөл" onchange="document.getElementById('st').hidden=this.value!='rent'"><option value="sell">Аккаунтаа зарах</option><option value="rent">Аккаунтаа түрээслүүлэх</option></select>
+  <input id="sn" maxlength="80" placeholder="Аккаунтын нэр (жишээ: Ace · 100+ Skin)"><input id="sp" type="text" inputmode="numeric" placeholder="Үнэ (₮)">
+  <input id="st" maxlength="40" placeholder="Түрээсийн хугацаа (1 цаг, 1 өдөр...)" hidden><textarea id="sd" rows="2" maxlength="500" placeholder="Тайлбар"></textarea>
+  <input id="sc" maxlength="100" placeholder="Утас эсвэл Facebook (зөвхөн админд харагдана)">
+  <input id="sf" type="file" accept="image/*"><button class="btn" id="sb" onclick="submitAd()">Админд илгээх</button></div>
+  ${myAds()}`:`<div class="box"><b>Зар оруулах</b><p class="hint">Аккаунтаа зарах эсвэл түрээслүүлэхийн тулд эхлээд нэвтэрнэ үү.</p>${loginBox()}</div>`}
+  ${sells.map(s=>`<div class="box">${s.img?`<img class="pic" src="${esc(s.img)}" alt="">`:""}<b>${esc(s.name)}</b><div class="price">${fmt(s.price)}</div><p class="hint">${esc(s.desc||"")}</p>
   <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(links.fb)}" target="_blank" rel="noopener">Холбогдох (Facebook)</a></div>`).join("")}`},
  uc(){return `<h2>UC худалдаа</h2><p class="hint">Шуурхай хүргэлт, найдвартай төлбөр, 24/7 дэмжлэг.</p>
   <div class="grid">${uc.map(u=>`<div class="card">${imgTag(u.img,"🪙")}<div class="cb"><b>${u.uc} UC</b><span class="price">${fmt(u.price)}</span>
   <a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a></div></div>`).join("")}</div>`},
  admin(){
+  if(user&&!admin)return `<h2>Админ хэсэг</h2><div class="box"><p class="hint">${esc(user.email)} админ биш байна.</p><button class="btn alt" onclick="fbLogout()">Гарах</button></div>`;
   if(!admin)return `<h2>Админ нэвтрэх</h2><p class="hint">Зөвхөн админ нэвтэрнэ. Энгийн зочинд энэ хуудас хэрэггүй.</p>
-   <div class="box"><button class="btn" onclick="fbLogin()">Google-ээр нэвтрэх</button><p class="hint" id="ae2"></p></div>`;
+   <div class="box">${loginBox()}<p class="hint" id="ae2"></p></div>`;
   return `<h2>Админ хэсэг</h2>
-  <div class="box"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="text" inputmode="numeric" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
+  <div class="box"><b>Баталгаажуулах зар (${pend.length})</b>${pend.map(pendRow).join("")||"<p class='hint'>Хүлээгдэж буй зар алга</p>"}</div>
+  <div class="box" id="rform"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="text" inputmode="numeric" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
-  <div class="box"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
+  <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
   <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div>
   <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
 };
@@ -134,10 +151,10 @@ const isEd=(k,id)=>editing&&editing.k==k&&editing.id==id;
 const edBtns='<input id="ef" type="file" accept="image/*"><button class="btn" onclick="saveEdit()">Хадгалах</button> <button class="btn alt" onclick="cancelEdit()">Болих</button>';
 function rentRow(a){
  if(isEd("rent",a.id))return `<div class="li" style="display:block"><input id="en" value="${esc(a.name)}" placeholder="Нэр"><input id="et" value="${esc(a.term)}" placeholder="Хугацаа"><input id="ep" type="text" inputmode="numeric" value="${a.price}" placeholder="Үнэ">${edBtns}</div>`;
- return `<div class="li"><span>${esc(a.name)} · ${esc(a.term)} · ${fmt(a.price)}</span><span><button onclick="startEdit('rent',${a.id})">Засах</button> <button onclick="toggleRent(${a.id})">${a.busy?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>`}
+ return `<div class="li"><span>${esc(a.name)} · ${esc(a.term)} · ${fmt(a.price)}${owner(a.id)}</span><span><button onclick="startEdit('rent',${a.id})">Засах</button> <button onclick="toggleRent(${a.id})">${a.busy?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>`}
 function sellRow(x){
  if(isEd("sells",x.id))return `<div class="li" style="display:block"><input id="en" value="${esc(x.name)}" placeholder="Нэр"><input id="ep" type="text" inputmode="numeric" value="${x.price}" placeholder="Үнэ"><textarea id="ed" rows="2" placeholder="Тайлбар">${esc(x.desc||"")}</textarea>${edBtns}</div>`;
- return `<div class="li"><span>${esc(x.name)} · ${fmt(x.price)}</span><span><button onclick="startEdit('sells',${x.id})">Засах</button> <button onclick="delSell(${x.id})">Устгах</button></span></div>`}
+ return `<div class="li"><span>${esc(x.name)} · ${fmt(x.price)}${owner(x.id)}</span><span><button onclick="startEdit('sells',${x.id})">Засах</button> <button onclick="delSell(${x.id})">Устгах</button></span></div>`}
 function ucRow(u){
  if(isEd("uc",u.id))return `<div class="li" style="display:block"><input id="en" type="text" inputmode="numeric" value="${u.uc}" placeholder="UC хэмжээ"><input id="ep" type="text" inputmode="numeric" value="${u.price}" placeholder="Үнэ">${edBtns}</div>`;
  return `<div class="li"><span>${u.uc} UC · ${fmt(u.price)}</span><span><button onclick="startEdit('uc',${u.id})">Засах</button> <button onclick="delUC(${u.id})">Устгах</button></span></div>`}
@@ -147,24 +164,61 @@ async function saveEdit(){
  else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
  else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img)u.img=img;store.set("uc3",uc)}
  editing=null;render();toast("Хадгалагдлаа ✓","#1f9d55")}
-async function addSell(){
- const n=$("#sn").value.trim(),p=num($("#sp").value);if(!n)return toast("Аккаунтын нэрээ бичнэ үү.");if(!p)return toast("Үнээ тоогоор бичнэ үү.");
- const img=await readImg("sf");sells.unshift({id:Date.now(),name:n,price:p,desc:$("#sd").value.trim(),img});store.set("sells",sells);render();toast("Зар нийтлэгдлээ ✓","#1f9d55")
+/* Facebook, Messenger, Instagram-ын доторх хөтөч Google нэвтрэлтийг хориглодог тул сануулга гаргана */
+const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(navigator.userAgent);
+const siteUrl=()=>location.origin+location.pathname+location.hash;
+function loginBox(){return inApp?`<p class="wait">Нэвтрэхийн тулд Chrome эсвэл Safari-аар нээнэ үү</p><p class="hint">Булангийн ⋮ эсвэл ··· цэснээс "Open in browser" гэдгийг дарна. Эсвэл линкийг хуулаад Chrome, Safari дээр тавина.</p><input id="lk" readonly aria-label="Сайтын линк" value="${esc(siteUrl())}"><button class="btn" onclick="copyLink()">Линк хуулах</button>`:`<button class="btn" onclick="fbLogin()">Google-ээр нэвтрэх</button>`}
+async function copyLink(){
+ let ok=false;try{await navigator.clipboard.writeText(siteUrl());ok=true}catch(e){const i=$("#lk");i.focus();i.setSelectionRange(0,i.value.length);try{ok=document.execCommand("copy")}catch(_){}if(ok)i.blur()}
+ ok?toast("Линк хуулагдлаа ✓ Chrome эсвэл Safari дээр тавина уу","#1b8449"):toast("Линкийг удаан дараад хуулна уу")
 }
+/* ЗАР БАТАЛГААЖУУЛАЛТ */
+const safeImg=v=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v||"")?v:"";
+function owner(id){const o=info["a"+id];return o?`<br><small class="hint">Эзэн: ${esc(o.contact)} · ${esc(o.email)}</small>`:""}
+function adBody(p){const i=safeImg(p.img);return `${i?`<img class="pic" src="${i}" alt="">`:""}<b>${esc(p.name)}</b><div class="price">${fmt(p.price)}${p.type=="rent"?" · "+esc(p.term||"1 цаг"):""}</div><p class="hint">${esc(TYPES[p.type]||"")}${p.desc?" · "+esc(p.desc):""}</p>`}
+function myAds(){const m=pend.filter(p=>user&&p.uid==user.uid);return m.length?`<div class="box"><b>Миний хүлээгдэж буй зар</b>${m.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)">${adBody(p)}<span class="wait">Хүлээгдэж байна</span><div class="two"><button class="btn alt" onclick="dropAd('${p.uid}','${p.key}')">Зараа буцаах</button></div></div>`).join("")}</div>`:""}
+function pendRow(p){return `<div style="padding:10px 0;border-bottom:1px solid var(--line)">${adBody(p)}<p class="hint">Холбоо: ${esc(p.contact)} · ${esc(p.email)}</p><div class="two"><button class="btn ok" onclick="approveAd('${p.uid}','${p.key}')">Баталгаажуулах</button><button class="btn alt" onclick="rejectAd('${p.uid}','${p.key}',this)">Татгалзах</button></div></div>`}
+const errMsg=e=>/permission/i.test((e.code||"")+(e.message||""))?"Эрх хүрэхгүй байна. Firebase Rules-ээ шалгана уу.":"Алдаа: "+(e.code||e.message);
+async function submitAd(){
+ if(working)return;
+ if(!user)return toast("Эхлээд нэвтэрнэ үү.");
+ const type=$("#sk").value,name=$("#sn").value.trim(),price=num($("#sp").value),contact=$("#sc").value.trim();
+ if(!name)return toast("Аккаунтын нэрээ бичнэ үү.");
+ if(!(price>0&&price<=100000000))return toast("Үнээ зөв тоогоор бичнэ үү.");
+ if(!contact)return toast("Утас эсвэл Facebook-ээ бичнэ үү.");
+ const mine=pend.filter(p=>p.uid==user.uid).map(p=>p.key),key=["s1","s2","s3","s4","s5"].find(k=>!mine.includes(k));
+ if(!key)return toast("Нэг дор 5 хүртэл зар хүлээлгэж болно.");
+ working=true;$("#sb").disabled=true;$("#sb").textContent="Илгээж байна...";
+ try{
+  const chosen=$("#sf").files.length,img=await readImg("sf");
+  if(chosen&&!img)throw new Error("зургийг уншиж чадсангүй, өөр зураг сонгоно уу");
+  await fbSubmit(key,{type,name,price,contact,term:type=="rent"?($("#st").value.trim()||"1 цаг"):"",desc:$("#sd").value.trim(),img});
+  working=false;render();toast("Илгээгдлээ ✓ Админ шалгасны дараа гарна","#1b8449")
+ }catch(e){toast(errMsg(e));const b=$("#sb");if(b){b.disabled=false;b.textContent="Админд илгээх"}}
+ finally{working=false}
+}
+async function approveAd(uid,key){
+ const p=pend.find(x=>x.uid==uid&&x.key==key);if(!p||working)return;working=true;
+ try{await fbApprove({...p,img:safeImg(p.img)});toast("Баталгаажлаа ✓ Зар сайт дээр гарлаа","#1b8449")}catch(e){toast(errMsg(e))}
+ finally{working=false;softRender()}
+}
+async function dropAd(uid,key){if(working)return;working=true;try{await fbDrop(uid,key);toast("Зар устлаа","#1b8449")}catch(e){toast(errMsg(e))}finally{working=false;softRender()}}
+function rejectAd(uid,key,b){if(b.dataset.a){dropAd(uid,key);return}b.dataset.a=1;b.textContent="Дахин дарж устга"}
+function dropInfo(ids){ids=ids.filter(i=>info["a"+i]);if(ids.length&&window.fbDropInfo)fbDropInfo(ids)}
 async function addRent(){
  const n=$("#rn").value.trim(),p=num($("#rp").value);if(!n)return toast("Нэрээ бичнэ үү.");if(!p)return toast("Үнээ тоогоор бичнэ үү.");
  const img=await readImg("rf");rent.push({id:Date.now(),name:n,price:p,term:$("#rt").value.trim()||"1 цаг",busy:false,img});store.set("rent",rent);render()
 }
 function toggleRent(id){const a=rent.find(x=>x.id==id);a.busy=!a.busy;store.set("rent",rent);render()}
-function delRent(id){rent=rent.filter(x=>x.id!=id);store.set("rent",rent);render()}
-function delSell(id){sells=sells.filter(x=>x.id!=id);store.set("sells",sells);render()}
+function delRent(id){dropInfo([id]);rent=rent.filter(x=>x.id!=id);store.set("rent",rent);render()}
+function delSell(id){dropInfo([id]);sells=sells.filter(x=>x.id!=id);store.set("sells",sells);render()}
 function saveLinks(){links={fb:$("#lf").value.trim(),ms:$("#lm").value.trim()};store.set("links",links);render();toast("Хадгалагдлаа ✓","#1f9d55")}
 function readImg(id){return new Promise(res=>{const el=$("#"+id),f=el&&el.files[0];if(!f)return res("");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(f)})}
-function imgTag(s,e){return `<div class="img">${s?`<img src="${s}" alt="">`:e}</div>`}
+function imgTag(s,e){return `<div class="img">${s?`<img src="${esc(s)}" alt="">`:e}</div>`}
 async function addUC(){const n=num($("#un").value),p=num($("#up").value);if(!n)return toast("UC хэмжээгээ бичнэ үү.");if(!p)return toast("Үнээ бичнэ үү.");const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img});store.set("uc3",uc);render()}
 function delUC(id){uc=uc.filter(x=>x.id!=id);store.set("uc3",uc);render()}
 let armed="";
-function clearAll(k,b){if(armed!=k){armed=k;b.textContent="Дахин дарж баталгаажуул";return}armed="";if(k=="rent"){rent=[];store.set("rent",rent)}else if(k=="sells"){sells=[];store.set("sells",sells)}else{uc=[];store.set("uc3",uc)}render()}
+function clearAll(k,b){if(armed!=k){armed=k;b.textContent="Дахин дарж баталгаажуул";return}armed="";if(k=="rent"){dropInfo(rent.map(x=>x.id));rent=[];store.set("rent",rent)}else if(k=="sells"){dropInfo(sells.map(x=>x.id));sells=[];store.set("sells",sells)}else{uc=[];store.set("uc3",uc)}render()}
 addEventListener("focusin",e=>{if(e.target.matches("input,textarea")){$("#nav").style.display="none";setTimeout(()=>e.target.scrollIntoView({block:"center"}),300)}});
 addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement.matches("input,textarea"))$("#nav").style.display=""},150));
 addEventListener("hashchange",render);render();
@@ -172,11 +226,11 @@ addEventListener("hashchange",render);render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getDatabase,ref,set,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getDatabase,ref,set,get,update,remove,onValue,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",databaseURL:"https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 
-/* REALTIME DATABASE: бичих (зөвхөн админ) ба унших (бүх хүн) */
+/* REALTIME DATABASE: kz бичих (зөвхөн админ) ба унших (бүх хүн) */
 const db=getDatabase(app);
 window.fbSave=(k,v)=>set(ref(db,"kz/"+k),{items:v,t:Date.now()});
 onValue(ref(db,"kz"),s=>{
@@ -190,13 +244,39 @@ onValue(ref(db,"kz"),s=>{
  if(changed&&(location.hash||"#home")!=="#home")softRender();
 },e=>console.error("DB унших алдаа:",e));
 
-window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider(),browserPopupRedirectResolver).catch(e=>{const m=$("#ae2");if(m)m.textContent="Нэвтрэх алдаа: "+e.code});
+/* pending: хэрэглэгчийн илгээсэн, хараахан баталгаажаагүй зар */
+window.fbSubmit=(key,ad)=>set(ref(db,`pending/${auth.currentUser.uid}/${key}`),{...ad,email:auth.currentUser.email,t:serverTimestamp()});
+window.fbDrop=(uid,key)=>remove(ref(db,`pending/${uid}/${key}`));
+window.fbDropInfo=ids=>update(ref(db),Object.fromEntries(ids.map(i=>["info/a"+i,null]))).catch(e=>console.error(e));
+window.fbApprove=async p=>{
+ const k=p.type=="rent"?"rent":"sells",id=Date.now(),snap=await get(ref(db,"kz/"+k));
+ const cur=snap.exists()?Object.values(snap.val().items||[]):(k=="rent"?rent:sells);
+ const ad={id,name:p.name,price:p.price,desc:p.desc||"",img:p.img};
+ if(k=="rent"){ad.term=p.term||"1 цаг";ad.busy=false}
+ // Нийтлэх, эзний мэдээллийг хадгалах, хүлээлгээс хасах нь нэг дор хийгдэнэ
+ await update(ref(db),{["kz/"+k]:{items:[ad,...cur],t:id},["info/a"+id]:{uid:p.uid,contact:p.contact,email:p.email},[`pending/${p.uid}/${p.key}`]:null});
+};
+let subs=[];
+function watch(u,isAdmin){
+ subs.forEach(f=>f());subs=[];pend=[];info={};
+ if(!u)return;
+ const row=(uid,o)=>Object.entries(o||{}).filter(([k])=>/^s[1-5]$/.test(k)).map(([key,v])=>({...v,uid,key}));
+ const bad=e=>toast(errMsg(e));
+ subs.push(onValue(ref(db,isAdmin?"pending":"pending/"+u.uid),s=>{
+  const v=s.val()||{};
+  pend=(isAdmin?Object.entries(v).flatMap(([uid,o])=>row(uid,o)):row(u.uid,v)).sort((a,b)=>a.t-b.t);
+  if((location.hash||"#home")!=="#home")softRender();
+ },bad));
+ if(isAdmin)subs.push(onValue(ref(db,"info"),s=>{info=s.val()||{};if(location.hash=="#admin")softRender()},bad));
+}
+
+window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider(),browserPopupRedirectResolver).catch(e=>toast("Нэвтрэх алдаа: "+e.code));
 window.fbLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
- const was=admin;
+ user=u?{uid:u.uid,email:u.email||""}:null;
  admin=!!(u&&u.emailVerified&&ADMIN_EMAILS.includes((u.email||"").toLowerCase()));
- if(admin!==was)softRender();
- if(u&&!admin){const m=$("#ae2");if(m)m.textContent="Энэ Gmail админ биш байна.";signOut(auth)}
+ watch(u,admin);
+ if((location.hash||"#home")!=="#home")softRender();
 });
 </script>
 </body>
