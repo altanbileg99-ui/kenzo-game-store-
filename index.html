@@ -46,7 +46,7 @@ input,textarea,select{width:100%;background:#0d0f18;border:1px solid var(--line)
 .hint{color:var(--mut);font-size:13px;margin:6px 0}.img img{width:100%;height:100%;object-fit:cover}.pic{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:8px}
 .wait{color:var(--gold);font-weight:700}.two{display:flex;gap:8px;margin-top:8px}.two .btn.ok{background:#1b8449}
 nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;margin-left:3px;font-size:11px}
-.btn:disabled{opacity:.6}a.btn{color:#fff}
+.btn:disabled{opacity:.6}.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.kv b{overflow-wrap:anywhere}.kv button{background:#262a3b;padding:8px 12px;border-radius:8px;min-height:40px}.sum{font-size:24px;color:var(--gold);font-weight:800}a.btn{color:#fff}
 </style>
 </head>
 <body>
@@ -97,6 +97,7 @@ let admin=false,page=1,first=true;
 const ADMIN_EMAILS=["altanbileg99@gmail.com"]; // Админ Gmail нэмэхдээ энд бич
 const pages=[["home","🏠","Нүүр"],["rent","🕹️","Түрээс"],["sell","👑","Зар"],["uc","🪙","UC"],["admin","⚙️","Админ"]];
 let timer,tick,softT;
+let pay={},orders=[],holds={},cust=null,ordId=0; // захиалга
 let user=null,pend=[],info={},working=false; // pend: хүлээгдэж буй зар, info: зар эзний холбоо барих (зөвхөн админ)
 const TYPES={sell:"Зарах",rent:"Түрээслүүлэх"};
 function go(p){location.hash=p}
@@ -104,12 +105,12 @@ function softRender(){
  clearTimeout(softT);const a=document.activeElement;
  if(editing||working||(a&&a.matches&&a.matches("input,textarea,select"))){softT=setTimeout(softRender,800);return}
  // Бөглөж байгаа маягт, сонгосон зургийг алдагдуулахгүй
- const keep=["sform","rform","uform"].map(i=>[i,document.getElementById(i)]),y=scrollY;
+ const keep=["sform","rform","uform","oform",...[...document.querySelectorAll("[data-keep]")].map(x=>x.id)].map(i=>[i,document.getElementById(i)]),y=scrollY;
  render();keep.forEach(([i,o])=>{const n=document.getElementById(i);if(o&&n)n.replaceWith(o)});scrollTo(0,y)}
 function render(){
  clearInterval(timer);clearInterval(tick);
- const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)?h:"home";
- $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==cur?"on":""}"><span>${p[1]}</span>${p[2]}${p[0]=="admin"&&admin&&pend.length?`<em>${pend.length}</em>`:""}</a>`).join("");
+ const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)||h=="order"?h:"home",badge=pend.length+orders.filter(o=>o.status=="paid").length;
+ $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==(cur=="order"?"rent":cur)?"on":""}"><span>${p[1]}</span>${p[2]}${p[0]=="admin"&&admin&&badge?`<em>${badge}</em>`:""}</a>`).join("");
  $("#app").innerHTML=views[cur]();
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
@@ -132,11 +133,23 @@ const views={
   const pp=6,tot=Math.max(1,Math.ceil(rent.length/pp));if(page>tot)page=tot;
   const list=rent.slice((page-1)*pp,page*pp);
   return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Улаан нь түрээслэгдсэн, ногоон нь сул.</p>
+  ${myOrders()}
   <div class="grid">${list.map(a=>`<div class="card">${imgTag(a.img,"🎮")}<div class="cb"><b>${esc(a.name)}</b>
   <small>${esc(a.term)}</small>${a.desc?`<small>${esc(a.desc)}</small>`:""}<span class="price">${fmt(a.price)}</span>
-  <span class="${a.busy?"busy":"free"}">${a.busy?"Түрээслэгдсэн":"Сул"}</span>
-  ${a.busy?`<button class="btn alt" disabled>Захиалах боломжгүй</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
+  <span class="${a.busy?"busy":held(a.id)?"wait":"free"}">${a.busy?"Түрээслэгдсэн":held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
+  ${a.busy||held(a.id)?`<button class="btn alt" disabled>Захиалах боломжгүй</button>`:pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
   <div class="pg">${Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>`},
+ order(){
+  const a=rent.find(x=>x.id==ordId),mine=orders.find(o=>o.uid==cust&&o.acc==ordId&&["wait","paid","ok"].includes(o.status)),back=`<button class="btn alt" onclick="go('rent')">Буцах</button>`;
+  if(mine)return `<h2>Миний захиалга</h2>${orderCard(mine)}${back}`;
+  if(!a||a.busy||held(a.id)||!pay.acct)return `<h2>Захиалга</h2><div class="box"><p class="hint">Энэ данс одоо захиалах боломжгүй байна. Өөр сул данс сонгоно уу.</p></div>${back}`;
+  return `<h2>Захиалга</h2><div class="box" id="oform">${a.img?`<img class="pic" src="${esc(a.img)}" alt="">`:""}<b>${esc(a.name)}</b><p class="hint">${esc(a.term)}: ${fmt(a.price)}${pay.night?` · Шөнө 00:00–08:00: ${fmt(pay.night)}`:""}</p>
+  <label class="hint" for="ok">Түрээсийн төрөл</label><select id="ok" onchange="calcOrder()"><option value="unit">${esc(a.term)}-аар</option>${pay.night?`<option value="night">Шөнийн багц (00:00–08:00)</option>`:""}</select>
+  <div id="oqw"><label class="hint" for="oq">Хэдэн удаа × ${esc(a.term)}</label><input id="oq" type="number" inputmode="numeric" min="1" max="24" value="1" oninput="calcOrder()"></div>
+  <label class="hint" for="ow">Хэзээ эхлэх вэ?</label><input id="ow" maxlength="60" value="Одоо">
+  <label class="hint" for="oc">Утас эсвэл Facebook нэр</label><input id="oc" maxlength="100" placeholder="Зөвхөн админд харагдана">
+  <div class="kv"><span>Нийт төлөх</span><span class="sum" id="ot">${fmt(a.price)}</span></div>
+  <button class="btn" id="ob" style="margin-top:10px" onclick="makeOrder()">Захиалга үүсгэх</button></div>${back}`},
  sell(){return `<h2>Аккаунт зар</h2>
   ${user?`<div class="box" id="sform"><b>Зар оруулах</b><p class="hint">Админ баталгаажуулсны дараа сайт дээр гарна.</p>
   <select id="sk" aria-label="Зарын төрөл" onchange="document.getElementById('st').hidden=this.value!='rent'"><option value="sell">Аккаунтаа зарах</option><option value="rent">Аккаунтаа түрээслүүлэх</option></select>
@@ -156,11 +169,13 @@ const views={
    <div class="box">${loginBox()}<p class="hint" id="ae2"></p></div>`;
   return `<h2>Админ хэсэг</h2>
   <div class="box" id="cloud">${cloudHtml()}</div>
+  <div class="box"><b>Захиалга (${orders.filter(o=>o.status=="paid").length} шинэ баримт)</b>${orders.filter(o=>["paid","ok","wait"].includes(o.status)).map(orderRow).join("")||"<p class='hint'>Захиалга алга</p>"}</div>
   <div class="box"><b>Баталгаажуулах зар (${pend.length})</b>${pend.map(pendRow).join("")||"<p class='hint'>Хүлээгдэж буй зар алга</p>"}</div>
   <div class="box" id="rform"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="text" inputmode="numeric" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
   <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
+  <div class="box"><b>Төлбөр хүлээн авах данс</b><p class="hint">Захиалсан хүнд харагдана. Хоосон бол «Захиалах» товч Messenger рүү явна.</p><input id="pb" maxlength="40" value="${esc(pay.bank||"")}" placeholder="Банк (жишээ: Хаан банк)"><input id="pa" maxlength="40" value="${esc(pay.acct||"")}" placeholder="Дансны дугаар"><input id="ph" maxlength="60" value="${esc(pay.holder||"")}" placeholder="Хүлээн авагчийн нэр"><input id="pn" type="text" inputmode="numeric" value="${pay.night||""}" placeholder="Шөнийн багцын үнэ (жишээ: 7000)"><button class="btn" onclick="savePay()">Хадгалах</button></div>
   <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div>
   <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
 };
@@ -185,6 +200,46 @@ async function saveEdit(){
  else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
  else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img)u.img=img;store.set("uc3",uc)}
  editing=null;render()}
+/* ЗАХИАЛГА: wait → paid (баримт ирсэн) → ok (админ баталсан) → done */
+const HOLD=18e5,HOLDP=216e5; // төлөх хүртэл 30 минут, баримтын дараа 6 цаг барина
+function held(id){const h=holds["a"+id];return !!h&&h.uid!=cust&&Date.now()-h.t<(h.p?HOLDP:HOLD)}
+function openOrder(id){ordId=id;if(location.hash=="#order")render();else go("order")}
+function orderSum(a,kind,q){return kind=="night"?pay.night:a.price*q}
+function calcOrder(){const a=rent.find(x=>x.id==ordId),k=$("#ok").value;$("#oqw").hidden=k=="night";const q=Math.max(1,Math.min(24,Math.floor(+$("#oq").value)||1));$("#ot").textContent=fmt(orderSum(a,k,q));return q}
+const kindTxt=o=>o.kind=="night"?"Шөнийн багц (00:00–08:00)":`${o.qty} × ${o.term}`;
+const msBtn=t=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(links.ms)}" target="_blank" rel="noopener">${t}</a>`;
+const kv=(l,v,c)=>`<div class="kv"><span class="hint">${l}</span><b>${esc(v)}</b>${c?`<button onclick="copyTxt(this)">Хуулах</button>`:""}</div>`;
+async function copyTxt(b){const v=b.previousElementSibling.textContent;let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){const t=document.createElement("textarea");t.value=v;document.body.append(t);t.select();try{ok=document.execCommand("copy")}catch(_){}t.remove()}toast(ok?"Хуулагдлаа ✓":"Удаан дараад хуулна уу",ok?"#1b8449":"")}
+function orderCard(o){const top=`<b>${esc(o.name)}</b><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)} · Код: ${esc(o.code)}</p>`,k=`'${o.uid}','${o.key}'`;
+ if(o.status=="wait")return `<div class="box">${top}<p class="wait">Төлбөр хүлээж байна</p>${kv("Банк",pay.bank||"")}${kv("Данс",pay.acct||"",1)}${kv("Хүлээн авагч",pay.holder||"")}${kv("Дүн",String(o.total),1)}${kv("Гүйлгээний утга",o.code,1)}
+  <p class="hint">30 минутын дотор төлөөд баримтынхаа зургийг оруулна уу.</p><input id="rc-${o.key}" data-keep type="file" accept="image/*" aria-label="Төлбөрийн баримт"><button class="btn" id="rb-${o.key}" onclick="sendReceipt(${k})">Баримт илгээх</button><button class="btn alt" style="margin-top:8px" onclick="cancelOrder(${k},this)">Захиалга цуцлах</button></div>`;
+ if(o.status=="paid")return `<div class="box">${top}<p class="wait">Баримт ирлээ. Админ төлбөрийг шалгаж байна.</p><p class="hint">Баталгаажмагц энд харагдана. Энэ хуудсаа энэ хөтчөөрөө дахин нээгээрэй.</p></div>`;
+ if(o.status=="ok")return `<div class="box">${top}<p class="free"><b>Баталгаажлаа ✓</b></p>${o.note?`<p>${esc(o.note)}</p>`:""}<p class="hint">Дансаа авахдаа Messenger-ээр ${esc(o.code)} кодоо бичээрэй.</p>${msBtn("Messenger нээх")}</div>`;
+ return `<div class="box">${top}<p class="busy"><b>Захиалга татгалзсан</b></p>${o.note?`<p>${esc(o.note)}</p>`:""}${msBtn("Messenger-ээр асуух")}<button class="btn alt" style="margin-top:8px" onclick="cancelOrder(${k},this,1)">Хаах</button></div>`}
+function myOrders(){return orders.filter(o=>o.uid==cust&&o.status!="done").map(orderCard).join("")}
+function orderRow(o){const a=rent.find(x=>x.id==o.acc),exp=a?orderSum(a,o.kind,o.qty):0,k=`'${o.uid}','${o.key}'`,im=safeImg(o.img),dup=orders.some(x=>x!=o&&x.acc==o.acc&&["paid","ok"].includes(x.status));
+ return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(o.name)}</b> <span class="${o.status=="ok"?"free":"wait"}">${{wait:"Төлөөгүй",paid:"Баримт ирсэн",ok:"Түрээсэнд"}[o.status]}</span><div class="price">${fmt(o.total)} · ${esc(o.code)}</div><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)}<br>Холбоо: ${esc(o.contact)}<br>${new Date(o.t).toLocaleString("mn-MN")}</p>
+ ${o.status!="ok"&&(!a||exp!=o.total)?`<p class="busy">Анхаар: ${a?"үнэ таарахгүй, байх ёстой нь "+fmt(exp):"данс жагсаалтад алга"}</p>`:""}${o.status!="ok"&&a&&a.busy?`<p class="busy">Анхаар: энэ данс одоо түрээсэнд байна</p>`:""}${o.status=="paid"&&dup?`<p class="busy">Анхаар: энэ дансанд өөр захиалга бас байна</p>`:""}
+ ${im?`<img class="pic" style="max-height:420px;object-fit:contain" src="${im}" alt="Төлбөрийн баримт">`:""}
+ ${o.status=="ok"?`<button class="btn alt" onclick="endOrder(${k})">Дууслаа, данс сул болгох</button>`:`${o.status=="paid"?`<p class="hint">Мөнгө банкинд чинь үнэхээр орсныг шалгаад баталгаажуулна уу.</p>`:""}<input id="nt-${o.uid}-${o.key}" data-keep maxlength="200" placeholder="Хэрэглэгчид бичих (заавал биш, нууц үг бичихгүй)"><div class="two"><button class="btn ok" onclick="okOrder(${k})">Баталгаажуулах</button><button class="btn alt" onclick="noOrder(${k},this)">Татгалзах</button></div>`}</div>`}
+async function job(fn,ok){if(working)return false;working=true;try{await fn();if(ok)toast(ok,"#1b8449");return true}catch(e){toast(e.say||errMsg(e));return false}finally{working=false}}
+const findO=(u,k)=>orders.find(o=>o.uid==u&&o.key==k);
+async function makeOrder(){
+ const a=rent.find(x=>x.id==ordId),kind=$("#ok").value,qty=kind=="night"?1:calcOrder(),contact=$("#oc").value.trim(),start=$("#ow").value.trim()||"Одоо";
+ if(!a)return toast("Данс олдсонгүй.");if(!contact)return toast("Утас эсвэл Facebook нэрээ бичнэ үү.");
+ const b=$("#ob");b.disabled=true;b.textContent="Үүсгэж байна...";
+ const ok=await job(()=>fbOrder({acc:a.id,name:String(a.name).slice(0,80),term:String(a.term||"").slice(0,40),kind,qty,total:orderSum(a,kind,qty),contact,start,code:"K"+(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),status:"wait"}),"Захиалга үүслээ ✓ Одоо төлбөрөө төлнө үү");
+ if(ok)render();else{b.disabled=false;b.textContent="Захиалга үүсгэх"}
+}
+async function sendReceipt(u,k){const o=findO(u,k),id="rc-"+k,f=$("#"+id).files.length;if(!f)return toast("Баримтынхаа зургийг сонгоно уу.");
+ const ok=await job(async()=>{const img=await readImg(id);if(!img)throw{say:"Зургийг уншиж чадсангүй. Өөр зураг сонгоно уу."};await fbReceipt(o,img)},"Баримт илгээгдлээ ✓");if(ok)render()}
+async function cancelOrder(u,k,b,now){if(!now&&!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж цуцал";return}const o=findO(u,k);if(await job(()=>fbCancel(o)))render()}
+const noteOf=(u,k)=>{const e=document.getElementById("nt-"+u+"-"+k);return e?e.value.trim():""};
+async function okOrder(u,k){const o=findO(u,k),n=noteOf(u,k);if(await job(()=>fbOk(o,n),"Баталгаажлаа ✓ Данс түрээслэгдсэн боллоо"))render()}
+async function noOrder(u,k,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж татгалз";return}const o=findO(u,k),n=noteOf(u,k);if(await job(()=>fbNo(o,n),"Татгалзлаа"))render()}
+async function endOrder(u,k){const o=findO(u,k);if(await job(()=>fbEnd(o),"Дууслаа ✓ Данс сул боллоо"))render()}
+function savePay(){const v=$("#pn").value.trim(),n=num(v);if(v&&!(n>0))return toast("Шөнийн үнээ тоогоор бичнэ үү.");pay={bank:$("#pb").value.trim(),acct:$("#pa").value.trim(),holder:$("#ph").value.trim(),night:v?n:0};store.set("pay",pay);render()}
+
 /* Facebook, Messenger, Instagram-ын доторх хөтөч Google нэвтрэлтийг хориглодог тул сануулга гаргана */
 const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(navigator.userAgent);
 const siteUrl=()=>location.origin+location.pathname+location.hash;
@@ -246,7 +301,7 @@ addEventListener("hashchange",render);render();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signInAnonymously,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getDatabase,ref,set,get,update,remove,onValue,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",databaseURL:"https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
@@ -262,8 +317,9 @@ onValue(ref(db,"kz"),s=>{
  const ns=v.sells?(v.sells.items||[]):sells;
  const nu=v.uc3?(v.uc3.items||[]):uc;
  const nl=(v.links&&v.links.items)?v.links.items:links;
- const changed=JSON.stringify([nr,ns,nu,nl])!==JSON.stringify([rent,sells,uc,links]);
- rent=nr;sells=ns;uc=nu;links=nl;
+ const np=(v.pay&&v.pay.items)||{};
+ const changed=JSON.stringify([nr,ns,nu,nl,np])!==JSON.stringify([rent,sells,uc,links,pay]);
+ rent=nr;sells=ns;uc=nu;links=nl;pay=np;
  if(changed&&(location.hash||"#home")!=="#home")softRender();
 },e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg)});
 
@@ -279,12 +335,42 @@ window.fbApprove=async p=>{
  // Нийтлэх, эзний мэдээллийг хадгалах, хүлээлгээс хасах нь нэг дор хийгдэнэ
  await update(ref(db),{["kz/"+k]:{items:[ad,...cur],t:id},["info/a"+id]:{uid:p.uid,contact:p.contact,email:p.email},[`pending/${p.uid}/${p.key}`]:null});
 };
+/* Захиалга */
+onValue(ref(db,"holds"),s=>{holds=s.val()||{};if(["#rent","#order"].includes(location.hash))softRender()},e=>console.error(e));
+const OP=o=>`orders/${o.uid}/${o.key}`;
+window.fbOrder=async o=>{
+ if(!auth.currentUser){try{await signInAnonymously(auth)}catch(e){throw /operation-not-allowed|admin-restricted/.test(e.code)?{say:"Захиалга түр хаалттай байна. Messenger-ээр захиална уу."}:e}}
+ const uid=auth.currentUser.uid,cur=(await get(ref(db,"orders/"+uid))).val()||{};
+ const key=["o1","o2","o3"].find(k=>!cur[k]||["no","done"].includes(cur[k].status));
+ if(!key)throw {say:"Танд 3 идэвхтэй захиалга байна. Эхлээд тэднийгээ дуусгана уу."};
+ const h=(await get(ref(db,"holds/a"+o.acc))).val();
+ if(h&&h.uid!=uid&&Date.now()-h.t<(h.p?HOLDP:HOLD))throw {say:"Энэ дансыг өөр хүн захиалж байна."};
+ await update(ref(db),{[`orders/${uid}/${key}`]:{...o,t:serverTimestamp()},["holds/a"+o.acc]:{uid,t:serverTimestamp(),p:false}});
+};
+window.fbReceipt=async(o,img)=>{
+ const u={[OP(o)+"/img"]:img,[OP(o)+"/status"]:"paid"};
+ // Барьсан хугацаа дуусаад өөр хүн авсан ч баримт заавал админд очно
+ try{await update(ref(db),{...u,["holds/a"+o.acc]:{uid:o.uid,t:serverTimestamp(),p:true}})}catch(e){await update(ref(db),u)}
+};
+const myHold=async o=>{const h=(await get(ref(db,"holds/a"+o.acc))).val();return h&&h.uid==o.uid?{["holds/a"+o.acc]:null}:{}};
+window.fbCancel=async o=>update(ref(db),{[OP(o)]:null,...(o.status=="wait"?await myHold(o):{})});
+async function setBusy(acc,busy){const it=(await get(ref(db,"kz/rent"))).val();const list=it?Object.values(it.items||[]):rent,a=list.find(x=>x.id==acc);if(busy&&!a)throw {say:"Данс жагсаалтад алга."};if(busy&&a.busy)throw {say:"Энэ данс аль хэдийн түрээсэнд байна."};if(!a)return {};a.busy=busy;return {"kz/rent":{items:list,t:Date.now()}}}
+window.fbOk=async(o,note)=>update(ref(db),{...(await setBusy(o.acc,true)),[OP(o)+"/status"]:"ok",[OP(o)+"/note"]:note||null,...(await myHold(o))});
+window.fbNo=async(o,note)=>update(ref(db),{[OP(o)+"/status"]:"no",[OP(o)+"/note"]:note||null,...(await myHold(o))});
+window.fbEnd=async o=>update(ref(db),{...(await setBusy(o.acc,false)),[OP(o)+"/status"]:"done",[OP(o)+"/img"]:null});
 let subs=[];
 function watch(u,isAdmin){
- subs.forEach(f=>f());subs=[];pend=[];info={};
+ subs.forEach(f=>f());subs=[];pend=[];info={};orders=[];
  if(!u)return;
  const row=(uid,o)=>Object.entries(o||{}).filter(([k])=>/^s[1-5]$/.test(k)).map(([key,v])=>({...v,uid,key}));
  const bad=e=>toast(errMsg(e));
+ const orow=(uid,o)=>Object.entries(o||{}).filter(([k,v])=>/^o[1-3]$/.test(k)&&v&&v.acc).map(([key,v])=>({...v,uid,key}));
+ subs.push(onValue(ref(db,isAdmin?"orders":"orders/"+u.uid),s=>{
+  const v=s.val()||{},R={paid:0,ok:1,wait:2};
+  orders=(isAdmin?Object.entries(v).flatMap(([uid,o])=>orow(uid,o)):orow(u.uid,v)).sort((a,b)=>(R[a.status]??3)-(R[b.status]??3)||b.t-a.t);
+  if((location.hash||"#home")!=="#home")softRender();
+ },e=>console.error("Захиалга уншсангүй",e)));
+ if(!u.email)return;
  subs.push(onValue(ref(db,isAdmin?"pending":"pending/"+u.uid),s=>{
   const v=s.val()||{};
   pend=(isAdmin?Object.entries(v).flatMap(([uid,o])=>row(uid,o)):row(u.uid,v)).sort((a,b)=>a.t-b.t);
@@ -296,11 +382,11 @@ function watch(u,isAdmin){
 window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider(),browserPopupRedirectResolver).catch(e=>toast("Нэвтрэх алдаа: "+e.code));
 window.fbLogout=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
- user=u?{uid:u.uid,email:u.email||""}:null;
+ cust=u?u.uid:null;user=u&&u.email?{uid:u.uid,email:u.email}:null;
  admin=!!(u&&u.emailVerified&&ADMIN_EMAILS.includes((u.email||"").toLowerCase()));
  watch(u,admin);
  if((location.hash||"#home")!=="#home")softRender();
 });
 </script>
 </body>
-</html>>
+</html>
