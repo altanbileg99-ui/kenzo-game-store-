@@ -62,11 +62,31 @@ const fmt=n=>"₮"+Number(n).toLocaleString("en-US");
 /* ДАТА ХАДГАЛАЛТ: Firebase Realtime Database (бүх хүнд харагдана) */
 const store={
  get(k,d){return d},
- set(k,v){
-  if(window.fbSave){window.fbSave(k,v).catch(e=>toast("Хадгалж чадсангүй: "+(e.code||e.message)))}
-  else toast("Firebase холбогдоогүй байна")
+ /* Сервер хүлээж авсны дараа л "хадгалагдлаа" гэж хэлнэ */
+ async set(k,v){
+  const no=m=>{toast(m);cloud.msg=m;cloud.ok=false;showCloud();return false};
+  if(!window.fbSave)return no("Firebase холбогдоогүй байна. Хуудсаа дахин ачаална уу.");
+  if(!cloud.loaded)return no("Мэдээлэл ачаалж дуусаагүй байна. Түр хүлээгээд дахин оролдоно уу.");
+  toast("Интернетэд хадгалж байна...","#3a4160");
+  try{
+   await Promise.race([fbSave(k,JSON.parse(JSON.stringify(v))),new Promise((_,x)=>setTimeout(()=>x({code:"timeout"}),15000))]);
+   cloud.ok=true;cloud.msg="Сүүлд хадгалсан: "+new Date().toLocaleTimeString("mn-MN");showCloud();toast("Интернетэд хадгалагдлаа ✓","#1b8449");return true
+  }catch(e){return no("ХАДГАЛАГДСАНГҮЙ. "+why(e))}
  }
 };
+const cloud={loaded:false,on:false,ok:null,msg:""};
+function why(e){const c=(e&&(e.code||e.message)||"")+"";
+ if(/permission/i.test(c))return "Firebase зөвшөөрсөнгүй. Админ Gmail-ээр нэвтэрсэн эсэх, Rules-ээ шалгана уу.";
+ if(/timeout|network|disconnect/i.test(c))return "Серверээс хариу ирсэнгүй. Интернетээ шалгана уу.";
+ return "Алдаа: "+c}
+function cloudHtml(){return `<b>Интернет хадгалалт</b><p class="hint">Холболт: <span class="${cloud.on?"free":"busy"}">${cloud.on?"холбогдсон":"холбогдоогүй"}</span><br>Мэдээлэл: <span class="${cloud.loaded?"free":"busy"}">${cloud.loaded?"ачаалсан":"ачаалаагүй"}</span>${user?`<br>Нэвтэрсэн: ${esc(user.email)}`:""}</p>${cloud.msg?`<p class="${cloud.ok?"free":"busy"}" style="margin-bottom:8px">${esc(cloud.msg)}</p>`:""}<button class="btn alt" onclick="testCloud()">Хадгалалт шалгах</button>`}
+function showCloud(){const b=$("#cloud");if(b)b.innerHTML=cloudHtml()}
+async function testCloud(){
+ cloud.ok=null;cloud.msg="Шалгаж байна...";showCloud();
+ try{await Promise.race([fbTest(),new Promise((_,x)=>setTimeout(()=>x({code:"timeout"}),15000))]);cloud.ok=true;cloud.msg="Зүгээр ажиллаж байна ✓ Хадгалсан зүйл бүх хүнд харагдана."}
+ catch(e){cloud.ok=false;cloud.msg="Ажиллахгүй байна. "+why(e)}
+ showCloud()
+}
 
 const seedRent=[["Ace · 100+ Skin",10000,"1 цаг"],["Conqueror · 120+ Skin",25000,"1 өдөр"],["Crown · 80+ Skin",20000,"1 өдөр"],["Ace · 60+ Skin",8000,"1 цаг"],["Crown · 70+ Skin",80000,"1 долоо хоног"],["Ace · 90+ Skin",12000,"1 цаг"],["Conqueror · 110+ Skin",30000,"1 өдөр"],["Crown · 95+ Skin",90000,"1 долоо хоног"]];
 let rent=store.get("rent",seedRent.map((r,i)=>({id:i+1,name:r[0],price:r[1],term:r[2],busy:i==2})));
@@ -135,6 +155,7 @@ const views={
   if(!admin)return `<h2>Админ нэвтрэх</h2><p class="hint">Зөвхөн админ нэвтэрнэ. Энгийн зочинд энэ хуудас хэрэггүй.</p>
    <div class="box">${loginBox()}<p class="hint" id="ae2"></p></div>`;
   return `<h2>Админ хэсэг</h2>
+  <div class="box" id="cloud">${cloudHtml()}</div>
   <div class="box"><b>Баталгаажуулах зар (${pend.length})</b>${pend.map(pendRow).join("")||"<p class='hint'>Хүлээгдэж буй зар алга</p>"}</div>
   <div class="box" id="rform"><b>Аккаунт түрээс нэмэх</b><input id="rn" placeholder="Нэр"><input id="rp" type="text" inputmode="numeric" placeholder="Үнэ"><input id="rt" placeholder="Хугацаа (1 цаг, 1 өдөр...)"><input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
@@ -144,7 +165,7 @@ const views={
   <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
 };
 let editing=null;
-function toast(t,c){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);background:"+(c||"#e11d2e")+";padding:12px;border-radius:10px;z-index:9;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+function toast(t,c){document.querySelectorAll(".tst").forEach(x=>x.remove());const d=document.createElement("div");d.className="tst";d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);background:"+(c||"#e11d2e")+";padding:12px;border-radius:10px;z-index:9;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 function startEdit(k,id){editing={k,id};render()}
 function cancelEdit(){editing=null;render()}
 const isEd=(k,id)=>editing&&editing.k==k&&editing.id==id;
@@ -163,7 +184,7 @@ async function saveEdit(){
  if(k=="rent"){const a=rent.find(x=>x.id==id);a.name=$("#en").value.trim()||a.name;a.term=$("#et").value.trim()||a.term;a.price=num($("#ep").value)||a.price;if(img)a.img=img;store.set("rent",rent)}
  else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
  else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img)u.img=img;store.set("uc3",uc)}
- editing=null;render();toast("Хадгалагдлаа ✓","#1f9d55")}
+ editing=null;render()}
 /* Facebook, Messenger, Instagram-ын доторх хөтөч Google нэвтрэлтийг хориглодог тул сануулга гаргана */
 const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(navigator.userAgent);
 const siteUrl=()=>location.origin+location.pathname+location.hash;
@@ -212,7 +233,7 @@ async function addRent(){
 function toggleRent(id){const a=rent.find(x=>x.id==id);a.busy=!a.busy;store.set("rent",rent);render()}
 function delRent(id){dropInfo([id]);rent=rent.filter(x=>x.id!=id);store.set("rent",rent);render()}
 function delSell(id){dropInfo([id]);sells=sells.filter(x=>x.id!=id);store.set("sells",sells);render()}
-function saveLinks(){links={fb:$("#lf").value.trim(),ms:$("#lm").value.trim()};store.set("links",links);render();toast("Хадгалагдлаа ✓","#1f9d55")}
+function saveLinks(){links={fb:$("#lf").value.trim(),ms:$("#lm").value.trim()};store.set("links",links);render()}
 function readImg(id){return new Promise(res=>{const el=$("#"+id),f=el&&el.files[0];if(!f)return res("");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(f)})}
 function imgTag(s,e){return `<div class="img">${s?`<img src="${esc(s)}" alt="">`:e}</div>`}
 async function addUC(){const n=num($("#un").value),p=num($("#up").value);if(!n)return toast("UC хэмжээгээ бичнэ үү.");if(!p)return toast("Үнээ бичнэ үү.");const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img});store.set("uc3",uc);render()}
@@ -233,8 +254,10 @@ const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLoc
 /* REALTIME DATABASE: kz бичих (зөвхөн админ) ба унших (бүх хүн) */
 const db=getDatabase(app);
 window.fbSave=(k,v)=>set(ref(db,"kz/"+k),{items:v,t:Date.now()});
+window.fbTest=async()=>{const t=Date.now();await set(ref(db,"kz/check"),{t});const g=await get(ref(db,"kz/check"));if((g.val()||{}).t!==t)throw {code:"буцааж уншихад таарсангүй"}};
+onValue(ref(db,".info/connected"),s=>{cloud.on=!!s.val();showCloud()});
 onValue(ref(db,"kz"),s=>{
- const v=s.val()||{};
+ const v=s.val()||{};cloud.loaded=true;showCloud();
  const nr=v.rent?(v.rent.items||[]):rent;
  const ns=v.sells?(v.sells.items||[]):sells;
  const nu=v.uc3?(v.uc3.items||[]):uc;
@@ -242,7 +265,7 @@ onValue(ref(db,"kz"),s=>{
  const changed=JSON.stringify([nr,ns,nu,nl])!==JSON.stringify([rent,sells,uc,links]);
  rent=nr;sells=ns;uc=nu;links=nl;
  if(changed&&(location.hash||"#home")!=="#home")softRender();
-},e=>console.error("DB унших алдаа:",e));
+},e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg)});
 
 /* pending: хэрэглэгчийн илгээсэн, хараахан баталгаажаагүй зар */
 window.fbSubmit=(key,ad)=>set(ref(db,`pending/${auth.currentUser.uid}/${key}`),{...ad,email:auth.currentUser.email,t:serverTimestamp()});
