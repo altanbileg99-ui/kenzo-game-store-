@@ -366,13 +366,26 @@ function pickOpt(){const a=rent.find(x=>x.id==ordId);return a&&opts(a).find(o=>o
 function calcOrder(){const o=pickOpt();if(!o)return 1;const night=o.kind=="night";$("#oqw").hidden=night;$("#oql").textContent=o.q||"";const q=night?1:Math.max(1,Math.min(24,Math.floor(+$("#oq").value)||1));$("#ot").textContent=fmt(o.price*q);return q}
 const kindTxt=o=>o.kind=="night"?"Шөнийн багц (00:00–08:00)":`${o.qty} × ${o.term}`;
 const msBtn=t=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(links.ms)}" target="_blank" rel="noopener">${t}</a>`;
+/* Админ төлбөрийг баталмагц захиалагчид админы Messenger чатыг нэг удаа өөрөө нээнэ */
+const msUrl=t=>links.ms+(links.ms.includes("?")?"&":"?")+"text="+encodeURIComponent(t);
+const okMsg=o=>`Сайн байна уу! Захиалга ${o.code} баталгаажлаа. ${o.name}, ${kindTxt(o)}. Нэвтрэх QR кодоо явуулъя.`;
+function chatCopy(a){try{navigator.clipboard.writeText(a.dataset.msg).then(()=>toast("Мессеж хуулагдлаа ✓ Чатандаа тавиад илгээгээрэй","#1b8449"),()=>{})}catch(e){}}
+const sentMs=new Set();
+function openChat(){
+ if(admin||!cust||document.hidden||!/^https:\/\/./.test(links.ms||""))return;
+ const o=orders.find(o=>{if(o.uid!=cust||o.status!="ok")return false;const a=rent.find(x=>x.id==o.acc),k="ms-"+o.code+"-"+o.t;if(!a||a.ord!=o.code||!isBusy(a)||sentMs.has(k))return false;try{return !localStorage.getItem(k)}catch(e){return true}});
+ if(!o)return;const k="ms-"+o.code+"-"+o.t;sentMs.add(k);try{localStorage.setItem(k,"1")}catch(e){}
+ if(location.hash!="#rent")go("rent");
+ toast("Төлбөр баталгаажлаа ✓ Messenger нээгдэж байна...","#1b8449");
+ setTimeout(()=>{location.href=msUrl(okMsg(o))},2500)}
+document.addEventListener("visibilitychange",openChat);
 const kv=(l,v,c)=>`<div class="kv"><span class="hint">${l}</span><b>${esc(v)}</b>${c?`<button onclick="copyTxt(this)">Хуулах</button>`:""}</div>`;
 async function copyTxt(b){const v=b.previousElementSibling.textContent;let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){const t=document.createElement("textarea");t.value=v;document.body.append(t);t.select();try{ok=document.execCommand("copy")}catch(_){}t.remove()}toast(ok?"Хуулагдлаа ✓":"Удаан дараад хуулна уу",ok?"#1b8449":"")}
 function orderCard(o){const top=`<b>${esc(o.name)}</b><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)} · Код: ${esc(o.code)}</p>`,k=`'${o.uid}','${o.key}'`;
  if(o.status=="wait")return `<div class="box">${top}<p class="wait">Төлбөр хүлээж байна</p>${kv("Банк",pay.bank||"")}${kv("Данс",pay.acct||"",1)}${kv("Хүлээн авагч",pay.holder||"")}${kv("Дүн",String(o.total),1)}${kv("Гүйлгээний утга",o.code,1)}
   <p class="hint">30 минутын дотор төлөөд баримтынхаа зургийг оруулна уу.</p><input id="rc-${o.key}" data-keep type="file" accept="image/*" aria-label="Төлбөрийн баримт"><button class="btn" id="rb-${o.key}" onclick="sendReceipt(${k})">Баримт илгээх</button><button class="btn alt" style="margin-top:8px" onclick="cancelOrder(${k},this)">Захиалга цуцлах</button></div>`;
- if(o.status=="paid")return `<div class="box">${top}<p class="wait">Баримт ирлээ. Админ төлбөрийг шалгаж байна.</p><p class="hint">Баталгаажмагц энд харагдана. Энэ хуудсаа энэ хөтчөөрөө дахин нээгээрэй.</p></div>`;
- if(o.status=="ok")return `<div class="box">${top}${(a=>a&&a.ord==o.code&&a.until?(Date.now()>=a.until?`<p class="busy"><b>Түрээсийн хугацаа дууссан</b></p>`:`<p class="free"><b>Баталгаажлаа ✓</b></p><p>Дуусах: <b>${hm(a.until)}</b></p>`):`<p class="free"><b>Баталгаажлаа ✓</b></p>`)(rent.find(x=>x.id==o.acc))}${o.note?`<p>${esc(o.note)}</p>`:""}<p class="hint">Дансаа авахдаа Messenger-ээр ${esc(o.code)} кодоо бичээрэй.</p>${msBtn("Messenger нээх")}</div>`;
+ if(o.status=="paid")return `<div class="box">${top}<p class="wait">Баримт ирлээ. Админ төлбөрийг шалгаж байна.</p><p class="hint">Баталгаажмагц Messenger чат өөрөө нээгдэнэ. Энэ хуудсаа нээлттэй үлдээгээрэй. Хаасан бол энэ хөтчөөрөө дахин орно.</p></div>`;
+ if(o.status=="ok")return `<div class="box">${top}${(a=>a&&a.ord==o.code&&a.until?(Date.now()>=a.until?`<p class="busy"><b>Түрээсийн хугацаа дууссан</b></p>`:`<p class="free"><b>Баталгаажлаа ✓</b></p><p>Дуусах: <b>${hm(a.until)}</b></p>`):`<p class="free"><b>Баталгаажлаа ✓</b></p>`)(rent.find(x=>x.id==o.acc))}${o.note?`<p>${esc(o.note)}</p>`:""}<p><b>Одоо яах вэ?</b></p><p class="hint">1. PUBG Mobile-ийн нэвтрэх хэсгээс QR кодоо гаргаад дэлгэцийн зургийг нь авна.<br>2. Messenger-ээр ${esc(o.code)} кодтойгоо хамт явуулна.<br>3. Админ уншуулж, дансаар оруулж өгнө.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(msUrl(okMsg(o)))}" data-msg="${esc(okMsg(o))}" onclick="chatCopy(this)" target="_blank" rel="noopener">Messenger-ээр QR явуулах</a></div>`;
  return `<div class="box">${top}<p class="busy"><b>Захиалга татгалзсан</b></p>${o.note?`<p>${esc(o.note)}</p>`:""}${msBtn("Messenger-ээр асуух")}<button class="btn alt" style="margin-top:8px" onclick="cancelOrder(${k},this,1)">Хаах</button></div>`}
 function myOrders(){return orders.filter(o=>o.uid==cust&&o.status!="done").map(orderCard).join("")}
 function orderRow(o){const a=rent.find(x=>x.id==o.acc),exp=a?orderSum(a,o):0,k=`'${o.uid}','${o.key}'`,im=safeImg(o.img),dup=orders.some(x=>x!=o&&x.acc==o.acc&&["paid","ok"].includes(x.status));
@@ -484,7 +497,7 @@ onValue(ref(db,"kz"),s=>{
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
  const np=(v.pay&&v.pay.items)||{};
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
- rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;
+ rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
  if((changed||!was)&&(location.hash||"#home")!=="#home")softRender();
 },e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg);if(!cloud.loaded){cloud.fail=true;if((location.hash||"#home")!=="#home")softRender()}});
 
@@ -540,7 +553,7 @@ function watch(u,isAdmin){
  const orow=(uid,o)=>Object.entries(o||{}).filter(([k,v])=>/^o[1-3]$/.test(k)&&v&&v.acc).map(([key,v])=>({...v,uid,key}));
  subs.push(onValue(ref(db,isAdmin?"orders":"orders/"+u.uid),s=>{
   const v=s.val()||{},R={paid:0,ok:1,wait:2};
-  orders=(isAdmin?Object.entries(v).flatMap(([uid,o])=>orow(uid,o)):orow(u.uid,v)).sort((a,b)=>(R[a.status]??3)-(R[b.status]??3)||b.t-a.t);
+  orders=(isAdmin?Object.entries(v).flatMap(([uid,o])=>orow(uid,o)):orow(u.uid,v)).sort((a,b)=>(R[a.status]??3)-(R[b.status]??3)||b.t-a.t);openChat();
   if((location.hash||"#home")!=="#home")softRender();
  },e=>console.error("Захиалга уншсангүй",e)));
  if(!u.email)return;
