@@ -2,7 +2,16 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
-<title>KENZO GAME STORE</title>
+<title>PUBG Mobile аккаунт түрээс, зарах зар, UC | KENZO GAME STORE</title>
+<meta name="description" content="KENZO GAME STORE: PUBG Mobile аккаунт (acc) түрээс, аккаунт зарах зар, UC худалдаа. Сул аккаунтаа сонгоод сайтаас шууд захиална.">
+<link rel="canonical" href="https://kenzo-game-store.altanbileg99.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KENZO GAME STORE">
+<meta property="og:title" content="PUBG Mobile аккаунт түрээс, зарах зар, UC | KENZO GAME STORE">
+<meta property="og:description" content="KENZO GAME STORE: PUBG Mobile аккаунт (acc) түрээс, аккаунт зарах зар, UC худалдаа. Сул аккаунтаа сонгоод сайтаас шууд захиална.">
+<meta property="og:url" content="https://kenzo-game-store.altanbileg99.workers.dev/">
+<meta property="og:locale" content="mn_MN">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"KENZO GAME STORE","url":"https://kenzo-game-store.altanbileg99.workers.dev/","inLanguage":"mn"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <style>
@@ -47,11 +56,23 @@ input,textarea,select{width:100%;background:#0d0f18;border:1px solid var(--line)
 .wait{color:var(--gold);font-weight:700}.two{display:flex;gap:8px;margin-top:8px}.two .btn.ok{background:#1b8449}
 nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;margin-left:3px;font-size:11px}
 .btn:disabled{opacity:.6}.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.kv b{overflow-wrap:anywhere}.kv button{background:#262a3b;padding:8px 12px;border-radius:8px;min-height:40px}.sum{font-size:24px;color:var(--gold);font-weight:800}a.btn{color:#fff}
+#about{max-width:720px;margin:0 auto;padding:0 14px 14px}#about h3{font-size:16px;margin:10px 0 2px}#about p{color:var(--mut)}#about a{color:var(--gold)}
 </style>
 </head>
 <body>
 <header>👑&nbsp;KENZO&nbsp;<b>GAME STORE</b></header>
 <main id="app"></main>
+<!-- Google уншдаг текст: зөвхөн Нүүр хуудсанд харагдана -->
+<section id="about"><div class="box">
+<h2>PUBG Mobile аккаунт түрээс, зар, UC</h2>
+<p>KENZO GAME STORE бол PUBG Mobile тоглогчдод зориулсан Монгол дэлгүүр.</p>
+<h3><a href="#rent">PUBG аккаунт түрээс</a></h3>
+<p>Сул байгаа аккаунтаа сонгоод сайтаас шууд захиална. Ногоон нь сул, улаан нь түрээслэгдсэн.</p>
+<h3><a href="#sell">PUBG аккаунт зарах, түрээслүүлэх</a></h3>
+<p>Өөрийн аккаунтын зарыг үнэ, зурагтай нь оруулна. Админ шалгасны дараа сайтад гарна.</p>
+<h3><a href="#uc">UC худалдаа</a></h3>
+<p>PUBG Mobile UC-ийн үнийг хараад Messenger-ээр захиална.</p>
+</div></section>
 <nav id="nav"></nav>
 <script>
 const $=s=>document.querySelector(s);
@@ -111,7 +132,7 @@ function render(){
  clearInterval(timer);clearInterval(tick);
  const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)||h=="order"?h:"home",badge=pend.length+orders.filter(o=>o.status=="paid").length;
  $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==(cur=="order"?"rent":cur)?"on":""}"><span>${p[1]}</span>${p[2]}${p[0]=="admin"&&admin&&badge?`<em>${badge}</em>`:""}</a>`).join("");
- $("#app").innerHTML=views[cur]();
+ $("#app").innerHTML=views[cur]();$("#about").hidden=cur!="home";
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
 }
