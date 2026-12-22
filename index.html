@@ -374,22 +374,165 @@ const okMsg=o=>`Сайн байна уу! Захиалга ${o.code} батал�
 function chatCopy(a){try{navigator.clipboard.writeText(a.dataset.msg).then(()=>toast("Мессеж хуулагдлаа ✓ Чатандаа тавиад илгээгээрэй","#1b8449"),()=>{})}catch(e){}}
 /* ҮНЭЛГЭЭ: reviews/{uid}/{захиалгын код}. Зөвхөн түрээсэлсэн хүн, нэг захиалгад нэг удаа. s=од, n=нэр, c=сэтгэгдэл */
 let reviews=[],rvOn=null,rvAll=false;const rvS={}; // rvOn: null ачаалж байна, false Rules нэмээгүй
-const RULES=`"reviews": {
-  ".read": true,
-  "$uid": {
-    "$code": {
-      ".write": "auth != null && ((auth.token.email === '${ADMIN_EMAILS[0]}' && auth.token.email_verified === true && !newData.exists()) || (auth.uid === $uid && !data.exists() && newData.exists() && (${["o1","o2","o3"].map(o=>`(root.child('orders/' + auth.uid + '/${o}/code').val() === $code && (root.child('orders/' + auth.uid + '/${o}/status').val() === 'ok' || root.child('orders/' + auth.uid + '/${o}/status').val() === 'done'))`).join(" || ")})))",
-      ".validate": "newData.hasChildren(['s', 'n', 'acc', 't'])",
-      "s": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0" },
-      "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30" },
-      "c": { ".validate": "newData.isString() && newData.val().length <= 300" },
-      "a": { ".validate": "newData.isString() && newData.val().length <= 80" },
-      "acc": { ".validate": "newData.isNumber()" },
-      "t": { ".validate": "newData.val() === now" },
-      "$other": { ".validate": false }
+/* Firebase Realtime Database-ийн бүтэн Rules. Консол дээр өөрчилбөл энд бас шинэчилнэ */
+const RULES=`{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "kz": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true"
+    },
+    "info": {
+      ".read": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true"
+    },
+    "pending": {
+      ".read": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$slot": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && $slot.matches(/^s[1-5]$/) && (!data.exists() || !newData.exists())",
+          ".validate": "newData.hasChildren(['type', 'name', 'price', 'contact', 'email', 't'])",
+          "type": {
+            ".validate": "newData.val() === 'sell' || newData.val() === 'rent'"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000"
+          },
+          "term": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "desc": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "contact": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          },
+          "email": {
+            ".validate": "newData.val() === auth.token.email"
+          },
+          "img": {
+            ".validate": "newData.isString() && newData.val().length <= 700000 && (newData.val() === '' || newData.val().beginsWith('data:image/jpeg;base64,'))"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "orders": {
+      ".read": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$slot": {
+          ".write": "auth != null && auth.uid === $uid && $slot.matches(/^o[1-3]$/) && ((newData.exists() && newData.child('status').val() === 'wait' && newData.child('t').val() === now && !newData.child('note').exists() && (!data.exists() || data.child('status').val() === 'no' || data.child('status').val() === 'done')) || (data.child('status').val() === 'wait' && newData.child('status').val() === 'paid' && !newData.child('note').exists() && newData.child('acc').val() === data.child('acc').val() && newData.child('name').val() === data.child('name').val() && newData.child('term').val() === data.child('term').val() && newData.child('kind').val() === data.child('kind').val() && newData.child('qty').val() === data.child('qty').val() && newData.child('total').val() === data.child('total').val() && newData.child('contact').val() === data.child('contact').val() && newData.child('start').val() === data.child('start').val() && newData.child('code').val() === data.child('code').val() && newData.child('t').val() === data.child('t').val()) || (!newData.exists() && (data.child('status').val() === 'wait' || data.child('status').val() === 'no')))",
+          ".validate": "newData.hasChildren(['acc', 'name', 'kind', 'qty', 'total', 'contact', 'code', 'status', 't'])",
+          "acc": {
+            ".validate": "newData.isNumber()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "term": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40"
+          },
+          "kind": {
+            ".validate": "newData.val() === 'unit' || newData.val() === 'night'"
+          },
+          "qty": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 24"
+          },
+          "total": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000000"
+          },
+          "contact": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "start": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^K[0-9]{4}$/)"
+          },
+          "status": {
+            ".validate": "newData.isString() && newData.val().matches(/^(wait|paid|ok|no|done)$/)"
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 200"
+          },
+          "img": {
+            ".validate": "newData.isString() && newData.val().length <= 700000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "holds": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      "$acc": {
+        ".write": "auth != null && ((newData.exists() && newData.child('uid').val() === auth.uid && newData.child('t').val() === now && (!data.exists() || data.child('uid').val() === auth.uid || data.child('t').val() < now - 21600000 || (data.child('p').val() !== true && data.child('t').val() < now - 1800000))) || (!newData.exists() && data.child('uid').val() === auth.uid))",
+        ".validate": "$acc.matches(/^a[0-9]+$/) && newData.hasChildren(['uid', 't', 'p'])",
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "p": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reviews": {
+      ".read": true,
+      "$uid": {
+        "$code": {
+          ".write": "auth != null && ((auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true && !newData.exists()) || (auth.uid === $uid && !data.exists() && newData.exists() && ((root.child('orders/' + auth.uid + '/o1/code').val() === $code && (root.child('orders/' + auth.uid + '/o1/status').val() === 'ok' || root.child('orders/' + auth.uid + '/o1/status').val() === 'done')) || (root.child('orders/' + auth.uid + '/o2/code').val() === $code && (root.child('orders/' + auth.uid + '/o2/status').val() === 'ok' || root.child('orders/' + auth.uid + '/o2/status').val() === 'done')) || (root.child('orders/' + auth.uid + '/o3/code').val() === $code && (root.child('orders/' + auth.uid + '/o3/status').val() === 'ok' || root.child('orders/' + auth.uid + '/o3/status').val() === 'done')))))",
+          ".validate": "newData.hasChildren(['s', 'n', 'acc', 't'])",
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "a": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "acc": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
-},`;
+}`;
 const starTxt=n=>`<span class="stars" role="img" aria-label="${n} од">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
 const avg=l=>(l.reduce((x,v)=>x+v.s,0)/l.length).toFixed(1);
 function accRate(id){const l=reviews.filter(v=>v.acc==id);return l.length?`<small><span class="stars">★</span> ${avg(l)} (${l.length})</small>`:""}
@@ -405,7 +548,7 @@ async function sendReview(u,k){const o=findO(u,k);if(!o)return;const s=rvS[o.cod
  if(await job(()=>fbReview(o,{s,n,c,a:String(o.name).slice(0,80),acc:Number(o.acc)}),"Баярлалаа! Үнэлгээ нийтлэгдлээ ✓"))render()}
 async function dropReview(u,c,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж устга";return}if(await job(()=>fbDropReview(u,c),"Үнэлгээ устлаа"))render()}
 async function copyRules(){let ok=false;try{await navigator.clipboard.writeText(RULES);ok=true}catch(e){const t=$("#rl");t.focus();t.select();try{ok=document.execCommand("copy")}catch(_){}t.blur()}toast(ok?"Код хуулагдлаа ✓":"Кодыг удаан дараад хуулна уу",ok?"#1b8449":"")}
-function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p><p class="hint">1. Доорх кодыг хуулна.<br>2. Firebase → Realtime Database → Rules нээнэ.<br>3. Хамгийн дээд талын <b>"rules": {</b> мөрийн яг доор тавиад Publish дарна. Бусад кодоо бүү устга.<br>4. Энэ хуудсаа дахин ачаална.</p><textarea id="rl" rows="4" readonly aria-label="Rules код">${esc(RULES)}</textarea><button class="btn" onclick="copyRules()">Код хуулах</button>`}
+function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p><p class="hint">1. Доорх кодыг хуулна. Энэ бол бүтэн код.<br>2. Firebase → Realtime Database → Rules нээнэ.<br>3. Тэнд байгаа кодыг <b>бүгдийг нь</b> сонгож устгаад, энийг тавиад Publish дарна.<br>4. Энэ хуудсаа дахин ачаална.</p><textarea id="rl" rows="4" readonly aria-label="Rules код">${esc(RULES)}</textarea><button class="btn" onclick="copyRules()">Код хуулах</button>`}
 const sentMs=new Set();
 function openChat(){
  if(admin||!cust||document.hidden||!/^https:\/\/./.test(links.ms||""))return;
