@@ -58,6 +58,7 @@ input,textarea,select{width:100%;background:#0d0f18;border:1px solid var(--line)
 .wait{color:var(--gold);font-weight:700}.two{display:flex;gap:8px;margin-top:8px}.two .btn.ok{background:#1b8449}
 nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;margin-left:3px;font-size:11px}
 .btn:disabled{opacity:.6}.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.kv b{overflow-wrap:anywhere}.kv button{background:#262a3b;padding:8px 12px;border-radius:8px;min-height:40px}.sum{font-size:24px;color:var(--gold);font-weight:800}a.btn{color:#fff}
+.cd{color:var(--gold);font-variant-numeric:tabular-nums}.uh{background:#262c44;color:#fff;border-radius:8px;padding:8px 10px;margin:4px 2px 0 0}
 .stars{color:var(--gold);letter-spacing:1px}.stars i{color:#3a4160;font-style:normal}.rv{padding:10px 0;border-bottom:1px solid var(--line)}.rv:last-of-type{border:0}.rv p{overflow-wrap:anywhere}.rv>small{display:block}.pick{display:flex;gap:4px;margin:6px 0 10px}.pick button{background:none;color:#3a4160;font-size:34px;line-height:1;min-width:46px;min-height:46px}.pick button.on{color:var(--gold)}.btn.ok{background:#1b8449}
 .pr{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 #about{max-width:720px;margin:0 auto;padding:0 14px 14px}#about h3{font-size:16px;margin:10px 0 2px}#about p{color:var(--mut)}#about a{color:var(--gold)}
@@ -245,12 +246,12 @@ const views={
  rent(){
   const pp=6,tot=Math.max(1,Math.ceil(rent.length/pp));if(page>tot)page=tot;
   const list=rent.slice((page-1)*pp,page*pp);
-  return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Улаан нь түрээслэгдсэн, ногоон нь сул.</p>
+  return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Ногоон нь сул. Улаан дээр 🔔 дарвал сул болмогц мэдэгдэнэ.</p>
   ${myOrders()}${listMsg(rent,"Одоогоор түрээсийн данс алга.")}
   <div class="grid">${list.map(a=>`<div class="card">${imgTag(a.img,"🎮")}<div class="cb"><b>${esc(a.name)}</b>${accRate(a.id)}
   ${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr"><small>${esc(o.short)}</small><span class="price">${fmt(o.price)}</span></span>`).join("")}
-  <span class="${isBusy(a)?"busy":held(a.id)?"wait":"free"}">${isBusy(a)?"Түрээслэгдсэн"+(a.until?`<br><small>Сулрах: ${hm(a.until)}</small>`:""):held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
-  ${isBusy(a)||held(a.id)?`<button class="btn alt" disabled>Захиалах боломжгүй</button>`:pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
+  <span class="${isBusy(a)?"busy":held(a.id)?"wait":"free"}">${isBusy(a)?"Түрээслэгдсэн"+(a.until?`<br><small>Сул болох хүртэл <b class="cd" data-cd="${Number(a.until)}">${left(a.until)}</b> (${hm(a.until)})</small>`:""):held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
+  ${isBusy(a)||held(a.id)?waitBtn(a):pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
   <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${reviewBox()}`},
  order(){
   const a=rent.find(x=>x.id==ordId),mine=orders.find(o=>o.uid==cust&&o.acc==ordId&&["wait","paid","ok"].includes(o.status)),back=`<button class="btn alt" onclick="go('rent')">Буцах</button>`;
@@ -303,7 +304,7 @@ const isEd=(k,id)=>editing&&editing.k==k&&editing.id==id;
 const edBtns='<input id="ef" type="file" accept="image/*"><button class="btn" onclick="saveEdit()">Хадгалах</button> <button class="btn alt" onclick="cancelEdit()">Болих</button>';
 function rentRow(a){
  if(isEd("rent",a.id))return `<div class="li" style="display:block"><input id="ename" value="${esc(a.name)}" placeholder="Нэр">${priceFields("e",prices(a))}${opts(a).some(o=>o.id=="u")?`<p class="hint">Одоогийн үнэ: ${esc(a.term)} · ${fmt(a.price)}. Дээр үнэ бичвэл солигдоно.</p>`:""}${edBtns}</div>`;
- return `<div class="li"><span>${esc(a.name)}<br><small class="hint">${opts(a).map(o=>esc(o.short)+" "+fmt(o.price)).join(" · ")}</small>${owner(a.id)}</span><span><button onclick="startEdit('rent',${a.id})">Засах</button> <button onclick="toggleRent(${a.id})">${isBusy(a)?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>`}
+ return `<div class="li"><span>${esc(a.name)}<br><small class="hint">${opts(a).map(o=>esc(o.short)+" "+fmt(o.price)).join(" · ")}</small>${owner(a.id)}</span><span><button onclick="startEdit('rent',${a.id})">Засах</button> <button onclick="toggleRent(${a.id})">${isBusy(a)?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>${untilRow(a)}`}
 function sellRow(x){
  if(isEd("sells",x.id))return `<div class="li" style="display:block"><input id="en" value="${esc(x.name)}" placeholder="Нэр"><input id="ep" type="text" inputmode="numeric" value="${x.price}" placeholder="Үнэ"><textarea id="ed" rows="2" placeholder="Тайлбар">${esc(x.desc||"")}</textarea>${edBtns}</div>`;
  return `<div class="li"><span>${esc(x.name)} · ${fmt(x.price)}${owner(x.id)}</span><span><button onclick="startEdit('sells',${x.id})">Засах</button> <button onclick="delSell(${x.id})">Устгах</button></span></div>`}
@@ -337,6 +338,23 @@ const priceFields=(x,p)=>[["h","1 цагийн үнэ (₮)"],["n","Шөнийн
 const readPrices=x=>["h","n","d"].map(k=>money($("#"+x+k).value));
 
 /* ТҮРЭЭСИЙН ХУГАЦАА: until цаг өнгөрмөгц данс бүх хүнд өөрөө сул харагдана */
+/* ТООЛУУР ба «СУЛ БОЛОХООР МЭДЭГДЭЭРЭЙ». Серверийн push байхгүй тул хуудас нээлттэй үед дуугарна, дахин ороход бас хэлнэ */
+const left=u=>{const s=Math.max(0,Math.ceil((u-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h>=24?Math.floor(h/24)+" өдөр "+h%24+" цаг":h?h+" цаг "+m+" мин":m+":"+String(s%60).padStart(2,"0")};
+let waits={};try{waits=JSON.parse(localStorage.getItem("kz-waits")||"{}")||{}}catch(e){}
+const saveWaits=()=>{try{localStorage.setItem("kz-waits",JSON.stringify(waits))}catch(e){}};
+let actx=null;
+function chime(){try{if(!actx)return;[659,784,1047].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.55)})}catch(e){}}
+function waitBtn(a){const id=Number(a.id);return waits[id]?`<button class="btn alt" onclick="toggleWait(${id})">🔔 Хүлээж байна ✓</button><small class="hint">Хуудсаа нээлттэй үлдээвэл сул болмогц дуугарна.${/^https:\/\/./.test(links.ms||"")?` <a style="color:var(--gold)" href="${esc(msUrl("Сайн байна уу! "+a.name+" данс сул болохоор надад хэлээрэй."))}" target="_blank" rel="noopener">Messenger-ээр хэлүүлэх</a>`:""}</small>`:`<button class="btn alt" onclick="toggleWait(${id})">🔔 Сул болохоор мэдэгдээрэй</button>`}
+function toggleWait(id){if(waits[id])delete waits[id];else{waits[id]=Date.now();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}toast("Сул болмогц энд дуугарч мэдэгдэнэ 🔔","#1b8449")}saveWaits();softRender()}
+function checkWaits(){if(!cloud.loaded)return;const ids=Object.keys(waits);if(!ids.length)return;const ok=[];
+ for(const id of ids){const a=rent.find(x=>x.id==id);if(!a||Date.now()-waits[id]>3*24*H){delete waits[id];saveWaits();continue}if(!isBusy(a)&&!held(a.id)){ok.push(a.name);delete waits[id]}}
+ if(!ok.length)return;saveWaits();chime();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ toast("🎉 "+ok.join(", ")+" сул боллоо! Одоо захиалаарай","#1b8449");document.title="🔔 Сул боллоо! | KENZO GAME STORE";if(location.hash=="#rent")softRender()}
+const TITLE=document.title;document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{document.title=TITLE},3000)});
+setInterval(()=>{let z=false;document.querySelectorAll("[data-cd]").forEach(e=>{const u=+e.dataset.cd;e.textContent=left(u);if(Date.now()>=u)z=true});if(z&&location.hash=="#rent")softRender();checkWaits()},1000);
+/* Гараар «Түрээслэгдсэн» болгосон дансанд хугацаа өгвөл тоолуур гарна */
+function setUntil(id,h){const a=rent.find(x=>x.id==id);if(!a||!isBusy(a))return;a.until=Date.now()+h*H;store.set("rent",rent);render()}
+const untilRow=a=>isBusy(a)&&!a.until?`<div class="hint" style="padding:6px 0 10px">Хэдэн цагийн дараа сулрах вэ? ${[1,2,3,5,8,24].map(h=>`<button class="uh" onclick="setUntil(${Number(a.id)},${h})">${h} цаг</button>`).join(" ")}</div>`:isBusy(a)?`<div class="hint" style="padding:0 0 10px">Сулрах: ${hm(a.until)} (<span data-cd="${Number(a.until)}">${left(a.until)}</span>)</div>`:"";
 const isBusy=a=>!!a.busy&&!(a.until&&Date.now()>=a.until);
 const TZ="Asia/Ulaanbaatar",H=36e5;
 function hm(t){const o={timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"},d=x=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(x),c=new Intl.DateTimeFormat("en-GB",o).format(t);return d(t)==d(Date.now())?c:d(t).slice(5).replace("-","/")+" "+c}
