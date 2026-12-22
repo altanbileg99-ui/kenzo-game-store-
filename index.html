@@ -247,12 +247,12 @@ const views={
   const pp=6,tot=Math.max(1,Math.ceil(rent.length/pp));if(page>tot)page=tot;
   const list=rent.slice((page-1)*pp,page*pp);
   return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Ногоон нь сул. Улаан дээр 🔔 дарвал сул болмогц мэдэгдэнэ.</p>
-  ${myOrders()}${listMsg(rent,"Одоогоор түрээсийн данс алга.")}
+  ${myRef()?`<div class="box"><b>🎁 Найзынхаа урилгаар орж ирлээ</b><p class="hint">Доороос дансаа сонгоод захиалаарай. Төлбөр баталгаажмагц найзад чинь 1 үнэгүй цаг орно.</p></div>`:""}${myOrders()}${listMsg(rent,"Одоогоор түрээсийн данс алга.")}
   <div class="grid">${list.map(a=>`<div class="card">${imgTag(a.img,"🎮")}<div class="cb"><b>${esc(a.name)}</b>${accRate(a.id)}
   ${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr"><small>${esc(o.short)}</small><span class="price">${fmt(o.price)}</span></span>`).join("")}
   <span class="${isBusy(a)?"busy":held(a.id)?"wait":"free"}">${isBusy(a)?"Түрээслэгдсэн"+(a.until?`<br><small>Сул болох хүртэл <b class="cd" data-cd="${Number(a.until)}">${left(a.until)}</b> (${hm(a.until)})</small>`:""):held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
   ${isBusy(a)||held(a.id)?waitBtn(a):pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
-  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${reviewBox()}`},
+  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${inviteBox()}${reviewBox()}`},
  order(){
   const a=rent.find(x=>x.id==ordId),mine=orders.find(o=>o.uid==cust&&o.acc==ordId&&["wait","paid","ok"].includes(o.status)),back=`<button class="btn alt" onclick="go('rent')">Буцах</button>`;
   if(mine)return `<h2>Миний захиалга</h2>${orderCard(mine)}${back}`;
@@ -290,6 +290,7 @@ const views={
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
   <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
+  <div class="box"><b>Найзаа урь</b>${refAdmin()}</div>
   <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div>
   <div class="box"><b>Утасны мэдэгдэл</b>${ntfHtml()}</div>
   <div class="box"><b>Төлбөр хүлээн авах данс</b><p class="hint">Захиалсан хүнд харагдана. Хоосон бол «Захиалах» товч Messenger рүү явна.</p><input id="pb" maxlength="40" value="${esc(pay.bank||"")}" placeholder="Банк (жишээ: Хаан банк)"><input id="pa" maxlength="40" value="${esc(pay.acct||"")}" placeholder="Дансны дугаар"><input id="ph" maxlength="60" value="${esc(pay.holder||"")}" placeholder="Хүлээн авагчийн нэр"><input id="pn" type="text" inputmode="numeric" value="${pay.night||""}" placeholder="Ерөнхий шөнийн үнэ (өөрийн шөнийн үнэгүй дансанд)"><button class="btn" onclick="savePay()">Хадгалах</button></div>
@@ -390,6 +391,27 @@ const msBtn=t=>`<a class="btn" style="display:block;text-align:center;text-decor
 const msUrl=t=>links.ms+(links.ms.includes("?")?"&":"?")+"text="+encodeURIComponent(t);
 const okMsg=o=>`Сайн байна уу! Захиалга ${o.code} баталгаажлаа. ${o.name}, ${kindTxt(o)}. Нэвтрэх QR кодоо явуулъя.`;
 function chatCopy(a){try{navigator.clipboard.writeText(a.dataset.msg).then(()=>toast("Мессеж хуулагдлаа ✓ Чатандаа тавиад илгээгээрэй","#1b8449"),()=>{})}catch(e){}}
+/* НАЙЗАА УРЬ. Код = урьсан хүний uid-ийн эхний 8 тэмдэгт. Захиалгын Rules-д шинэ талбар нэмэхгүйн тулд кодыг contact-ын ард [r:код] гэж хавсаргана.
+   Бүртгэл: kz/refs/{код} = {by:{найзын код: огноо}, u: ашигласан цаг}. Зөвхөн админ бичнэ, хувийн мэдээлэл агуулахгүй */
+let refs={};const rid=u=>String(u||"").slice(0,8),RC=/^[A-Za-z0-9]{8}$/;
+const refIn=(()=>{let c=new URLSearchParams(location.search).get("r")||"";try{if(RC.test(c))localStorage.setItem("kz-ref",JSON.stringify({c,t:Date.now()}));else{const o=JSON.parse(localStorage.getItem("kz-ref")||"null");c=o&&Date.now()-o.t<30*24*36e5?o.c:""}}catch(e){}return RC.test(c)?c:""})();
+const splitRef=t=>{const m=String(t||"").match(/^([\s\S]*?) \[r:([A-Za-z0-9]{8})\]$/);return m?{c:m[1],r:m[2]}:{c:String(t||""),r:""}};
+const okd=o=>o.status=="ok"||o.status=="done",mine=()=>orders.filter(o=>o.uid==cust),bal=c=>{const f=refs[c]||{};return Math.max(0,Object.keys(f.by||{}).length-(Number(f.u)||0))};
+const myRef=()=>refIn&&refIn!=rid(cust)&&!mine().some(okd)?refIn:"";
+/* Админ: энэ захиалгыг баталбал урьсан хүнд цаг өгөх үү */
+function refInfo(o){const {c,r}=splitRef(o.contact);if(!r)return null;const key=t=>splitRef(t).c.toLowerCase().replace(/[^\p{L}\p{N}]/gu,""),inv=orders.find(x=>rid(x.uid)==r&&okd(x)),me=rid(o.uid);
+ const why=!inv?"урьсан хүний баталгаажсан захиалга олдсонгүй":r==me||key(inv.contact)==key(c)?"өөрийгөө урьсан байна":Object.values(refs).some(f=>f&&f.by&&f.by[me])?"энэ найз өмнө нь тоологдсон":orders.some(x=>x!==o&&okd(x)&&(x.uid==o.uid||key(x.contact)==key(c)))?"өмнө нь түрээсэлж байсан хүн":"";
+ return {code:r,me,who:inv?splitRef(inv.contact).c:r,why}}
+const refPath=o=>{const i=refInfo(o);return i&&!i.why?{[`kz/refs/${i.code}/by/${i.me}`]:Date.now()}:{}};
+const refNote=o=>{const i=o.status!="ok"&&refInfo(o);return i?`<p class="${i.why?"hint":"free"}">🎁 Урьсан: ${esc(i.who)}. ${i.why?"Үнэгүй цаг орохгүй: "+i.why:"Баталгаажуулбал түүнд 1 үнэгүй цаг орно"}</p>`:""};
+const refLink=()=>location.origin+location.pathname+"?r="+rid(cust)+"#rent";
+function inviteBox(){if(!cloud.loaded||!cust||!mine().some(okd))return"";const c=rid(cust),n=Object.keys((refs[c]||{}).by||{}).length,b=bal(c);
+ return `<div class="box" style="margin-top:14px"><b>🎁 Найзаа урь, 1 цаг үнэгүй ав</b><p class="hint">Линкээ найздаа явуул. Найз чинь анх удаа түрээслэж, төлбөр нь баталгаажмагц танд 1 үнэгүй цаг орно (цаг нь 1,500₮-ийн данс дээр).</p><input readonly value="${esc(refLink())}" aria-label="Таны урилгын линк" onclick="this.select()"><div class="two"><button class="btn" onclick="shareRef()">Найздаа явуулах</button><button class="btn alt" onclick="copyRef()">Линк хуулах</button></div>${n?`<p style="margin-top:8px">Урьсан найз: <b>${n}</b> · Үлдсэн үнэгүй цаг: <b class="free">${b}</b></p>`:""}${b&&/^https:\/\/./.test(links.ms||"")?`<a class="btn ok" style="display:block;text-align:center;text-decoration:none" href="${esc(msUrl("Сайн байна уу! Найзаа урьсан үнэгүй 1 цагаа ашиглая. Миний код: "+c))}" target="_blank" rel="noopener">Үнэгүй цагаа ашиглах</a>`:""}</div>`}
+async function copyRef(){let ok=false;try{await navigator.clipboard.writeText(refLink());ok=true}catch(e){}toast(ok?"Линк хуулагдлаа ✓ Найздаа явуулаарай":"Линк дээр дараад гараар хуулна уу",ok?"#1b8449":"")}
+async function shareRef(){if(!navigator.share)return copyRef();try{await navigator.share({title:"KENZO GAME STORE",text:"PUBG данс эндээс түрээслээрэй 🎮 Цаг нь 1,500₮-өөс",url:refLink()})}catch(e){if(e.name!="AbortError")copyRef()}}
+function refAdmin(){const l=Object.keys(refs).filter(c=>RC.test(c)&&bal(c));return l.map(c=>{const o=orders.find(x=>rid(x.uid)==c);return `<div class="li"><span>${esc(o?splitRef(o.contact).c:"Код")}<br><small class="hint">${c} · урьсан ${Object.keys(refs[c].by||{}).length} · үлдсэн ${bal(c)} цаг</small></span><span><button onclick="useRef('${c}',this)">1 цаг өгсөн</button></span></div>`}).join("")||`<p class="hint">Үнэгүй цагтай хүн одоогоор алга.</p>`}
+async function useRef(c,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж батал";return}if(await job(()=>fbRefUse(c,(Number((refs[c]||{}).u)||0)+1),"1 цаг хасагдлаа ✓"))render()}
+
 /* ҮНЭЛГЭЭ: reviews/{uid}/{захиалгын код}. Зөвхөн түрээсэлсэн хүн, нэг захиалгад нэг удаа. s=од, n=нэр, c=сэтгэгдэл */
 let reviews=[],rvOn=null,rvAll=false;const rvS={}; // rvOn: null ачаалж байна, false Rules нэмээгүй
 /* Firebase Realtime Database-ийн бүтэн Rules. Консол дээр өөрчилбөл энд бас шинэчилнэ */
@@ -586,17 +608,17 @@ function orderCard(o){const top=`<b>${esc(o.name)}</b><p class="hint">${esc(kind
  return `<div class="box">${top}<p class="busy"><b>Захиалга татгалзсан</b></p>${o.note?`<p>${esc(o.note)}</p>`:""}${msBtn("Messenger-ээр асуух")}<button class="btn alt" style="margin-top:8px" onclick="cancelOrder(${k},this,1)">Хаах</button></div>`}
 function myOrders(){return orders.filter(o=>o.uid==cust&&o.status!="done").map(orderCard).join("")+orders.filter(o=>o.status=="done"&&canRate(o)).map(o=>`<div class="box"><b>${esc(o.name)}</b><p class="hint">${esc(kindTxt(o))} · Түрээс дууссан</p>${rateForm(o)}</div>`).join("")}
 function orderRow(o){const a=rent.find(x=>x.id==o.acc),exp=a?orderSum(a,o):0,k=`'${o.uid}','${o.key}'`,im=safeImg(o.img),dup=orders.some(x=>x!=o&&x.acc==o.acc&&["paid","ok"].includes(x.status));
- return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(o.name)}</b> <span class="${o.status=="ok"?"free":"wait"}">${{wait:"Төлөөгүй",paid:"Баримт ирсэн",ok:"Түрээсэнд"}[o.status]}</span><div class="price">${fmt(o.total)} · ${esc(o.code)}</div><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)}<br>Холбоо: ${esc(o.contact)}<br>${new Date(o.t).toLocaleString("mn-MN")}</p>
+ return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(o.name)}</b> <span class="${o.status=="ok"?"free":"wait"}">${{wait:"Төлөөгүй",paid:"Баримт ирсэн",ok:"Түрээсэнд"}[o.status]}</span><div class="price">${fmt(o.total)} · ${esc(o.code)}</div><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)}<br>Холбоо: ${esc(splitRef(o.contact).c)}<br>${new Date(o.t).toLocaleString("mn-MN")}</p>${refNote(o)}
  ${o.status!="ok"&&(!a||exp!=o.total)?`<p class="busy">Анхаар: ${a?(exp?"үнэ таарахгүй, байх ёстой нь "+fmt(exp):"энэ төрлийн үнэ дансанд алга"):"данс жагсаалтад алга"}</p>`:""}${o.status!="ok"&&a&&isBusy(a)?`<p class="busy">Анхаар: энэ данс одоо түрээсэнд байна</p>`:""}${o.status=="paid"&&dup?`<p class="busy">Анхаар: энэ дансанд өөр захиалга бас байна</p>`:""}
  ${im?`<img class="pic" style="max-height:420px;object-fit:contain" src="${im}" alt="Төлбөрийн баримт">`:""}
  ${o.status=="ok"?`${a&&a.ord==o.code&&a.until?`<p class="hint">Дуусах: ${hm(a.until)}</p>`:""}<button class="btn alt" onclick="endOrder(${k})">Дууслаа, данс сул болгох</button>`:`${o.status=="paid"?`<p class="hint">Мөнгө банкинд чинь үнэхээр орсныг шалгаад баталгаажуулна уу.</p>`:""}<input id="nt-${o.uid}-${o.key}" data-keep maxlength="200" placeholder="Хэрэглэгчид бичих (заавал биш, нууц үг бичихгүй)"><label class="hint" for="en-${o.uid}-${o.key}">Дуусах цаг (хоосон бол гараар сулруулна)</label><input id="en-${o.uid}-${o.key}" data-keep type="datetime-local" value="${toLocal(endOf(o))}"><p class="hint">Өмнөх хүний нууц үгийг сольсон эсэхээ шалгаарай.</p><div class="two"><button class="btn ok" onclick="okOrder(${k})">Баталгаажуулах</button><button class="btn alt" onclick="noOrder(${k},this)">Татгалзах</button></div>`}</div>`}
 async function job(fn,ok){if(working)return false;working=true;try{await fn();if(ok)toast(ok,"#1b8449");return true}catch(e){toast(e.say||errMsg(e));return false}finally{working=false}}
 const findO=(u,k)=>orders.find(o=>o.uid==u&&o.key==k);
 async function makeOrder(){
- const a=rent.find(x=>x.id==ordId),p=a&&pickOpt(),qty=calcOrder(),contact=$("#oc").value.trim(),start=$("#ow").value.trim()||"Одоо";
+ const a=rent.find(x=>x.id==ordId),p=a&&pickOpt(),qty=calcOrder(),contact=$("#oc").value.trim().slice(0,86),start=$("#ow").value.trim()||"Одоо";
  if(!a)return toast("Данс олдсонгүй.");if(!p)return toast("Түрээсийн төрлөө дахин сонгоно уу.");if(!contact)return toast("Утас эсвэл Facebook нэрээ бичнэ үү.");
  const b=$("#ob");b.disabled=true;b.textContent="Үүсгэж байна...";
- const ok=await job(()=>fbOrder({acc:a.id,name:String(a.name).slice(0,80),term:p.term.slice(0,40),kind:p.kind,qty,total:p.price*qty,contact,start,code:"K"+(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),status:"wait"}),"Захиалга үүслээ ✓ Одоо төлбөрөө төлнө үү");
+ const ok=await job(()=>fbOrder({acc:a.id,name:String(a.name).slice(0,80),term:p.term.slice(0,40),kind:p.kind,qty,total:p.price*qty,contact:contact+(myRef()?" [r:"+myRef()+"]":""),start,code:"K"+(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),status:"wait"}),"Захиалга үүслээ ✓ Одоо төлбөрөө төлнө үү");
  if(ok)render();else{b.disabled=false;b.textContent="Захиалга үүсгэх"}
 }
 async function sendReceipt(u,k){const o=findO(u,k),id="rc-"+k,f=$("#"+id).files.length;if(!f)return toast("Баримтынхаа зургийг сонгоно уу.");
@@ -690,12 +712,13 @@ onValue(ref(db,"kz"),s=>{
  const nr=v.rent?(v.rent.items||[]):rent;
  const ns=v.sells?(v.sells.items||[]):sells;
  const nu=v.uc3?(v.uc3.items||[]):uc;
+ const rc=JSON.stringify(v.refs||{})!==JSON.stringify(refs);refs=v.refs||{};
  const nl=(v.links&&v.links.items)?v.links.items:links;
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
  const np=(v.pay&&v.pay.items)||{};
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
  rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
- if((changed||!was)&&(location.hash||"#home")!=="#home")softRender();
+ if((changed||rc||!was)&&(location.hash||"#home")!=="#home")softRender();
 },e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg);if(!cloud.loaded){cloud.fail=true;if((location.hash||"#home")!=="#home")softRender()}});
 
 /* pending: хэрэглэгчийн илгээсэн, хараахан баталгаажаагүй зар */
@@ -712,6 +735,7 @@ window.fbApprove=async p=>{
 };
 /* Үнэлгээ */
 window.fbReview=(o,v)=>set(ref(db,`reviews/${auth.currentUser.uid}/${o.code}`),{...v,t:serverTimestamp()});
+window.fbRefUse=(c,n)=>set(ref(db,`kz/refs/${c}/u`),n);
 window.fbDropReview=(u,c)=>remove(ref(db,`reviews/${u}/${c}`));
 onValue(ref(db,"reviews"),s=>{rvOn=true;reviews=Object.entries(s.val()||{}).flatMap(([uid,l])=>Object.entries(l||{}).filter(([k,v])=>/^K\d{4}$/.test(k)&&v&&v.s>=1&&v.s<=5).map(([code,v])=>({...v,s:Math.round(v.s),uid,code}))).sort((a,b)=>b.t-a.t);if(["#rent","#admin"].includes(location.hash))softRender()},e=>{rvOn=false;if(location.hash=="#admin")softRender()});
 /* Захиалга */
@@ -741,7 +765,7 @@ async function setBusy(acc,busy,o,until){
 }
 window.fbOk=async(o,note,until)=>{
  const old={};orders.filter(x=>x!==o&&x.acc==o.acc&&x.status=="ok").forEach(x=>{old[OP(x)+"/status"]="done";old[OP(x)+"/img"]=null});
- await update(ref(db),{...(await setBusy(o.acc,true,o,until)),...old,[OP(o)+"/status"]:"ok",[OP(o)+"/note"]:note||null,...(await myHold(o))})
+ await update(ref(db),{...(await setBusy(o.acc,true,o,until)),...old,...refPath(o),[OP(o)+"/status"]:"ok",[OP(o)+"/note"]:note||null,...(await myHold(o))})
 };
 window.fbNo=async(o,note)=>update(ref(db),{[OP(o)+"/status"]:"no",[OP(o)+"/note"]:note||null,...(await myHold(o))});
 window.fbEnd=async o=>update(ref(db),{...(await setBusy(o.acc,false,o)),[OP(o)+"/status"]:"done",[OP(o)+"/img"]:null});
