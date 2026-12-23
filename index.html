@@ -229,11 +229,11 @@ function render(){
  scrollTo(0,0);
 }
 /* Дэлгүүрийн гацуур: зочид сэтгэгдлээ үлдээнэ, 200 чимэглэлд дүүрнэ. Нүүрний баннерын доор, түрээсийн жагсаалтын доор */
-const GOAL=200;let gtN=null,gtAt=0;
-const gtCard=()=>{setTimeout(gtLive,0);return `<section class="gtc" aria-label="Шинэ жилийн гацуур" hidden><svg viewBox="0 0 100 130" aria-hidden="true"><path fill="#7a4a2a" d="M43 104h14v18H43z"/><path fill="#17694f" d="M50 14 76 50H66l20 28H74l18 28H8l18-28H14l20-28H24z"/><path fill="#fff" opacity=".16" d="M50 14 24 50h10L14 78h12L8 106h26z"/><path fill="#f5b942" d="m50 2 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><g fill="#e11d2e"><circle cx="44" cy="46" r="5"/><circle cx="66" cy="70" r="5.5"/><circle cx="28" cy="96" r="6"/></g><g fill="#f5b942"><circle cx="58" cy="56" r="4"/><circle cx="36" cy="72" r="5"/><circle cx="74" cy="96" r="6"/></g><g fill="#7fc4ff"><circle cx="50" cy="90" r="5.5"/><circle cx="52" cy="34" r="3.5"/></g></svg><div><b>Гацуурыг хамтдаа чимэглэе</b><p>Манай сайт таалагдсан уу? Сэтгэгдлээ бичээд чимэглэлээ өлгөөрэй. ${GOAL} хүн өлгөхөд гацуур дүүрнэ.</p><div class="gtp">${gtBar()}</div><a class="btn" href="${GT}">Чимэглэл өлгөх</a></div></section>`};
+const GOAL=200,ST="setgegdel/";let gtN=null,gtAt=0,shopTree=""; // shopTree: дэлгүүрийн сэтгэгдлийн гацуур (kz/stree). Хувийн гацуураас (treeId) тусдаа
+const gtCard=()=>{setTimeout(gtLive,0);return `<section class="gtc" aria-label="Шинэ жилийн гацуур" ${shopTree?"":"hidden"}><svg viewBox="0 0 100 130" aria-hidden="true"><path fill="#7a4a2a" d="M43 104h14v18H43z"/><path fill="#17694f" d="M50 14 76 50H66l20 28H74l18 28H8l18-28H14l20-28H24z"/><path fill="#fff" opacity=".16" d="M50 14 24 50h10L14 78h12L8 106h26z"/><path fill="#f5b942" d="m50 2 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><g fill="#e11d2e"><circle cx="44" cy="46" r="5"/><circle cx="66" cy="70" r="5.5"/><circle cx="28" cy="96" r="6"/></g><g fill="#f5b942"><circle cx="58" cy="56" r="4"/><circle cx="36" cy="72" r="5"/><circle cx="74" cy="96" r="6"/></g><g fill="#7fc4ff"><circle cx="50" cy="90" r="5.5"/><circle cx="52" cy="34" r="3.5"/></g></svg><div><b>Гацуурыг хамтдаа чимэглэе</b><p>Манай сайт таалагдсан уу? Сэтгэгдлээ бичээд чимэглэлээ өлгөөрэй. ${GOAL} хүн өлгөхөд гацуур дүүрнэ.</p><div class="gtp">${gtBar()}</div><a class="btn" href="${ST}">Чимэглэл өлгөх</a></div></section>`};
 const gtBar=()=>gtN===null?"":`<span>${gtN>=GOAL?"Гацуур бүрэн чимэглэгдлээ!":`${gtN} / ${GOAL} чимэглэл`}</span><i style="--p:${Math.min(100,gtN/GOAL*100)}%"></i>`;
-async function gtLive(){const E=()=>document.querySelectorAll(".gtc");return;E().forEach(e=>e.hidden=false);if(Date.now()-gtAt<30000)return;gtAt=Date.now();
- try{const r=await fetch(window.kzDb+"/orns/"+treeId+".json?shallow=true");if(!r.ok)return;gtN=Object.keys(await r.json()||{}).length;E().forEach(e=>{e.querySelector(".gtp").innerHTML=gtBar();if(gtN>=GOAL)e.querySelector("a").textContent="Гацуур харах"})}catch(e){}}
+async function gtLive(){const E=()=>document.querySelectorAll(".gtc");if(!E().length||!shopTree||!window.kzDb)return;E().forEach(e=>e.hidden=false);if(Date.now()-gtAt<30000)return;gtAt=Date.now();
+ try{const r=await fetch(window.kzDb+"/orns/"+shopTree+".json?shallow=true");if(!r.ok)return;gtN=Object.keys(await r.json()||{}).length;E().forEach(e=>{e.querySelector(".gtp").innerHTML=gtBar();if(gtN>=GOAL)e.querySelector("a").textContent="Гацуур харах"})}catch(e){}}
 const views={
  home(){return `<div class="hero" id="hero"><canvas id="intro" aria-hidden="true"></canvas>
   <div id="slides"><div class="slide on"><h1>KENZO<br>GAME STORE</h1><p class="hint">Play · Buy · Enjoy</p></div>
@@ -300,6 +300,7 @@ const views={
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
   <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
+  <div class="box"><b>🎄 KENZO-гийн сэтгэгдлийн гацуур</b>${stAdmin()}</div>
   <div class="box"><b>🎄 Шинэ жилийн гацуур</b>${gtAdmin()}</div>
   <div class="box"><b>Найзаа урь</b>${refAdmin()}</div>
   <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div>
@@ -710,6 +711,9 @@ function gtAdmin(){setTimeout(()=>{checkGt();loadGt()},0);if(gtOn===false)return
  return (treeId?`<p class="free">Асаалттай${cur?`: ${esc(cur.n)}, ${cur.c} захидал`:""}</p><p class="hint">Хүмүүс энэ гацуур дээр захидал үлдээнэ. Зөвхөн таны өгсөн кодтой хүн өөрийн гацуур үүсгэнэ. Захидлууд 1-р сарын 1-ний 00:00-д нээгдэнэ.</p>${kv("Линк",u,1)}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="${GT}" target="_blank" rel="noopener">Гацуур нээх</a>`:`<p class="wait">Сайтын гацуураа сонгоно уу</p>`)
  +oth.map(m=>`<div class="li"><span>${esc(m.n)}<br><small class="hint">${m.c} захидал</small></span><span><button onclick="setTree('${m.i}')">Энийг сонгох</button></span></div>`).join("")
  +(treeId?"":`${oth.length?"":`<p class="hint">Энэ хөтөч дээр үүсгэсэн гацуур алга. Шинээр үүсгэнэ, эсвэл үүсгэсэн гацуурынхаа линкийг тавина.</p>`}<button class="btn" style="margin:8px 0" onclick="newCode(1)">Шинэ гацуур үүсгэх</button><input id="gl" placeholder="Гацуурын линк (?t=...)" aria-label="Гацуурын линк"><button class="btn alt" onclick="pasteTree()">Линкээр сонгох</button>`)+`<p style="margin-top:14px"><b>Найзуудад өгөх код</b></p><p class="hint">Нэг кодоор нэг хүн өөрийн гацуураа үүсгэнэ.</p>${codeRows()}<button class="btn" style="margin-top:8px" onclick="newCode()">Шинэ код үүсгэх</button>`}
+function stAdmin(){setTimeout(checkGt,0);if(gtOn===false)return `<p class="wait">Доорх Rules кодыг эхлээд тавина уу</p>`;if(!shopTree)return `<p class="hint">Зочид сэтгэгдлээ бичиж чимэглэл өлгөнө, ${GOAL} хүнд дүүрнэ. Таны өөрийн гацуураас тусдаа.</p><button class="btn" onclick="makeShop()">Гацуурыг асаах</button>`;
+ const k=info.gtshop&&info.gtshop.id==shopTree&&/^[\w-]{43}$/.test(info.gtshop.d||"")?"#k="+info.gtshop.d:"";return `<p class="free">Асаалттай${gtN===null?"":`: ${gtN} / ${GOAL} чимэглэл`}</p><p class="hint">Сэтгэгдлүүд 1-р сарын 1-ний 00:00-д танд нээгдэнэ.</p><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${ST}${k}">Гацуур нээх, сэтгэгдэл унших</a>`}
+async function makeShop(){if(await job(()=>fbShopTree(),"KENZO-гийн гацуур аслаа ✓"))render()}
 function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`}
 const sentMs=new Set();
 function openChat(){
@@ -833,6 +837,9 @@ const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLoc
 /* REALTIME DATABASE: kz бичих (зөвхөн админ) ба унших (бүх хүн) */
 const db=getDatabase(app);
 window.fbSave=(k,v)=>set(ref(db,"kz/"+k),{items:v,t:Date.now()});
+/* Сэтгэгдлийн гацуур: шинэ түлхүүр, шинэ гацуур. Нууц түлхүүр info/gtshop-д (зөвхөн админ уншина) */
+window.fbShopTree=async()=>{const o=await get(ref(db,"kz/stree/items/id"));if(o.val())return;const k=await crypto.subtle.exportKey("jwk",(await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"])).privateKey),A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789",id=[...crypto.getRandomValues(new Uint8Array(10))].map(b=>A[b%A.length]).join("");
+ await set(ref(db,"trees/"+id),{n:"KENZO GAME STORE",x:k.x,y:k.y,t:serverTimestamp()});await update(ref(db),{"info/gtshop":{id,d:k.d},"kz/stree":{items:{id},t:Date.now()}})};
 window.fbTest=async()=>{const t=Date.now();await set(ref(db,"kz/check"),{t});const g=await get(ref(db,"kz/check"));if((g.val()||{}).t!==t)throw {code:"буцааж уншихад таарсангүй"}};
 onValue(ref(db,".info/connected"),s=>{cloud.on=!!s.val();showCloud()});
 onValue(ref(db,"kz"),s=>{
@@ -844,7 +851,8 @@ onValue(ref(db,"kz"),s=>{
  const nl=(v.links&&v.links.items)?v.links.items:links;
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
  const gn=v.gtc&&v.gtc.items?Object.values(v.gtc.items):[];if(JSON.stringify(gn)!=JSON.stringify(gtc)){gtc=gn;gtMine=null}
- const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;gtN=null;gtAt=0;setTimeout(gtLive,0);if(location.hash=="#admin")setTimeout(softRender,0)}
+ const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;if(location.hash=="#admin")setTimeout(softRender,0)}
+ const si=v.stree&&v.stree.items&&TID.test(v.stree.items.id||"")?v.stree.items.id:"";if(si!=shopTree){shopTree=si;gtN=null;gtAt=0;setTimeout(gtLive,0);if(location.hash=="#admin")setTimeout(softRender,0)}
  const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
  rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();

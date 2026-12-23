@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KENZO-гийн гацуур: сэтгэгдлээ өлгөөрэй</title>
+<meta name="description" content="KENZO GAME STORE таалагдсан уу? Сэтгэгдлээ бичээд гацуур дээр чимэглэл өлгөөрэй. 200 хүн өлгөхөд гацуур дүүрнэ.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KENZO-гийн гацуурыг хамтдаа чимэглэе">
+<meta property="og:description" content="Сэтгэгдлээ бичээд чимэглэлээ өлгөөрэй. 200 хүн өлгөхөд гацуур дүүрнэ.">
+<meta property="og:image" content="https://kenzo-game-store.altanbileg99.workers.dev/setgegdel/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#0d0f33">
+<meta name="robots" content="index,follow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{--night:#0d0f33;--dusk:#4a6aa5;--snow:#edf3fa;--pine:#2c7a5a;--red:#d5403a;--saf:#f2b43c;--ink:#22304f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:500 16px/1.5 Rubik,Inter,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--night);-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#scene{position:relative;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#0d0f33,#1c2560 38%,#3b3f8f 64%,#8a6fb8 84%,#e7a9b6)}
+#sky{position:absolute;inset:0;width:100%;height:72%;pointer-events:none}
+#moon{position:absolute;top:172px;right:max(10px,calc(50% - 330px));width:88px;pointer-events:none}
+#land{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:max(100%,560px);height:auto;pointer-events:none}
+.au{animation:au 7s ease-in-out infinite alternate}.au.b2{animation-duration:9s;animation-delay:-4s}@keyframes au{from{opacity:.35;transform:translateX(-14px)}to{opacity:.95;transform:translateX(14px)}}
+.smk{animation:smk 5s linear infinite}@keyframes smk{from{opacity:.5;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header{position:relative;z-index:1;text-shadow:0 2px 12px rgba(13,15,51,.55);padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 0;text-align:center}
+h1{font-weight:800;font-size:clamp(25px,7.4vw,36px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+header p{margin-top:6px;color:#d5e1f5;text-wrap:balance}
+#wrap{position:relative;flex:1;min-height:330px;display:flex;align-items:flex-end;justify-content:center;padding:4px 8px 0}
+#tree{position:relative;width:min(100%,460px);height:auto;max-height:min(64dvh,600px);overflow:visible}
+#body{transform-origin:200px 470px;animation:sway 6s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+#face{cursor:pointer}.lid{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.6s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.joy{display:none}.happy .joy{display:inline}.happy .calm{display:none}.happy #body{animation:hop .5s ease-in-out 4}@keyframes hop{0%,100%{transform:none}35%{transform:scale(1.03,.96)}65%{transform:translateY(-13px) scale(.98,1.03)}}
+.arm{transform-box:fill-box;transform-origin:0 100%}.arm.l{transform-origin:100% 100%}.happy .arm{animation:wave .25s ease-in-out 8 alternate}@keyframes wave{to{transform:rotate(-22deg)}}.happy .arm.l{animation-name:wavl}@keyframes wavl{to{transform:rotate(22deg)}}
+.orn{cursor:pointer;transform-box:fill-box;transform-origin:50% 0}
+.orn:hover,.orn:focus-visible{animation:swing .9s ease-in-out;outline:0}
+.orn.new{animation:hang 1.1s cubic-bezier(.3,1.5,.5,1)}
+@keyframes swing{25%{transform:rotate(9deg)}60%{transform:rotate(-7deg)}}
+@keyframes hang{0%{transform:translateY(-120px) scale(1.7);opacity:0}60%{transform:rotate(12deg)}80%{transform:rotate(-7deg)}}
+.lt{animation:tw 2.4s infinite}@keyframes tw{50%{opacity:.35}}
+.pg{position:absolute;z-index:2;top:44%;width:46px;height:46px;border-radius:50%;background:rgba(20,31,68,.55);font-size:22px}.pg[hidden]{display:none}#prev{left:10px}#next{right:10px}
+footer{position:relative;background:var(--snow);color:var(--ink);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:10px;justify-items:center}
+footer>*{width:100%;max-width:430px}
+.b{display:block;text-align:center;text-decoration:none;border-radius:16px;padding:14px 18px;font-weight:700;font-size:17px;background:var(--red);color:#fff;border-bottom:4px solid #a32b27}
+.b:active{transform:translateY(2px);border-bottom-width:2px}
+.b.q{background:#fff;color:var(--ink);border-color:#c5d3e6}.b[disabled]{opacity:.55}
+.note{font-size:14px;color:#50607f;text-align:center;text-wrap:balance}.note a{color:#a32b27;font-weight:700}
+.clock{text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:470px;max-height:92dvh;background:#fff;color:var(--ink);border-radius:26px 26px 0 0}
+dialog::backdrop{background:rgba(14,22,50,.66)}
+@media(min-width:560px){dialog{margin:auto;border-radius:26px}}
+.in{padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.in h2{font-size:22px;font-weight:800;line-height:1.2;margin-bottom:12px;overflow-wrap:anywhere}
+.in label{display:block;font-weight:700;margin:14px 0 6px}
+.in input,.in textarea{width:100%;border:2px solid #cbd7e8;border-radius:14px;padding:12px 14px;color:var(--ink);background:#f8fbff;font-size:16px}
+.in textarea{min-height:120px;resize:vertical}
+.in input:focus,.in textarea:focus{border-color:var(--pine);outline:0}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pick button{min-width:0;aspect-ratio:1;border-radius:14px;background:#e7eef8;border:3px solid transparent;padding:4px}
+.pick button[aria-pressed=true]{border-color:var(--pine);background:#dcefe5}
+.pick svg{display:block;width:100%;height:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.err{color:#a32b27;font-weight:700;margin-top:10px;min-height:1.4em}
+.let{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff6dd;border-radius:14px;padding:16px;font-size:17px;line-height:1.6}
+.x{float:right;width:42px;height:42px;margin:-8px -8px 0 8px;border-radius:50%;background:#e7eef8;font-size:20px;color:var(--ink)}
+#say{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:430px;margin:auto;background:var(--ink);color:#fff;border-radius:14px;padding:13px 16px;text-align:center;z-index:9}#say[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.goal{margin:0 0 12px;color:var(--ink);font-weight:700;text-align:center}.goal i{display:block;height:12px;margin-top:7px;border-radius:9px;background:#c3cfe6;overflow:hidden}.goal i::before{content:"";display:block;height:100%;width:var(--p);border-radius:9px;background:#d5403a}
+</style>
+</head>
+<body>
+<main id="scene"><svg id="sky" viewBox="0 0 400 480" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<header><h1 id="ttl">Миний гацуур</h1><p id="sub"></p></header>
+<svg id="moon" viewBox="-42 -42 84 84" aria-hidden="true"><circle r="40" fill="#fff3cf" opacity=".12"/><circle r="24" fill="#fff3cf"/><circle cx="-7" cy="-5" r="4" fill="#e9d6a4"/><circle cx="7" cy="6" r="3" fill="#e9d6a4"/><circle cx="-3" cy="11" r="2" fill="#e9d6a4"/></svg><div id="wrap"><svg id="land" viewBox="0 0 560 260" aria-hidden="true"></svg><svg id="tree" viewBox="0 0 400 500" role="group" aria-label="Гацуур"></svg><button class="pg" id="prev" aria-label="Өмнөх гацуур" hidden>‹</button><button class="pg" id="next" aria-label="Дараагийн гацуур" hidden>›</button></div>
+<canvas id="snow" aria-hidden="true"></canvas><footer id="bot"></footer></main>
+<dialog id="dlg"><div class="in" id="din"></div></dialog>
+<div id="say" role="status" hidden></div>
+<script>
+"use strict";
+/* KENZO-ГИЙН СЭТГЭГДЛИЙН ГАЦУУР. Хувийн гацуур (/gatsuur/)-аас тусдаа, дугаар нь kz/stree-д. Firebase-ийн REST-ээр ажиллана: байнгын холболт нээхгүй тул дэлгүүрийн холболтын хязгаарт нөлөөлөхгүй.
+   trees/{id}: гацуур (нэр, нийтийн түлхүүр). orns/{id}/{k}: чимэглэл, илгээгчийн нэр (нээлттэй).
+   letters/{id}/{k}: захидал. Нийтийн түлхүүрээр шифрлэгдсэн, зөвхөн эзний нууц түлхүүр (#k=) тайлна. Rules нь OPEN хүртэл уншуулахгүй. */
+const DB="https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",OPEN=1798732800000,PER=12;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ls={g(k){try{return JSON.parse(localStorage.getItem("st-"+k))}catch(e){return null}},s(k,v){try{localStorage.setItem("st-"+k,JSON.stringify(v));return true}catch(e){return false}}};
+const rid=n=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";return [...crypto.getRandomValues(new Uint8Array(n))].map(b=>A[b%A.length]).join("")};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const isOpen=()=>Date.now()>=OPEN;
+async function api(path,opt){const c=new AbortController(),h=setTimeout(()=>c.abort(),15000);try{const r=await fetch(DB+path,{...opt,signal:c.signal});if(!r.ok){const e=new Error("HTTP "+r.status);e.code=r.status;throw e}return await r.json()}finally{clearTimeout(h)}}
+const why=e=>e&&(e.code==401||e.code==403)?"Энэ хэсэг хараахан нээгдээгүй байна. Түр хүлээгээд дахин оролдоно уу.":"Холбогдож чадсангүй. Интернетээ шалгаад дахин оролдоно уу.";
+
+/* Шифрлэлт: ECDH P-256 + AES-GCM */
+const EC={name:"ECDH",namedCurve:"P-256"},S=crypto.subtle,jw=(x,y,d)=>({kty:"EC",crv:"P-256",x,y,...(d?{d}:{}),ext:true});
+const newKey=async()=>S.exportKey("jwk",(await S.generateKey(EC,true,["deriveKey"])).privateKey);
+const shared=async(pub,prv)=>S.deriveKey({name:"ECDH",public:await S.importKey("jwk",pub,EC,false,[])},prv,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+async function seal(text,x,y){const e=await S.generateKey(EC,true,["deriveKey"]),p=await S.exportKey("jwk",e.publicKey),iv=crypto.getRandomValues(new Uint8Array(12)),k=await shared(jw(x,y),e.privateKey);return {x:p.x,y:p.y,i:b64(iv),m:b64(await S.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(text)))}}
+async function unseal(l,t,d){const prv=await S.importKey("jwk",jw(t.x,t.y,d),EC,false,["deriveKey"]);return new TextDecoder().decode(await S.decrypt({name:"AES-GCM",iv:un64(l.i)},await shared(jw(l.x,l.y),prv),un64(l.m)))}
+
+/* Чимэглэл: эсгий зүймэл, оёдлын шугамтай */
+const st='fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="3.4 3" stroke-linecap="round"',hook='<path d="M0-26v7" stroke="#f2e2b8" stroke-width="2"/>';
+const ORN=[
+ ["Улаан бөмбөлөг",`<circle r="19" fill="#d5403a"/><circle r="15" ${st}/><path d="M-14 0q14 9 28 0" ${st}/>`],
+ ["Шар од",`<path d="M0-21 6-7 21-6 9 4 13 19 0 11-13 19-9 4-21-6-6-7z" fill="#f2b43c" stroke="#f2b43c" stroke-width="3" stroke-linejoin="round"/><path d="M0-13 4-4 13-3 6 3 8 12 0 7-8 12-6 3-13-3-4-4z" ${st}/>`],
+ ["Гэр",`<path d="M-20-1Q0-26 20-1z" fill="#d5403a"/><rect x="-19" y="-2" width="38" height="20" rx="3" fill="#fbf7ec"/><path d="M-19 4h38" stroke="#3f77c4" stroke-width="3"/><rect x="-5" y="3" width="10" height="15" fill="#e58a2e"/><path d="M-14-4Q0-20 14-4" ${st}/>`],
+ ["Цасан хүн",`<circle cy="8" r="14" fill="#fff"/><circle cy="-9" r="10" fill="#fff"/><path d="M-9-3h18v4H-9z" fill="#d5403a"/><circle cx="-3.4" cy="-11" r="1.5" fill="#22304f"/><circle cx="3.4" cy="-11" r="1.5" fill="#22304f"/><path d="m0-8 8 2-8 1z" fill="#e58a2e"/><circle cy="8" r="1.7" fill="#22304f"/><circle cy="14" r="1.7" fill="#22304f"/>`],
+ ["Бэлэг",`<rect x="-17" y="-12" width="34" height="30" rx="4" fill="#7a57b5"/><path d="M-4-12h8v30h-8z" fill="#f2b43c"/><path d="M0-12q-14-12-13 0m13 0q14-12 13 0" fill="none" stroke="#f2b43c" stroke-width="4"/><rect x="-13.500" y="-8.500" width="27" height="23" rx="2" ${st}/>`],
+ ["Зүрх",`<path d="M0 19C-34-3-15-25 0-9 15-25 34-3 0 19z" fill="#e8688a"/><path d="M0 13C-25-3-12-18 0-4 12-18 25-3 0 13z" ${st}/>`],
+ ["Чихэр",`<path d="M-6 20V-6a9 9 0 0 1 18 0v3" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M-6 20V-6a9 9 0 0 1 18 0v3" fill="none" stroke="#d5403a" stroke-width="10" stroke-dasharray="6 7"/>`],
+ ["Хонх",`<path d="M-17 12q5-5 5-16a12 12 0 0 1 24 0q0 11 5 16z" fill="#f2b43c"/><circle cy="15" r="4.500" fill="#c17d16"/><path d="M-11 8q4-5 4-12a7 7 0 0 1 14 0q0 7 4 12z" ${st}/>`],
+ ["Хөх бөмбөлөг",`<circle r="19" fill="#3f77c4"/><path d="M-19 0h38" stroke="#fff" stroke-width="7"/><circle r="15" ${st}/>`],
+ ["Титэм",`<path d="M-20 13-22-9-9 1 0-17 9 1 22-9 20 13z" fill="#f2b43c" stroke="#f2b43c" stroke-width="3" stroke-linejoin="round"/><path d="M-15 9h30" ${st}/><circle cy="3" r="4" fill="#d5403a"/>`]];
+const SPOT=[[200,114],[136,222],[264,222],[162,290],[238,290],[104,314],[296,314],[200,344],[146,362],[254,362],[88,394],[312,394]];
+/* Дэлгүүрийн гацуур: 200 чимэглэлд дүүрнэ. Байрлалууд бүх хүнд ижил, жигд тархана; цөөн үед том, олширвол жижгэрнэ */
+const GOAL=200;let spots=null;
+function bigSpots(){if(spots)return spots;const L=[[44,170,66],[92,254,96],[140,338,126],[196,414,152]],C=[];
+ for(let y=84;y<=404;y+=5)for(let x=50;x<=350;x+=5){const w=Math.max(...L.map(([a,b,h])=>y>=a&&y<=b?h*(y-a)/(b-a):0))-12;if(Math.abs(x-200)<=w&&((x-200)/54)**2+((y-224)/38)**2>1)C.push([x,y,1e9])}
+ const P=[];let p=[200,120],d=99;for(let i=0;i<GOAL;i++){P.push([p[0],p[1],d]);let n=C[0];for(const c of C){c[2]=Math.min(c[2],Math.hypot(c[0]-p[0],c[1]-p[1]));if(c[2]>n[2])n=c}p=n;d=n[2]}
+ return spots=P}
+/* Гацуур: амьд дүр. Дөрвөн давхар эсгий мөчир, цастай ирмэг, гэрлэн хэлхээ, нүүр, бээлий */
+function treeArt(){const L=[["g4","#0f5a4b",[200,196],[48,414],[352,414],20],["g3","#146c55",[200,140],[74,338],[326,338],17],["g2","#1c8063",[200,92],[104,254],[296,254],14],["g1","#2b9b73",[200,44],[134,170],[266,170],11]];
+ const lay=([g,f,a,b,c,h])=>{const n=5,w=(c[0]-b[0])/n;let d=`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`,e=`M${b[0]-5} ${b[1]-6}`,t="";for(let i=0;i<n;i++){d+=`q${w/2} ${h*1.8} ${w} 0`;t+=`M${b[0]+i*w+5} ${b[1]-15}q${w/2-5} ${h*1.5} ${w-10} 0`}
+  for(let i=0;i<n;i++)e+=`q${(w+10/n)/2} ${h*1.8} ${w+10/n} 0`;e+="q2 9-3 12";for(let i=n;i--;)e+=`q${-(w+4/n)/2} ${h*(i%2?2.5:1.95)} ${-(w+4/n)} 0`;
+  return `<path d="${d}z" fill="${f}" stroke="${f}" stroke-width="15" stroke-linejoin="round"/><path d="${d}z" fill="url(#${g})"/><path d="${e}z" fill="#f4f9ff"/><path d="${t}" ${st} stroke-opacity=".45"/>`};
+ const rope=(pts,o)=>`<path d="${pts[0]}" fill="none" stroke="#0a3d35" stroke-width="2.2"/>`+pts[1].map(([X,Y],i)=>{const c=["#ffd45e","#ff6b6b","#5fd4ff","#ff9de2"][(i+o)%4];return `<g class="lt" style="animation-delay:-${(i*.41+o).toFixed(2)}s"><circle cx="${X}" cy="${Y}" r="9" fill="${c}" opacity=".28"/><circle cx="${X}" cy="${Y}" r="4.200" fill="${c}"/></g>`}).join("");
+ const mit=(c,X,Y,k)=>`<g class="arm ${c}"><path d="M${X} ${Y}q${k*20}-4 ${k*32}-24" fill="none" stroke="#6b4630" stroke-width="8" stroke-linecap="round"/><g transform="translate(${X+k*35} ${Y-32}) rotate(${k*18})"><rect x="-11" y="-14" width="22" height="25" rx="11" fill="#ff5a5f"/><ellipse cx="${-k*11}" cy="0" rx="6" ry="7.500" fill="#ff5a5f"/><rect x="-11" y="8" width="22" height="8" rx="4" fill="#fff"/></g></g>`;
+ return `<defs>${L.map(([g],i)=>`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ff0c0" stop-opacity="${.34+i*.04}"/><stop offset=".5" stop-color="#7ff0c0" stop-opacity="0"/><stop offset="1" stop-color="#04203a" stop-opacity=".42"/></linearGradient>`).join("")}<radialGradient id="gl"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd25a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="200" cy="486" rx="150" ry="12" fill="#a9b8dd"/><g id="body"><circle class="lt" cx="200" cy="38" r="84" fill="url(#gl)"/>
+ <path d="M182 424h36l5 58h-46z" fill="#6b4630"/><path d="M192 430v46M206 434v40" stroke="#523321" stroke-width="3" stroke-linecap="round"/>
+ ${mit("l",92,300,-1)}${mit("",308,300,1)}${L.map(lay).join("")}
+ ${rope(["M150 150Q200 190 250 150",[[163,161],[187,168],[213,168],[237,161]]],0)}${rope(["M92 262Q200 288 308 262",[[112,267],[150,273],[200,275],[250,273],[288,267]]],1)}${rope(["M62 344Q200 384 338 344",[[84,350],[124,359],[174,364],[226,364],[276,359],[316,350]]],2)}
+ <g id="face" role="button" tabindex="0" aria-label="Гацуур"><ellipse cx="200" cy="222" rx="42" ry="28" fill="transparent"/><g class="calm"><g class="lid"><circle cx="183" cy="214" r="7" fill="#0b2430"/><circle cx="185.500" cy="211.500" r="2.400" fill="#fff"/><circle cx="217" cy="214" r="7" fill="#0b2430"/><circle cx="219.500" cy="211.500" r="2.400" fill="#fff"/></g><path d="M192 227q8 8 16 0" fill="none" stroke="#0b2430" stroke-width="3.400" stroke-linecap="round"/></g><g class="joy"><path d="M175 216q8-10 16 0M209 216q8-10 16 0" fill="none" stroke="#0b2430" stroke-width="4" stroke-linecap="round"/><path d="M188 224h24q-2 15-12 15t-12-15z" fill="#0b2430"/><path d="M193 234q7-5 14 0-3 5-7 5t-7-5z" fill="#ff7b86"/></g><ellipse cx="170" cy="226" rx="7" ry="4.500" fill="#ff9aa8" opacity=".75"/><ellipse cx="230" cy="226" rx="7" ry="4.500" fill="#ff9aa8" opacity=".75"/></g>
+ <g transform="translate(200 36) scale(1.75)"><path d="M0-21 6-7 21-6 9 4 13 19 0 11-13 19-9 4-21-6-6-7z" fill="#ffcf4a" stroke="#ffcf4a" stroke-width="4" stroke-linejoin="round"/><path d="M0-21 6-7 0 11-13 19-9 4-21-6-6-7z" fill="#fff2b8" opacity=".55"/></g><g id="orns"></g></g>`}
+function cheer(){const t=$("#tree");t.classList.remove("happy");void t.getBoundingClientRect();t.classList.add("happy");clearTimeout(cheer.h);cheer.h=setTimeout(()=>t.classList.remove("happy"),2200)}
+/* Ард талын дэвсгэр: туйлын туяа, сар, уулс, гэрүүд */
+const ger=(X,Y,k,o=1)=>`<g transform="translate(${X} ${Y}) scale(${k})" opacity="${o}"><circle class="smk" cx="4" cy="-46" r="6" fill="#fff"/><circle class="smk" style="animation-delay:-2.500s" cx="9" cy="-52" r="8" fill="#fff"/><path d="M-2-46h7v14h-7z" fill="#3a3258"/><path d="M-38-14Q0-48 38-14z" fill="#fff"/><rect x="-36" y="-15" width="72" height="24" rx="4" fill="#dfe6fb"/><path d="M-36-9h72" stroke="#6d63c9" stroke-width="4"/><rect x="-8" y="-11" width="16" height="20" rx="2" fill="#ffc34d"/><circle cy="0" r="20" fill="#ffc34d" opacity=".25"/></g>`;
+$("#sky").innerHTML=`<defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ef2c2" stop-opacity="0"/><stop offset=".75" stop-color="#5ef2c2" stop-opacity=".55"/><stop offset="1" stop-color="#5ef2c2" stop-opacity="0"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c77dff" stop-opacity="0"/><stop offset=".75" stop-color="#c77dff" stop-opacity=".5"/><stop offset="1" stop-color="#c77dff" stop-opacity="0"/></linearGradient></defs><path class="au" fill="url(#a1)" d="M-30 120Q60 40 140 110T300 80T440 130V250Q340 190 270 240T110 230T-30 270z"/><path class="au b2" fill="url(#a2)" d="M-30 210Q80 130 180 200T440 170V330Q320 270 230 320T-30 350z"/>`+Array.from({length:42},(_,i)=>`<circle ${i%4?"":`class="lt" style="animation-delay:-${i*.3}s"`} cx="${(i*97.3)%400}" cy="${(i*61.7)%380}" r="${.7+(i%5)*.3}" fill="#fff" opacity="${.4+(i%4)*.2}"/>`).join("");
+$("#land").innerHTML=`<path d="M0 150 70 74 122 118 196 40 268 112 330 62 414 126 478 84 560 146V260H0z" fill="#5a4f9c"/><path d="m196 40-26 27 15 8 11-9 12 11 14-12zM70 74 52 94l12 5 9-7 13 3zM330 62l-19 16 13 7 8-7 12 5z" fill="#e9e4ff"/><path d="M0 184Q90 134 190 172T390 160 560 178V260H0z" fill="#8f8fce"/>${ger(116,158,.56)}${ger(448,156,.6)}${ger(522,190,.9)}${ger(36,192,.9)}<path d="M0 212Q140 178 290 204T560 200V260H0z" fill="#edf3fa"/>`;
+
+let main="",code=""; // main: дэлгүүрийн админы сонгосон гацуур (kz/tree)
+/* 4 оронтой код -> гацуурын дугаар. Нэг дугаарт нэг л гацуур үүсдэг тул код бүр нэг удаагийнх. Зөвшөөрсөн дугаарууд kz/gtc-д */
+const codeId=async c=>{const S=crypto.subtle,E=new TextEncoder(),k=await S.importKey("raw",E.encode("gt:"+c),"PBKDF2",false,["deriveBits"]),b=new Uint8Array(await S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:E.encode("kenzo-gatsuur-2027"),iterations:60000},k,160)),A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";return [...b.slice(0,10)].map(x=>A[x%A.length]).join("")};
+let tree=null,id="",key="",orns=[],page=0,fresh="",busy=false;
+const own=()=>!!key,shop1=()=>!!id&&id==main,full=()=>shop1()&&orns.length>=GOAL,hung=()=>shop1()&&!!ls.g("hung-"+id);
+const goal=()=>{const c=Math.min(GOAL,orns.length);return `<p class="goal">${c>=GOAL?"Гацуур бүрэн чимэглэгдлээ!":`${c} / ${GOAL} чимэглэл`}<i style="--p:${c/GOAL*100}%"></i></p>`};
+function say(t){const e=$("#say");e.textContent=t;e.hidden=false;clearTimeout(say.h);say.h=setTimeout(()=>{e.hidden=true},4200)}
+function open(h){$("#din").innerHTML=h;const d=$("#dlg");if(!d.open)d.showModal();d.scrollTop=0}
+const close=()=>$("#dlg").close();
+$("#dlg").addEventListener("click",e=>{if(e.target==$("#dlg")&&!busy)close()});
+const base=()=>location.origin+location.pathname,shareUrl=()=>id==main?base():base()+"?t="+id,keyUrl=()=>base()+"#k="+key;
+async function copy(t,m){try{await navigator.clipboard.writeText(t);say(m)}catch(e){prompt("Энэ линкийг хуулаарай",t)}}
+async function share(){const t=`${tree.n}-ийн гацуур дээр сэтгэгдлээ бичээд чимэглэл өлгөөрэй 🎄`;if(navigator.share)try{return await navigator.share({text:t,url:shareUrl()})}catch(e){if(e.name=="AbortError")return}copy(shareUrl(),"Линк хуулагдлаа")}
+function left(){let s=Math.max(0,Math.floor((OPEN-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return `${d?d+" өдөр ":""}${h} цаг ${m} мин ${s%60} сек`}
+
+function draw(){
+ const big=shop1(),pages=big?1:Math.max(1,Math.ceil(orns.length/PER));page=Math.min(page,pages-1);
+ const end=orns.length-(pages-1-page)*PER; // сүүлийн хуудас үргэлж дүүрэн харагдана
+ const l=big?orns.slice(0,GOAL):id?orns.slice(Math.max(0,end-PER),end):[0,1,2,3,4,5,7,8,9].map((o,i)=>({k:"",o,n:""}));
+ const sc=big?Math.max(.34,Math.min(.95,bigSpots()[Math.max(0,l.length-1)][2]/44)).toFixed(2):1.08;
+ $("#tree").innerHTML=treeArt();$("#orns").innerHTML=l.map((o,i)=>{const [x,y]=big?bigSpots()[i]:SPOT[id?i:[0,1,2,5,6,7,8,9,10][i]];return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="orn${o.k&&o.k==fresh?" new":""}" ${o.k?`tabindex="0" role="button" data-k="${esc(o.k)}" aria-label="${esc(o.n)}: ${esc((ORN[o.o]||ORN[0])[0])}"`:""}>${hook}${(ORN[o.o]||ORN[0])[1]}${o.k&&(!big||l.length<=12)?`<text y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" stroke="#08302b" stroke-width="3.800" paint-order="stroke" stroke-linejoin="round">${esc([...o.n].length>8?[...o.n].slice(0,7).join("")+"…":o.n)}</text>`:""}</g></g>`}).join("");
+ $("#prev").hidden=page<1;$("#next").hidden=page>=pages-1;
+ const T=$("#ttl"),U=$("#sub"),B=$("#bot"),shop=`<p class="note">Бүтээсэн: <a href="../?go=rent">KENZO GAME STORE</a>, PUBG данс түрээс</p>`;
+ if(!id){T.textContent="KENZO-гийн гацуур";U.textContent="Гацуур удахгүй нээгдэнэ.";B.innerHTML=shop;return}
+ document.title=tree.n+": сэтгэгдлийн гацуур";T.textContent=tree.n;const c=orns.length;
+ if(big){U.textContent=full()?`${GOAL} хүн хамтдаа чимэглэлээ. Баярлалаа!`:`Манай сайт таалагдсан уу? Сэтгэгдлээ бичээд чимэглэлээ өлгөөрэй. ${GOAL} хүн өлгөхөд гацуур дүүрнэ.`;
+  B.innerHTML=goal()+(own()?(isOpen()?`<p class="clock">Сэтгэгдлүүд нээгдлээ! Чимэглэл дээр дарж уншаарай</p>`:`<p class="clock">Нээгдэх хүртэл <span id="cd">${left()}</span></p>`)+`<button class="b" data-a="share">Линкээ явуулах</button><button class="b q" data-a="key">Нууц линкээ хадгалах</button>`:(full()?"":hung()?`<p class="clock">Таны чимэглэл өлгөөтэй байна</p>`:`<button class="b" data-a="write">Чимэглэл өлгөж, сэтгэгдэл бичих</button>`)+(full()||hung()?`<button class="b" data-a="share">Бусдад явуулах</button>`:""))+shop;return}
+ if(own()){U.textContent=c?`Танд ${c} захидал ирсэн байна`:"Захидал хараахан ирээгүй. Линкээ найзууддаа явуулаарай.";
+  B.innerHTML=(isOpen()?`<p class="clock">Захидлууд нээгдлээ! Чимэглэл дээр дарж уншаарай</p>`:`<p class="clock">Нээгдэх хүртэл <span id="cd">${left()}</span></p>`)+`<button class="b" data-a="share">Линкээ найзууддаа явуулах</button><button class="b q" data-a="key">Нууц линкээ хадгалах</button>`+shop}
+ else{U.textContent=c?`${c} захидал өлгөөтэй байна`:"Хамгийн түрүүнд захидал үлдээгээрэй";
+  B.innerHTML=`<button class="b" data-a="write">Чимэглэл өлгөж, захидал бичих</button><button class="b q" data-a="make">Надад код бий, гацуур үүсгэх</button>`+shop}
+}
+function keyForm(first){open(`<button class="x" data-a="close" aria-label="Хаах">✕</button><h2>${first?"Гацуур бэлэн. Нууц линкээ хадгал":"Нууц линк"}</h2><p>Сэтгэгдлүүдийг энэ линкээр уншина. KENZO-гийн админ хэсэгт бас хадгалагдсан.</p><p style="margin-top:10px"><b>Энэ линкийг бусдад бүү өг.</b> Авсан хүн сэтгэгдлүүдийг уншиж чадна.</p><div class="row"><button class="b" data-a="copykey">Нууц линк хуулах</button><button class="b q" data-a="${first?"sharenow":"close"}">${first?"Дараагийнх":"Хаах"}</button></div>`)}
+function writeForm(){const W=shop1()?"Манай сайтын тухай сэтгэгдэл":"Захидал";open(`<button class="x" data-a="close" aria-label="Хаах">✕</button><h2>${shop1()?"Сэтгэгдлээ үлдээгээрэй":esc(tree.n)+" уншина"}</h2><p style="font-weight:700;margin-bottom:8px" id="pl">Чимэглэлээ сонго</p><div class="pick" role="group" aria-labelledby="pl">${ORN.map((o,i)=>`<button type="button" data-o="${i}" aria-pressed="${i==0}" aria-label="${o[0]}"><svg viewBox="-26 -26 52 52" aria-hidden="true">${o[1]}</svg></button>`).join("")}</div><label for="fr">Таны нэр</label><input id="fr" maxlength="16" autocomplete="nickname" value="${esc(ls.g("me")||"")}" placeholder="Гацуур дээр харагдана"><label for="ms">${W}</label><textarea id="ms" maxlength="600" placeholder="${shop1()?"Манай сайт таалагдсан уу? Ямар сэтгэгдэл төрсөн бэ?":"Шинэ жилийн мэнд! ..."}"></textarea><p class="note" style="text-align:left;margin-top:6px">${shop1()?"Нэр чинь гацуур дээр харагдана. Сэтгэгдлийг":"Захидлыг"} зөвхөн ${esc(tree.n)} уншина${isOpen()?"":", 1‑р сарын 1‑ний 00:00-д нээгдэнэ"}. Илгээсний дараа засах, устгах боломжгүй.</p><p class="err" id="er" role="alert"></p><button class="b" style="width:100%" data-a="send">Гацуур дээр өлгөх</button>`)}
+async function send(b){const n=$("#fr").value.trim(),m=$("#ms").value.trim(),o=+$("#din [aria-pressed=true]").dataset.o;if(!n||!m){$("#er").textContent=!n?"Нэрээ бичнэ үү.":shop1()?"Сэтгэгдлээ бичнэ үү.":"Захидлаа бичнэ үү.";$(n?"#ms":"#fr").focus();return}
+ if(Date.now()-(ls.g("last")||0)<15000){$("#er").textContent="Арай хурдан байна. Хэдэн секундын дараа дахин илгээнэ үү.";return}
+ b.disabled=busy=true;b.textContent="Өлгөж байна...";try{if(shop1()){const c=Object.keys(await api(`/orns/${id}.json?shallow=true`)||{}).length;if(c>=GOAL)throw{say:"Гацуур яг одоо дүүрлээ. Хуудсаа дахин ачаалаад хараарай."}}
+  const k=rid(12),l=await seal(m,tree.x,tree.y);await api("/.json",{method:"PATCH",body:JSON.stringify({[`orns/${id}/${k}`]:{o,n,t:{".sv":"timestamp"}},[`letters/${id}/${k}`]:l})});
+  ls.s("me",n);ls.s("last",Date.now());if(shop1())ls.s("hung-"+id,1);fresh=k;orns.push({k,o,n,t:Date.now()});page=Math.floor((orns.length-1)/PER);close();draw();cheer();setTimeout(()=>{if(shop1())return open(`<h2>${full()?"Гацуур дүүрлээ!":"Чимэглэл чинь өлгөгдлөө"}</h2><p>${full()?`Та ${GOAL} дахь чимэглэлийг өлгөлөө. Баярлалаа!`:`Дүүртэл ${GOAL-orns.length} чимэглэл үлдлээ. Сэтгэгдэлд баярлалаа!`}</p><div class="row"><button class="b" data-a="close">Гацуур харах</button><button class="b q" data-a="share">Бусдад явуулах</button></div>`);open(`<h2>Захидал чинь өлгөгдлөө</h2><p>${esc(tree.n)} ${isOpen()?"одоо уншиж болно":"шинэ жилийн 00:00-д уншина"}. Найзууддаа хэлбэл тэд ч бас чимэглэл өлгөж болно.</p><div class="row"><button class="b" data-a="close">Гацуур харах</button><button class="b q" data-a="share">Найздаа явуулах</button></div>`)},2300)}
+ catch(e){$("#er").textContent=e.say||why(e);b.disabled=false;b.textContent="Гацуур дээр өлгөх"}finally{busy=false}}
+async function read(k){const o=orns.find(x=>x.k==k);if(!o)return;const X=`<button class="x" data-a="close" aria-label="Хаах">✕</button>`;
+ if(!own())return open(X+`<h2>${esc(o.n)} үлдээсэн</h2><p>Энэ ${shop1()?"сэтгэгдлийг":"захидлыг"} зөвхөн ${esc(tree.n)} уншина.</p>`);
+ if(!isOpen())return open(X+`<h2>${esc(o.n)} ${shop1()?"сэтгэгдэл":"захидал"} үлдээсэн</h2><p>Шинэ жилийн 00:00-д нээгдэнэ. Одоохондоо тэсээрэй!</p><p class="clock" style="margin-top:14px;text-align:left">${left()}</p>`);
+ open(X+`<h2>${esc(o.n)}</h2><p>Нээж байна...</p>`);try{const l=await api(`/letters/${id}/${k}.json`);if(!l)throw 0;let t;try{t=await unseal(l,tree,key)}catch(e){return open(X+`<h2>${esc(o.n)}</h2><p>Захидлыг тайлж чадсангүй. Нууц линк чинь энэ гацуурынх мөн эсэхийг шалгаарай.</p>`)}open(X+`<h2>${esc(o.n)}</h2><p class="let">${esc(t)}</p>`)}catch(e){open(X+`<h2>${esc(o.n)}</h2><p>${why(e)}</p>`)}}
+
+document.addEventListener("click",e=>{const p=e.target.closest("[data-o]");if(p){document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b==p));return}const o=e.target.closest(".orn[data-k]");if(o)return read(o.dataset.k);if(e.target.closest("#face"))return cheer();const b=e.target.closest("[data-a]");if(!b)return;
+ ({write:writeForm,send:()=>send(b),share,key:()=>keyForm(),copykey:()=>copy(keyUrl(),"Нууц линк хуулагдлаа. Өөртөө явуулж хадгалаарай"),sharenow:()=>{close();share()},close})[b.dataset.a]()});
+document.addEventListener("keydown",e=>{const o=e.target.closest&&e.target.closest(".orn[data-k]");if(o&&(e.key=="Enter"||e.key==" ")){e.preventDefault();read(o.dataset.k)}if(e.target.id=="face"&&(e.key=="Enter"||e.key==" ")){e.preventDefault();cheer()}});
+$("#prev").onclick=()=>{page--;draw()};$("#next").onclick=()=>{page++;draw()};
+let wasOpen=isOpen();setInterval(()=>{const c=$("#cd");if(c)c.textContent=left();if(isOpen()!=wasOpen){wasOpen=isOpen();draw()}},1000);
+
+/* Цас */
+(()=>{const c=$("#snow"),x=c.getContext("2d"),q=matchMedia("(prefers-reduced-motion:reduce)").matches;let F=[];const fit=()=>{const d=Math.min(2,devicePixelRatio||1);c.width=c.clientWidth*d;c.height=c.clientHeight*d;F=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:(1+Math.random()*2.6)*d,v:.02+Math.random()*.04,p:Math.random()*6}))};fit();addEventListener("resize",fit);let l=0;const f=t=>{const s=Math.min(.05,(t-l)/1000);l=t;x.clearRect(0,0,c.width,c.height);x.fillStyle="rgba(255,255,255,.85)";for(const o of F){o.y=(o.y+o.v*s*2)%1;x.beginPath();x.arc(((o.x+Math.sin(t/1700+o.p)*.018)%1)*c.width,o.y*c.height*.8,o.r,0,7);x.fill()}if(!q)requestAnimationFrame(f)};requestAnimationFrame(f)})();
+
+(async()=>{const q=new URLSearchParams(location.search),ID=/^[A-Za-z0-9]{10}$/;$("#tree").innerHTML=treeArt();
+ try{const m=await api("/kz/stree/items/id.json");if(ID.test(m||""))main=m}catch(e){}
+ const t=main;
+ if(!t){draw();return}
+ const h=location.hash.match(/^#k=([A-Za-z0-9_-]{43})$/);if(h){ls.s("key-"+t,h[1]);ls.s("mine",t);history.replaceState(null,"",location.pathname)}
+ $("#ttl").textContent="Гацуур ачаалж байна...";
+ try{const [a,o]=await Promise.all([api(`/trees/${t}.json`),api(`/orns/${t}.json`)]);if(!a){draw();say("Ийм гацуур олдсонгүй. Линкээ шалгаарай.");return}
+  tree=a;id=t;key=(h&&h[1])||ls.g("key-"+t)||"";orns=Object.entries(o||{}).map(([k,v])=>({k,...v})).sort((p,r)=>p.t-r.t);page=Math.max(0,Math.ceil(orns.length/PER)-1);draw()}
+ catch(e){$("#ttl").textContent="Гацуур нээгдсэнгүй";$("#sub").textContent=why(e);$("#bot").innerHTML=`<button class="b" onclick="location.reload()">Дахин оролдох</button>`}})();
+</script>
+</body>
+</html>
