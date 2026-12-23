@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нууц захиа</title>
+<meta name="claude:search" content="A Mongolian-language letter site. The sender writes a letter, chooses a drawn picture or their own photo, a jigsaw of 32, 42 or 64 pieces, a melody or a YouTube song and a wax seal colour, and gets a link. The recipient sees a sealed airmail envelope, solves the jigsaw to music, and the envelope opens to show the letter. Bright yellow with red and blue airmail stripes. Also: puzzle letter, secret message, пазл, захиа.">
+<meta name="description" content="Пазлыг эвлүүлж байж нээгддэг захиа.">
+<meta property="og:type" content="website"><meta property="og:title" content="Танд захиа ирлээ"><meta property="og:description" content="Пазлыг эвлүүлбэл захиа нээгдэнэ."><meta property="og:url" content="https://kenzo-game-store.altanbileg99.workers.dev/zahia/"><meta property="og:image" content="https://kenzo-game-store.altanbileg99.workers.dev/zahia/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Rubik:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#232a66);--ink:light-dark(#1b2250,#fff3cf);--hill:light-dark(#f7a823,#1a2050);--card:light-dark(#fffaf0,#30387e);--red:#dc2f3d;--blue:#2b55c9;--seal:#dc2f3d;--line:light-dark(#1b225055,#fff3cf66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,5vw,40px)}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn{min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:#dc2f3d;color:#fff;font-weight:500}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.env{position:relative;width:min(100%,460px);aspect-ratio:3/2;margin:auto;perspective:900px;color:#1b2250}
+.env>*{position:absolute}
+.back{inset:0;border-radius:10px;background:#d9cfb8;box-shadow:0 18px 0 -6px #1b225026}
+.sheet{left:7%;right:7%;top:8%;height:80%;background:#fff;border-radius:6px;transition:transform .9s .5s}
+.front{inset:0;border-radius:10px;background:repeating-linear-gradient(115deg,var(--red) 0 18px,#fffdf6 18px 36px,var(--blue) 36px 54px,#fffdf6 54px 72px);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.front::after{content:"";position:absolute;inset:12px;background:#fffdf6}
+.flap{inset:0 0 auto;height:62%;background:linear-gradient(#f3ead6,#fff8e8);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s}
+.who{left:8%;right:8%;bottom:9%;text-align:center;font:700 clamp(22px,5vw,30px)/1.1 Caveat,cursive;overflow-wrap:anywhere;max-height:2.2em;overflow:hidden}
+.seal{left:50%;top:59%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);transition:opacity .3s}
+.open .flap{transform:rotateX(180deg)}.open .seal{opacity:0}.open .sheet{transform:translateY(-45%)}
+#make{padding:clamp(28px,5vw,64px) max(5vw,16px);max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media(min-width:860px){#make{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:64px}.hero{position:sticky;top:48px}}
+.hero{display:grid;gap:24px}.hero .env{transform:rotate(-3deg);margin-block:14px}
+form,.out{display:grid;gap:18px;background:var(--card);padding:clamp(18px,3vw,32px);border-radius:18px}
+label,legend{font-weight:500;padding:0}
+input[type=text],textarea{display:block;width:100%;margin-top:6px;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:10px;background:none}
+textarea{min-height:150px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+fieldset{border:0;margin:0;padding:0}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.pick label,.cols label{position:relative;cursor:pointer}
+.pick span{display:grid;justify-items:center;gap:6px;padding:12px 4px;text-align:center;font-size:14px;line-height:1.2;height:100%;border:2px solid var(--line);border-radius:12px}
+.pick svg{width:36px;height:36px}
+.pick input,.cols input{position:absolute;opacity:0;inset:0}
+.pick input:checked+span{border-color:#dc2f3d;box-shadow:inset 0 0 0 2px #dc2f3d}
+.pick input:focus-visible+span,.cols input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+.pics span{padding:5px}.pics img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.pics button{border:2px dashed var(--ink);border-radius:12px;background:none;padding:6px;font-weight:500;line-height:1.25;min-height:100px}
+.pick b{font-size:26px;line-height:1}
+select{flex:1;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.cols{display:flex;gap:12px;margin-top:8px}.cols span{display:block;width:44px;height:44px;border-radius:50%;border:4px solid var(--card)}
+.cols input:checked+span{box-shadow:0 0 0 3px var(--ink)}
+small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
+</style>
+<main id="make">
+ <div class="hero">
+  <h1>Нууц захиа</h1>
+  <p style="font-size:18px;max-width:34ch">Захиагаа бичээд холбоосыг нь явуул. Хүлээж авсан хүн пазлыг эвлүүлж байж уншина.</p>
+  <div id="demo"></div>
+ </div>
+ <div>
+ <form id="f" novalidate>
+  <div class="two">
+   <label for="to">Хэнд<input type="text" id="to" maxlength="30" placeholder="Нэр" autocomplete="off"></label>
+   <label for="from">Хэнээс<input type="text" id="from" maxlength="30" placeholder="Хоосон бол нууц" autocomplete="off"></label>
+  </div>
+  <label for="msg">Захиа<textarea id="msg" maxlength="600" placeholder="Хэлэх үгээ энд бич"></textarea><small id="cnt">0 / 600</small></label>
+  <div><button type="button" class="btn alt" id="up2">Захиандаа зураг хавсаргах</button><input type="file" id="file2" accept="image/*" hidden>
+   <div id="att" hidden style="display:flex;gap:14px;align-items:center;margin-top:12px"><img id="attimg" alt="Хавсаргасан зураг" style="height:96px;border-radius:8px"><button type="button" class="btn alt" id="rm2">Зургийг авах</button></div></div>
+  <fieldset><legend>Пазлын зураг</legend><div class="pick pics" id="pics"></div>
+   <input type="file" id="file" accept="image/*" hidden>
+   <label for="pos" id="posl" hidden style="display:block;margin-top:10px">Зургийн хаанаас нь авах вэ?<input type="range" id="pos" min="0" max="100" value="50" style="width:100%;height:44px;accent-color:#dc2f3d"></label></fieldset>
+  <fieldset><legend>Хэдэн ширхэг вэ?</legend><div class="pick" id="cnts"></div></fieldset>
+  <label for="song">Эвлүүлж байхад тоглох дуу<span style="display:flex;gap:10px;margin-top:6px"><select id="song"></select><button type="button" class="btn alt" id="hear">Сонсох</button></span></label>
+  <div id="ytb" hidden><label for="yt">YouTube холбоос<input type="text" id="yt" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label><small id="ytm">YouTube-ээс дуугаа олоод, Share дээр дарж холбоосыг нь хуулаад энд буулга.</small></div>
+  <fieldset><legend>Лацны өнгө</legend><div class="cols" id="cols"></div></fieldset>
+  <p id="err" role="alert" hidden>Эхлээд захиагаа бичээрэй.</p>
+  <div class="row"><button class="btn" id="mk">Холбоос үүсгэх</button><button type="button" class="btn alt" id="try">Туршиж үзэх</button></div>
+ </form>
+ <div class="out" id="out" hidden>
+  <h2 tabindex="-1" id="outh">Холбоос бэлэн</h2>
+  <p>Үүнийг хуулаад Messenger, Instagram, мессежээр явуулаарай.</p>
+  <label for="link">Холбоос<input type="text" id="link" readonly></label>
+  <div class="row"><button class="btn" id="copy">Хуулах</button><button class="btn alt" id="edit">Засах</button></div>
+  <small>Захиа холбоос дотроо хадгалагддаг тул холбоостой хэн ч уншиж чадна. Нууц үг, картын мэдээлэл бүү бич.</small>
+ </div></div>
+</main>
+<style>
+#get{min-height:100vh;min-height:100dvh;padding:28px max(5vw,16px) 40px;display:grid;align-content:center;justify-items:center;gap:26px;text-align:center;background:linear-gradient(transparent 62%,var(--hill) 62%)}
+#get>section{width:100%;max-width:560px;display:grid;gap:22px;justify-items:center}
+.wait .env{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(1.5deg)}}
+#s2{gap:12px}
+#board{position:relative;width:min(100%,460px,calc((100dvh - 330px)*.75));min-width:min(100%,255px);aspect-ratio:3/4;border-radius:6px;background:#fffdf6;box-shadow:0 0 0 8px #1b2250;overflow:hidden}
+#board img{position:absolute;inset:0;width:100%;height:100%;opacity:.2}#board.done img{opacity:1;transition:opacity .5s}
+#board canvas{position:absolute;inset:0;width:100%;height:100%}
+#tray{display:flex;align-items:center;gap:6px;width:100%;min-height:104px;padding:8px;overflow-x:auto;border-radius:14px;background:var(--card);touch-action:pan-x;user-select:none;-webkit-user-select:none}
+#tray button{flex:none;border:0;padding:0;background:none;border-radius:8px;touch-action:pan-x;cursor:grab}
+#tray canvas,.fly{display:block;pointer-events:none;filter:drop-shadow(0 2px 1px #0006)}
+#tray .sel{background:#ffc93c;box-shadow:0 0 0 3px #dc2f3d}
+#ytp{width:100%;max-width:460px}#ytp iframe{display:block;width:100%;height:220px;border:0;border-radius:14px}#ytp a{color:inherit;font-weight:500}
+.fly{position:fixed;left:0;top:0;z-index:9}
+.letter img{float:right;width:34%;margin:0 0 10px 14px;border-radius:4px;transform:rotate(2deg)}.letter img.big{float:none;display:block;width:auto;max-width:100%;max-height:340px;margin:0 auto 18px;transform:rotate(-1.5deg);border:8px solid #fff;box-shadow:0 3px 12px #1b225044}.letter::after{content:"";display:block;clear:both}
+.letter{width:100%;padding:clamp(24px,6vw,44px);text-align:left;color:#1b2250;background:#fffdf6;border:12px solid;border-image:repeating-linear-gradient(115deg,var(--red) 0 18px,#fffdf6 18px 36px,var(--blue) 36px 54px,#fffdf6 54px 72px) 12;font:500 clamp(24px,5vw,29px)/1.35 Caveat,cursive;animation:rise .7s}
+.letter p{white-space:pre-wrap;overflow-wrap:anywhere}.letter p+p{margin-top:.8em}#lf{text-align:right;font-weight:700}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+</style>
+<main id="get" hidden>
+ <section id="s1" class="wait"><h1>Танд захиа ирлээ</h1><div id="renv" style="width:100%"></div><p id="s1p"></p><button class="btn" id="go">Захиаг нээх</button></section>
+ <section id="s2"><h2 id="left" aria-live="polite" style="font-size:24px"></h2><p>Хэсгийг дээш чирж байранд нь тавь. Эсвэл хэсгээ дараад, байрыг нь дар.</p><div id="board"></div><div id="tray"></div><div class="row"><button class="btn alt" id="hint">Нэгийг тавьж өг</button><button class="btn alt" id="mute">Дууг хаах</button></div></section>
+ <section id="s3"><article class="letter" tabindex="-1" id="let"><img id="lp" alt="Захианы зураг"><p id="lt"></p><p id="lm"></p><p id="lf"></p></article><div class="row"><button class="btn" id="reply">Хариу захиа бичих</button><button class="btn alt" id="again">Дахин эвлүүлэх</button></div></section>
+ <div id="ytp" hidden></div>
+ <button class="btn alt" id="back" hidden>Засвар руу буцах</button>
+</main>
+<script>{
+const HOSTED='https://claude.ai/artifact/Ui6iKUMuQegwV41KYrFaBM';
+const $=i=>document.getElementById(i),SEAL=['#dc2f3d','#2b55c9','#8a3fa0','#1b2250'];
+const CNT=[[32,4,8,'Амархан'],[42,6,7,'Дунд'],[64,8,8,'Хэцүү']];
+/* Бэлэн зургууд, 300x400 */
+const R=(n,f)=>Array.from({length:n},(_,i)=>f(i,(i*137.5)%300,(i*89.3)%400)).join('');
+const gr=(i,a,b)=>`<linearGradient id="${i}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const balloon=(x,y,r,a,b)=>`<g transform="translate(${x} ${y}) scale(${r/40})"><path d="M-14 44-8 62M14 44 8 62" stroke="#4a2b20" stroke-width="2"/><path fill="${a}" d="M0-42c27 0 42 19 42 41 0 20-16 32-27 47h-30C-26 31-42 19-42-1c0-22 15-41 42-41z"/><path fill="${b}" d="M0-42c12 0 19 19 19 41 0 20-7 32-11 47H-8c-4-15-11-27-11-47 0-22 7-41 19-41z"/><path fill="#fff" opacity=".35" d="M-29-20c5-9 10-13 16-15-6 9-8 18-8 28-5-1-10-6-8-13z"/><path fill="#8a5430" d="M-10 61h20l-2 14H-8z"/></g>`;
+const flo=(x,y,r,c,d)=>`<g transform="translate(${x} ${y}) scale(${r/20})">${[0,60,120,180,240,300].map(a=>`<ellipse rx="8" ry="13" cy="-12" fill="${c}" transform="rotate(${a})"/><path d="M0-5v-11" stroke="${d}" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#ffc21a"/><circle r="3" fill="#c97a00"/></g>`;
+const PIC=[['Өвлийн гэр',gr('s','#17225e','#7d6fc4')+'<path fill="url(#s)" d="M0 0h300v400H0z"/>'+R(60,(i,x,y)=>`<circle cx="${x}" cy="${y*.5}" r="${.7+i%3*.6}" fill="#fff"/>`)+'<circle cx="226" cy="70" r="31" fill="#ffe9a8"/><circle cx="217" cy="62" r="6" fill="#efcf80"/><circle cx="237" cy="80" r="8" fill="#efcf80"/><path fill="#5a56a8" d="M0 225 62 140l44 52 58-86 70 96 66-62v130H0z"/><path fill="#e9ecff" d="m62 140 20 24-15-4-9 12-16-8zM164 106l27 37-18-7-12 13-20-10z"/><path fill="#c5cdf2" d="M0 250c80-34 190-28 300 2v148H0z"/><path fill="#fff" d="M0 300c100-36 200-20 300 0v100H0z"/>'+[[28,270,1],[270,262,1.1],[242,280,.7],[60,285,.6]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path fill="#6b3f2a" d="M-4 0h8v16h-8z"/><path fill="#17594e" d="M0-80 26-34H12L32 2h-64L-12-34h-14z"/><path fill="#fff" d="m0-80 12 21-9-3-5 6-8-8z"/></g>`).join('')+'<path fill="#a9b4e6" d="M70 344c40 16 130 16 165-4l-10-14H82z"/><path fill="#fffaf0" d="M88 268h128v66c-40 12-90 12-128 0z"/><path fill="#ddd2c0" d="M184 268h32v66c-10 3-20 5-32 6z"/><path fill="#f3ead6" d="M80 270c18-32 44-42 72-42s54 10 72 42z"/><path fill="#dc2f3d" d="M80 268h144v9H80zM88 316h128v6H88z"/><path d="M152 228v40M124 232l-16 36M180 232l16 36" stroke="#b98b50" stroke-width="3"/><path fill="#e8792b" d="M134 282h36v58h-36z"/><path fill="#2b55c9" d="M139 287h26v48h-26z"/><path fill="#ffc93c" d="m152 295 8 14-8 14-8-14z"/><path fill="#6b3f2a" d="M146 206h11v26h-11z"/><g fill="#e9ecff" opacity=".8"><circle cx="156" cy="194" r="9"/><circle cx="166" cy="178" r="12"/><circle cx="180" cy="158" r="15"/></g><path fill="#ffc93c" opacity=".55" d="M134 342h36l26 48h-86z"/>'+R(45,(i,x,y)=>`<circle cx="${(x+40)%300}" cy="${y}" r="${1.5+i%4*.7}" fill="#fff"/>`)],
+['Агаарын бөмбөлөг',gr('s','#2f8fd8','#ffd9a0')+'<path fill="url(#s)" d="M0 0h300v400H0z"/><circle cx="60" cy="236" r="26" fill="#fff3b8"/>'+[[50,60,1],[232,40,1.2],[250,205,.9],[110,190,.7]].map(([x,y,k])=>`<g fill="#fff" opacity=".85" transform="translate(${x} ${y}) scale(${k})"><circle r="16"/><circle cx="20" cy="4" r="13"/><circle cx="-20" cy="5" r="11"/><path d="M-30 6h62v10h-62z"/></g>`).join('')+'<path fill="#8c7fc0" d="m0 290 56-52 48 40 70-64 60 58 66-40v170H0z"/><path fill="#e88a4e" d="M0 312c90-44 200-24 300-8v100H0z"/><path fill="#4d9a55" d="M0 340c110-34 200-8 300-16v80H0z"/><path fill="#78bde8" d="M120 400c10-26 60-30 40-50s-60-10-30-26c-60 16-30 28-4 36s-50 14-56 40z"/>'+R(26,(i,x)=>`<path fill="${i%2?'#2f7340':'#3c8549'}" d="m${(x*1.3)%300} ${350+i*7%44}l7 18h-14z"/>`)+balloon(98,132,62,'#dc2f3d','#ffc93c')+balloon(222,142,42,'#2b55c9','#fff3cf')+balloon(196,268,25,'#8a3fa0','#f59ac0')+balloon(34,250,18,'#0f7f86','#ffe08a')],
+['Муур',gr('s','#f7a8b8','#ffdccb')+'<path fill="url(#s)" d="M0 0h300v400H0z"/>'+R(30,(i,x,y)=>`<circle cx="${x}" cy="${y*.75}" r="5" fill="#fff" opacity=".5"/>`)+'<path fill="#fff" d="M176 26h104v130H176z"/><path fill="#5aa9ec" d="M184 34h42v54h-42zM232 34h40v54h-40zM184 94h42v54h-42zM232 94h40v54h-40z"/><circle cx="254" cy="56" r="11" fill="#ffe9a8"/><path fill="#fff" d="M188 130c8-10 18-8 22 0s14 2 16 18h-42zM236 74h30v6h-30z"/><path fill="#8a5430" d="M0 312h300v88H0z"/><path d="M0 340h300M0 370h300M80 312v28M210 340v30M120 370v30" stroke="#6f3f22" stroke-width="3"/><ellipse cx="150" cy="352" rx="128" ry="32" fill="#2b55c9"/><ellipse cx="150" cy="350" rx="108" ry="25" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="12 8"/><path fill="none" stroke="#d97a26" stroke-width="22" stroke-linecap="round" d="M208 326c62 6 60-60 34-82"/><path fill="#ee9238" d="M78 344c-8-76 20-128 72-128s80 52 72 128c-34 12-110 12-144 0z"/><path fill="#fff3df" d="M112 346c-6-60 10-94 38-94s44 34 38 94z"/><path fill="#ee9238" d="m82 118 8-52 40 26h40l40-26 8 52c12 60-16 108-68 108s-80-48-68-108z"/><path fill="#f7a8b8" d="m96 98 3-18 17 11zM204 98l-3-18-17 11z"/><path fill="none" stroke="#c4631a" stroke-width="7" stroke-linecap="round" d="M150 94v24M132 96l3 16M168 96l-3 16M84 146l18 4M216 146l-18 4M86 166l16-2M214 166l-16-2M88 280l20 6M212 280l-20 6M86 304h20M214 304h-20"/><ellipse cx="122" cy="146" rx="14" ry="17" fill="#fff"/><ellipse cx="178" cy="146" rx="14" ry="17" fill="#fff"/><ellipse cx="124" cy="148" rx="8" ry="13" fill="#1b2250"/><ellipse cx="176" cy="148" rx="8" ry="13" fill="#1b2250"/><circle cx="127" cy="142" r="3.5" fill="#fff"/><circle cx="179" cy="142" r="3.5" fill="#fff"/><ellipse cx="150" cy="184" rx="29" ry="19" fill="#fff3df"/><path fill="#dc2f3d" d="M142 172h16l-8 9z"/><path d="M150 181c0 11-14 12-17 5M150 181c0 11 14 12 17 5M104 178l-34-6M104 188l-34 5M196 178l34-6M196 188l34 5" fill="none" stroke="#1b2250" stroke-width="2.5" stroke-linecap="round"/><path fill="#dc2f3d" d="M100 214c30 20 70 20 100 0l3 12c-32 22-74 22-106 0z"/><circle cx="150" cy="240" r="11" fill="#ffc93c"/><ellipse cx="116" cy="346" rx="25" ry="12" fill="#fff3df"/><ellipse cx="184" cy="346" rx="25" ry="12" fill="#fff3df"/><circle cx="50" cy="338" r="29" fill="#0f7f86"/><path fill="none" stroke="#7fd0d0" stroke-width="3" d="M24 330c16-14 36-14 52-2M23 344c18-12 40-10 54 2M36 314c14 14 20 34 12 52M62 312c-6 18-4 36 4 48M74 354c30 18 50 26 90 16"/>'],
+['Цэцгийн баглаа',gr('s','#fff0c9','#ffc7b0')+'<path fill="url(#s)" d="M0 0h300v400H0z"/><path fill="#c9572f" d="M0 330h300v70H0z"/><path fill="#fff3df" d="M0 330h300v12H0z"/>'+R(17,(i)=>`<path d="M150 285Q${150+(i-8)*8} 200 ${150+(i-8)*16} ${120+Math.abs(i-8)*12}" stroke="#2f7340" stroke-width="4" fill="none"/>`)+R(26,(i)=>{const a=-3.3+i*.142;return`<ellipse cx="${150+Math.cos(a)*(105+i%3*14)}" cy="${182+Math.sin(a)*(112+i%2*22)}" rx="9" ry="25" fill="${i%2?'#3c8549':'#6fae58'}" transform="rotate(${a*57.3+90} ${150+Math.cos(a)*(105+i%3*14)} ${182+Math.sin(a)*(112+i%2*22)})"/>`})+[[70,130,28,'#dc2f3d','#8f1420'],[232,132,28,'#8a3fa0','#54206a'],[150,72,30,'#f59ac0','#c24a80'],[106,86,20,'#fff','#d5c3e8'],[200,82,21,'#ffb02e','#c97000'],[150,148,34,'#dc2f3d','#8f1420'],[100,186,27,'#5b7ff0','#24419f'],[204,188,28,'#f59ac0','#c24a80'],[54,196,20,'#ffb02e','#c97000'],[250,192,20,'#fff','#d5c3e8'],[150,218,25,'#fff','#d5c3e8'],[116,234,18,'#8a3fa0','#54206a'],[186,236,18,'#5b7ff0','#24419f']].map(a=>flo(...a)).join('')+'<ellipse cx="150" cy="376" rx="82" ry="11" fill="#8f3517"/><path fill="#2b55c9" d="M98 250h104c-6 28 34 46 26 88-4 24-20 36-34 38h-88c-14-2-30-14-34-38-8-42 32-60 26-88z"/><path fill="#1f3f9c" d="M176 250h26c-6 28 34 46 26 88-4 24-20 36-34 38h-30c40-34 28-88 12-126z"/><path fill="#fff" d="m150 292 14 24-14 24-14-24zM108 296l9 18-9 18-9-18zM192 296l9 18-9 18-9-18z"/><path fill="#ffc93c" d="M94 246h112v12H94zM80 354h140v7H86z"/><path fill="#f59ac0" d="M34 370c8-12 22-10 26 0-8 8-20 8-26 0zM244 382c6-10 20-10 24 0-8 6-18 6-24 0z"/>']
+];
+const uri=b=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 300 400">'+b+'</svg>');
+const PU=PIC.map(p=>uri(p[1]));
+/* Аялгуу: нот (midi) ба урт. Бүгд чөлөөтэй ашиглах эртний ая */
+const SONG=[['Дуугүй'],
+['Жингэр хонх',200,'76 1 76 1 76 2 76 1 76 1 76 2 76 1 79 1 72 1.5 74 .5 76 4 77 1 77 1 77 1.5 77 .5 77 1 76 1 76 1 76 .5 76 .5 76 1 74 1 74 1 76 1 74 2 79 2 76 1 76 1 76 2 76 1 76 1 76 2 76 1 79 1 72 1.5 74 .5 76 4 77 1 77 1 77 1.5 77 .5 77 1 76 1 76 1 76 .5 76 .5 79 1 79 1 77 1 74 1 72 4'],
+['Төрсөн өдрийн дуу',112,'67 .75 67 .25 69 1 67 1 72 1 71 2 67 .75 67 .25 69 1 67 1 74 1 72 2 67 .75 67 .25 79 1 76 1 72 1 71 1 69 1 77 .75 77 .25 76 1 72 1 74 1 72 3'],
+['Элизэд (Бетховен)',150,'76 .5 75 .5 76 .5 75 .5 76 .5 71 .5 74 .5 72 .5 69 1 0 .5 60 .5 64 .5 69 .5 71 1 0 .5 64 .5 68 .5 71 .5 72 1 0 .5 64 .5 76 .5 75 .5 76 .5 75 .5 76 .5 71 .5 74 .5 72 .5 69 1 0 .5 60 .5 64 .5 69 .5 71 1 0 .5 64 .5 72 .5 71 .5 69 2'],
+['Баярын дуулал (Бетховен)',120,'76 1 76 1 77 1 79 1 79 1 77 1 76 1 74 1 72 1 72 1 74 1 76 1 76 1.5 74 .5 74 2 76 1 76 1 77 1 79 1 79 1 77 1 76 1 74 1 72 1 72 1 74 1 76 1 74 1.5 72 .5 72 2'],
+['YouTube-ийн дуу']];
+const YT=5,ytid=u=>{u=u.trim();const m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/.exec(u);return m?m[1]:''};
+const env=c=>`<div class="env"><div class="back"></div><div class="sheet"></div><div class="front"></div><div class="flap"></div><svg class="seal" viewBox="0 0 80 80" aria-hidden="true" style="color:${c}"><path fill="currentColor" d="M40 3c9-3 13 5 20 8s14 5 14 14 6 13 2 21-6 10-9 17-13 7-20 11-14 0-22-1-10-9-16-14S2 45 4 37s2-15 8-21S31 6 40 3z"/><circle cx="40" cy="40" r="25" fill="#0003"/><circle cx="41" cy="41" r="23" fill="currentColor"/><path fill="#fff" opacity=".88" d="M40 56C26 47 25 39 27 34c3-6 11-6 13 1 2-7 10-7 13-1 2 5 1 13-13 22z"/></svg><div class="who"></div></div>`;
+$('pics').innerHTML=PIC.map((p,i)=>`<label><input type="radio" name="p" id="p${i}" value="${i}" ${i?'':'checked'}><span><img src="${PU[i]}" alt="">${p[0]}</span></label>`).join('')+`<label id="own" hidden><input type="radio" name="p" id="p4" value="4"><span><img id="ownimg" alt="">Миний зураг</span></label><button type="button" id="up">Өөрийн зургаа оруулах</button>`;
+$('cnts').innerHTML=CNT.map((n,i)=>`<label><input type="radio" name="g" id="g${i}" value="${i}" ${i?'':'checked'}><span><b>${n[0]}</b>${n[3]}</span></label>`).join('');
+$('song').innerHTML=SONG.map((a,i)=>`<option value="${i}" ${i===1?'selected':''}>${a[0]}</option>`).join('');
+$('cols').innerHTML=SEAL.map((c,i)=>`<label><input type="radio" name="c" id="c${i}" value="${i}" ${i?'':'checked'} aria-label="${['Улаан','Цэнхэр','Ягаан','Хар хөх'][i]}"><span style="background:${c}"></span></label>`).join('');
+$('demo').innerHTML=env('var(--seal)');
+
+/* Захиаг холбоосонд багтаах: кирилл үсэг бүр нэг байт */
+const SP='өүӨҮ';
+function enc(s){let b='';for(let i=0;i<s.length;i++){const k=s.charCodeAt(i),x=SP.indexOf(s[i]);b+=x>=0?String.fromCharCode(2+x):k<128&&k>5?s[i]:k>=0x400&&k<0x480?String.fromCharCode(k-0x400+128):String.fromCharCode(1,k>>8,k&255)}
+ return 'z-'+btoa(b).replace(/=/g,'').replace(/\+/g,'-0').replace(/\//g,'-1')}
+function dec(h){const b=atob(h.slice(2).replace(/-0/g,'+').replace(/-1/g,'/'));let s='';for(let i=0;i<b.length;i++){const k=b.charCodeAt(i);if(k===1){s+=String.fromCharCode(b.charCodeAt(i+1)<<8|b.charCodeAt(i+2));i+=2}else s+=k<6?SP[k-2]:k<128?b[i]:String.fromCharCode(k-128+0x400)}return s}
+const b64=x=>x.replace(/=/g,'').replace(/\+/g,'-0').replace(/\//g,'-1'),un64=x=>x.replace(/-0/g,'+').replace(/-1/g,'/');
+const pack=d=>enc([d.g,d.c,d.p,d.s===YT?d.y:d.s,d.to,d.from,d.msg].join('\x1f'))+(d.p===4||d.p2?'-2'+(d.p===4?b64(d.ph):''):'')+(d.p2?'-2'+b64(d.p2):'');
+const photo=x=>`data:image/${x.startsWith('UklG')?'webp':'jpeg'};base64,`+x;const pic=d=>d.p===4?photo(d.ph):PU[d.p];
+function unpack(h){try{const [t,ph,q2]=h.split('-2'),a=dec(t).split('\x1f');if(a.length<7||!CNT[a[0]]||!SEAL[a[1]]||!(/^[0-4]$|^[\w-]{11}$/.test(a[3]))||!a[6]||!(PIC[a[2]]||a[2]==='4'&&ph))return null;
+ const im=un64(ph||''),i2=un64(q2||'');if(!/^[A-Za-z0-9+/]*$/.test(im+i2))return null;return{p2:i2,g:+a[0],c:+a[1],p:+a[2],s:a[3].length>1?YT:+a[3],y:a[3].length>1?a[3]:'',ph:im,to:a[4],from:a[5],msg:a.slice(6).join(' ')}}catch{return null}}
+
+const val=n=>+document.querySelector(`[name=${n}]:checked`).value;
+let ph='',p2='',bmp=null;const att=()=>{$('att').hidden=!p2;$('up2').hidden=!!p2;if(p2)$('attimg').src=photo(p2)};const read=()=>({p2,g:val('g'),c:val('c'),p:val('p'),s:+$('song').value,y:ytid($('yt').value),yl:$('yt').value,ph,to:$('to').value.trim(),from:$('from').value.trim(),msg:$('msg').value.trim()});
+function paint(){const d=read();$('demo').querySelector('.who').textContent=d.to||'Чамд';document.documentElement.style.setProperty('--seal',SEAL[d.c]);const isY=d.s===YT;$('ytb').hidden=!isY;$('hear').hidden=isY;$('ytm').textContent=!d.yl?'YouTube-ээс дуугаа олоод, Share дээр дарж холбоосыг нь хуулаад энд буулга.':d.y?'Холбоос зөв байна.':'Энэ YouTube дууны холбоос биш байна.';$('cnt').textContent=$('msg').value.length+' / 600'}
+function fill(d){if(!d)return;for(const k of['to','from','msg'])$(k).value=d[k]||'';if(CNT[d.g])$('g'+d.g).checked=true;if(SEAL[d.c])$('c'+d.c).checked=true;if(SONG[d.s])$('song').value=d.s;$('yt').value=d.yl||(d.y?'https://youtu.be/'+d.y:'');p2=d.p2||'';att();if(d.ph){ph=d.ph;$('ownimg').src=photo(ph);$('own').hidden=false}if(PIC[d.p]||d.p===4&&ph)$('p'+d.p).checked=true}
+/* Зургийг холбоост багтах хэмжээнд (6 КБ орчим) шахна */
+function squeeze(m,ra,k){const c=document.createElement('canvas'),x=c.getContext('2d'),W=m.naturalWidth,H=m.naturalHeight,w=Math.min(W,H*ra),h=w/ra;let r='';
+ for(const z of[1,.8,.6]){c.width=Math.sqrt(120000*ra)*z;c.height=c.width/ra;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(m,(W-w)*k,(H-h)*k,w,h,0,0,c.width,c.height);
+  for(const q of[.7,.55,.4,.3,.2,.12]){let u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',q);r=u.split(',')[1].replace(/=/g,'');if(r.length<8200)return r}}return r}
+function shrink(){ph=squeeze(bmp,.75,$('pos').value/100);$('ownimg').src=photo(ph);$('own').hidden=false;$('p4').checked=true;save()}
+const save=()=>{try{localStorage.zahia=JSON.stringify(read())}catch{}};
+$('up').onclick=()=>$('file').click();
+const load=(el,ok)=>{const f=el.files[0];if(!f)return;const m=new Image;m.onload=()=>{$('err').hidden=true;ok(m)};m.onerror=()=>{$('err').textContent='Энэ зургийг нээж чадсангүй. JPG эсвэл PNG зураг сонгоорой.';$('err').hidden=false};m.src=URL.createObjectURL(f);el.value=''};
+$('file').onchange=()=>load($('file'),m=>{bmp=m;$('pos').value=50;$('posl').hidden=false;shrink()});
+$('up2').onclick=()=>$('file2').click();
+$('file2').onchange=()=>load($('file2'),m=>{p2=squeeze(m,Math.max(.6,Math.min(1.8,m.naturalWidth/m.naturalHeight)),.5);att();save()});
+$('rm2').onclick=()=>{p2='';att();save()};
+$('pos').onchange=()=>bmp&&shrink();
+/* Хөгжим */
+let ac,mt,out;const quiet=()=>{clearInterval(mt);mt=0;if(out){out.gain.setTargetAtTime(0,ac.currentTime,.05);out=null}$('hear').textContent='Сонсох'};
+function tune(i){quiet();const S=SONG[i];if(!S[1])return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{return}
+ const g=out=ac.createGain();g.gain.value=.22;g.connect(ac.destination);const a=S[2].split(' ').map(Number),b=60/S[1];let k=0,t=ac.currentTime+.1;
+ const note=(m,at,v,len)=>{for(const[h,w]of[[1,1],[2,.35],[4,.12]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=440*2**((m-69)/12)*h;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(v*w,at+.01);e.gain.exponentialRampToValueAtTime(.001,at+len/h**.5);o.connect(e).connect(g);o.start(at);o.stop(at+len+.05)}};
+ const fill=()=>{if(t<ac.currentTime)t=ac.currentTime+.05;while(t<ac.currentTime+1){const n=a[k],l=a[k+1]*b;if(n){note(n,t,.6,1.3);if(l>=b)note(n-12,t,.25,1.6)}t+=l;k+=2;if(k>=a.length){k=0;t+=b*2}}};fill();mt=setInterval(fill,300)}
+$('hear').onclick=()=>{if(mt)return quiet();tune(+$('song').value);if(mt)$('hear').textContent='Зогсоох'};
+$('song').onchange=()=>{if(mt)$('hear').click()};
+$('f').addEventListener('input',()=>{$('err').hidden=true;paint();save()});
+const need=()=>{quiet();const d=read();if(d.msg&&d.s===YT&&!d.y){$('err').textContent='YouTube дууны холбоосоо буулгаарай, эсвэл өөр дуу сонгоорой.';$('err').hidden=false;$('yt').focus();return null}if(d.msg)return d;$('err').textContent='Эхлээд захиагаа бичээрэй.';$('err').hidden=false;$('msg').focus();return null};
+$('f').onsubmit=e=>{e.preventDefault();const d=need();if(!d)return;
+ const base=/claude/.test(location.hostname)||location.protocol==='about:'?HOSTED:(location.protocol==='file:'?location.href.split('#')[0]:location.origin+location.pathname);
+ $('link').value=base+'#'+pack(d);$('f').hidden=true;$('out').hidden=false;$('copy').textContent='Хуулах';$('outh').focus()};
+$('edit').onclick=()=>{$('out').hidden=true;$('f').hidden=false};
+$('copy').onclick=async()=>{$('link').select();try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Хуулагдлаа'}catch{$('copy').textContent='Дээрх холбоосыг өөрөө хуулна уу'}};
+$('try').onclick=()=>{const d=need();if(d)receive(d,true)};
+
+let L=null,stop=()=>{};
+const step=n=>{for(const i of[1,2,3])$('s'+i).hidden=i!==n;scrollTo(0,0)};
+/* YouTube тоглуулагч: нуухгүй, YouTube-ийн дүрмээр харагдаж байх ёстой */
+const ytoff=()=>{$('ytp').innerHTML='';$('ytp').hidden=true};
+const ytlink=()=>{$('ytp').innerHTML=`<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${L.y}">Дууг YouTube дээр нээх</a>`};
+function ytplay(){if($('ytp').dataset.y===L.y&&$('ytp').firstChild)return;$('ytp').dataset.y=L.y;$('ytp').hidden=false;if(/claude/.test(location.hostname))return ytlink();
+ $('ytp').innerHTML=`<iframe title="Захианы дуу" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${L.y}?autoplay=1&playsinline=1&loop=1&playlist=${L.y}"></iframe>`}
+addEventListener('securitypolicyviolation',e=>{if(/youtube/.test(e.blockedURI)&&L?.y)ytlink()});
+function receive(d,pre){stop();quiet();ytoff();L=d;$('make').hidden=true;$('get').hidden=false;$('back').hidden=!pre;
+ $('renv').innerHTML=env(SEAL[d.c]);$('renv').querySelector('.who').textContent=d.to||'Чамд';
+ $('s1p').textContent=(d.from?d.from+' танд захиа бичжээ. ':'Илгээгч нь нэрээ нууцалжээ. ')+CNT[d.g][0]+' ширхэг пазлыг эвлүүлбэл нээгдэнэ.';$('go').hidden=false;step(1)}
+function home(){stop();quiet();ytoff();$('get').hidden=true;$('make').hidden=false;$('out').hidden=true;$('f').hidden=false;paint();scrollTo(0,0)}
+$('back').onclick=home;
+$('go').onclick=$('again').onclick=()=>play();
+$('reply').onclick=()=>{const d=L;if($('back').hidden){fill({to:d.from,from:d.to,msg:'',g:d.g,c:d.c,s:d.s,y:d.y,p:d.p<4?d.p:0});try{history.replaceState(null,'','#')}catch{}}home()};
+async function play(){stop();tune(L.s);if(L.s===YT)ytplay();$('mute').hidden=!L.s||L.s===YT;$('mute').textContent='Дууг хаах';step(2);let dead=false;const kill=[];stop=()=>{dead=true;kill.forEach(f=>f());stop=()=>{}};
+ const im=new Image;im.src=pic(L);const B=$('board'),T=$('tray');B.className='';B.innerHTML='';T.innerHTML='';try{await im.decode()}catch{}if(dead)return;
+ const [N,C,Rw]=CNT[L.g],D=Math.min(2,devicePixelRatio||1),W=B.clientWidth,H=W/.75,w=W/C,h=H/Rw,pad=Math.min(w,h)*.3;
+ const src=document.createElement('canvas');src.width=W*D;src.height=H*D;src.getContext('2d').drawImage(im,0,0,W*D,H*D);
+ const rnd=n=>Array.from({length:n},()=>Math.random()<.5?1:-1),V=Array.from({length:Rw},()=>rnd(C)),U=Array.from({length:Rw},()=>rnd(C));
+ const edge=(x,ax,ay,bx,by,s)=>{if(!s)return x.lineTo(bx,by);const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),q=pad*.92/l*s,P=(t,n)=>[ax+dx*t+dy*n*q,ay+dy*t-dx*n*q];
+  x.lineTo(...P(.4,0));x.bezierCurveTo(...P(.45,.3),...P(.33,.35),...P(.34,.6));x.bezierCurveTo(...P(.36,1.12),...P(.64,1.12),...P(.66,.6));x.bezierCurveTo(...P(.67,.35),...P(.55,.3),...P(.6,0));x.lineTo(bx,by)};
+ const out=(x,c,r)=>{x.beginPath();x.moveTo(0,0);edge(x,0,0,w,0,r?-U[r-1][c]:0);edge(x,w,0,w,h,c<C-1?V[r][c]:0);edge(x,w,h,0,h,r<Rw-1?U[r][c]:0);edge(x,0,h,0,0,c?-V[r][c-1]:0);x.closePath()};
+ const cut=i=>{const c=i%C,r=i/C|0,k=document.createElement('canvas'),x=k.getContext('2d');k.width=(w+2*pad)*D;k.height=(h+2*pad)*D;k.style.cssText=`width:${w+2*pad}px;height:${h+2*pad}px`;x.scale(D,D);x.translate(pad,pad);out(x,c,r);x.save();x.clip();x.drawImage(src,-c*w,-r*h,W,H);x.restore();x.lineWidth=1;x.strokeStyle='#0007';x.stroke();return k};
+ B.innerHTML=`<img alt="" src="${pic(L)}">`;const cv=document.createElement('canvas');cv.width=W*D;cv.height=H*D;B.append(cv);const X=cv.getContext('2d');X.scale(D,D);
+ X.strokeStyle='#1b225030';for(let i=0;i<N;i++){X.save();X.translate(i%C*w,(i/C|0)*h);out(X,i%C,i/C|0);X.stroke();X.restore()}
+ let left=N,sel=null,drag=null;const say=()=>$('left').textContent=left?`${N} ширхгээс ${left} үлдлээ`:'Боллоо!';say();
+ const pick=b=>{sel?.classList.remove('sel');sel=b;b?.classList.add('sel')};
+ const place=b=>{const i=+b.dataset.i;X.drawImage(b.firstChild,i%C*w-pad,(i/C|0)*h-pad,w+2*pad,h+2*pad);if(sel===b)pick(null);b.remove();left--;say();if(!left){B.className='done';const t=setTimeout(reveal,1500);kill.push(()=>clearTimeout(t))}};
+ for(const i of shuf([...Array(N).keys()])){const b=document.createElement('button');b.dataset.i=i;b.ariaLabel='Пазлын хэсэг';b.append(cut(i));T.append(b)}T.scrollLeft=0;
+ const near=(b,x,y)=>{const i=+b.dataset.i;return Math.hypot(x-(i%C+.5)*w,y-((i/C|0)+.5)*h)<Math.max(w,h)*.6};
+ const at=e=>{const r=B.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const miss=()=>{$('left').textContent='Энд таарахгүй байна'; const t=setTimeout(say,900);kill.push(()=>clearTimeout(t))};
+ T.onpointerdown=e=>{const b=e.target.closest('button');if(b)drag={b,x:e.clientX,y:e.clientY,id:e.pointerId,up:e.pointerType==='mouse'?0:42}};
+ const mv=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.f){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.f=drag.b.firstChild.cloneNode();drag.f.getContext('2d').drawImage(drag.b.firstChild,0,0);drag.f.className='fly';document.body.append(drag.f);drag.b.style.opacity=.25}
+  drag.f.style.transform=`translate(${e.clientX-w/2-pad}px,${e.clientY-drag.up-h/2-pad}px)`};
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.f)return;d.f.remove();d.b.style.opacity='';d.b.dataset.m=1;setTimeout(()=>delete d.b.dataset.m);if(e.type==='pointercancel')return;const[x,y]=at(e),yy=y-d.up;if(near(d.b,x,yy))place(d.b);else if(x>0&&x<W&&yy>0&&yy<H)miss()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ kill.push(()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);drag?.f?.remove()});
+ T.onclick=e=>{const b=e.target.closest('button');if(b&&!b.dataset.m)pick(b===sel?null:b)};
+ B.onclick=e=>{if(!sel)return;const[x,y]=at(e);near(sel,x,y)?place(sel):miss()};
+ $('hint').onclick=()=>{const b=sel||T.firstElementChild;if(b)place(b)}}
+$('mute').onclick=()=>{if(mt){quiet();$('mute').textContent='Дууг нээх'}else{tune(L.s);$('mute').textContent='Дууг хаах'}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function reveal(){stop();step(1);$('go').hidden=true;$('s1p').textContent='Лац нь хагарлаа…';const e=$('renv').firstChild;let t=setTimeout(()=>e.classList.add('open'),350),u=setTimeout(()=>{
+ e.classList.remove('open');$('lt').textContent=L.to?'Сайн уу, '+L.to+'!':'Сайн уу!';$('lm').textContent=L.msg;$('lp').src=L.p2?photo(L.p2):pic(L);$('lp').className=L.p2?'big':'';$('lf').textContent=L.from?'— '+L.from:'Нууц найзаас';step(3);$('let').focus({preventScroll:true})},2200);
+ stop=()=>{clearTimeout(t);clearTimeout(u);stop=()=>{}}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('z-')){const d=unpack(h);if(d)return receive(d,false);home();$('err').textContent='Энэ холбоос дутуу хуулагдсан байна. Илгээгчээс дахин аваарай.';$('err').hidden=false}else home()}
+addEventListener('hashchange',route);
+let s=null;try{s=JSON.parse(localStorage.zahia||'null')}catch{}
+const start=d=>{fill(d?.msg!==undefined?d:s);paint();route()};
+self.claude?.hot?.snapshot?.(()=>read());
+start(self.claude?.hot?.data);
+}</script></body></html>
