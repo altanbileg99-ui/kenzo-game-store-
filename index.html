@@ -228,7 +228,7 @@ function render(){
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
 }
-/* Дэлгүүрийн гацуур: зочид сэтгэгдлээ үлдээнэ, 200 чимэглэлд дүүрнэ. Нүүрний баннерын доор, түрээсийн жагсаалтын доор */
+/* Дэлгүүрийн гацуур: зочид сэтгэгдлээ үлдээнэ, 200 чимэглэлд дүүрнэ. Нүүр хуудсанд баннер, танилцуулга хоёрын дунд */
 const GOAL=200,ST="setgegdel/";let gtN=null,gtAt=0,shopTree=""; // shopTree: дэлгүүрийн сэтгэгдлийн гацуур (kz/stree). Хувийн гацуураас (treeId) тусдаа
 const gtCard=()=>{setTimeout(gtLive,0);return `<section class="gtc" aria-label="Шинэ жилийн гацуур" ${shopTree?"":"hidden"}><svg viewBox="0 0 100 130" aria-hidden="true"><path fill="#7a4a2a" d="M43 104h14v18H43z"/><path fill="#17694f" d="M50 14 76 50H66l20 28H74l18 28H8l18-28H14l20-28H24z"/><path fill="#fff" opacity=".16" d="M50 14 24 50h10L14 78h12L8 106h26z"/><path fill="#f5b942" d="m50 2 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><g fill="#e11d2e"><circle cx="44" cy="46" r="5"/><circle cx="66" cy="70" r="5.5"/><circle cx="28" cy="96" r="6"/></g><g fill="#f5b942"><circle cx="58" cy="56" r="4"/><circle cx="36" cy="72" r="5"/><circle cx="74" cy="96" r="6"/></g><g fill="#7fc4ff"><circle cx="50" cy="90" r="5.5"/><circle cx="52" cy="34" r="3.5"/></g></svg><div><b>Гацуурыг хамтдаа чимэглэе</b><p>Манай сайт таалагдсан уу? Сэтгэгдлээ бичээд чимэглэлээ өлгөөрэй. ${GOAL} хүн өлгөхөд гацуур дүүрнэ.</p><div class="gtp">${gtBar()}</div><a class="btn" href="${ST}">Чимэглэл өлгөх</a></div></section>`};
 const gtBar=()=>gtN===null?"":`<span>${gtN>=GOAL?"Гацуур бүрэн чимэглэгдлээ!":`${gtN} / ${GOAL} чимэглэл`}</span><i style="--p:${Math.min(100,gtN/GOAL*100)}%"></i>`;
@@ -262,7 +262,7 @@ const views={
   ${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr"><small>${esc(o.short)}</small><span class="price">${fmt(o.price)}</span></span>`).join("")}
   <span class="${isBusy(a)?"busy":held(a.id)?"wait":"free"}">${isBusy(a)?"Түрээслэгдсэн"+(a.until?`<br><small>Сул болох хүртэл <b class="cd" data-cd="${Number(a.until)}">${left(a.until)}</b> (${hm(a.until)})</small>`:""):held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
   ${isBusy(a)||held(a.id)?waitBtn(a):pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
-  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${gtCard()}${inviteBox()}${reviewBox()}`},
+  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${inviteBox()}${reviewBox()}`},
  order(){
   const a=rent.find(x=>x.id==ordId),mine=orders.find(o=>o.uid==cust&&o.acc==ordId&&["wait","paid","ok"].includes(o.status)),back=`<button class="btn alt" onclick="go('rent')">Буцах</button>`;
   if(mine)return `<h2>Миний захиалга</h2>${orderCard(mine)}${back}`;
