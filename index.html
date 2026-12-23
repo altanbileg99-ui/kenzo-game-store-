@@ -61,6 +61,7 @@ nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;pa
 .cd{color:var(--gold);font-variant-numeric:tabular-nums}.uh{background:#262c44;color:#fff;border-radius:8px;padding:8px 10px;margin:4px 2px 0 0}
 .stars{color:var(--gold);letter-spacing:1px}.stars i{color:#3a4160;font-style:normal}.rv{padding:10px 0;border-bottom:1px solid var(--line)}.rv:last-of-type{border:0}.rv p{overflow-wrap:anywhere}.rv>small{display:block}.pick{display:flex;gap:4px;margin:6px 0 10px}.pick button{background:none;color:#3a4160;font-size:34px;line-height:1;min-width:46px;min-height:46px}.pick button.on{color:var(--gold)}.btn.ok{background:#1b8449}
 .pr{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+#team{max-width:720px;margin:0 auto;padding:0 14px 14px}.team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.team a{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 6px;min-width:0}.team img,.ava{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}.ava{display:grid;place-items:center;font-size:26px;font-weight:800;background:var(--red)}.team b{max-width:100%;overflow-wrap:anywhere;font-size:14px;margin-top:4px}.team small{color:var(--mut)}.fbk{margin-top:auto;background:#1877f2;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
 #about{max-width:720px;margin:0 auto;padding:0 14px 14px}#about h3{font-size:16px;margin:10px 0 2px}#about p{color:var(--mut)}#about a{color:var(--gold)}
 </style>
 </head>
@@ -68,6 +69,8 @@ nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;pa
 <header>👑&nbsp;KENZO&nbsp;<b>GAME STORE</b></header>
 <main id="app"></main>
 <!-- Google уншдаг текст: зөвхөн Нүүр хуудсанд харагдана -->
+<!-- Midman: админ хэсгээс оруулна, хоосон бол харагдахгүй -->
+<section id="team" hidden></section>
 <section id="about"><div class="box">
 <h2>PUBG Mobile аккаунт түрээс, зар, UC</h2>
 <p>KENZO GAME STORE бол PUBG Mobile тоглогчдод зориулсан Монгол дэлгүүр.</p>
@@ -220,7 +223,7 @@ function render(){
  clearInterval(timer);clearInterval(tick);
  const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)||h=="order"?h:"home",badge=pend.length+orders.filter(o=>o.status=="paid").length;
  $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==(cur=="order"?"rent":cur)?"on":""}"><span>${p[1]}</span>${p[2]}${p[0]=="admin"&&admin&&badge?`<em>${badge}</em>`:""}</a>`).join("");
- $("#app").innerHTML=views[cur]();$("#about").hidden=cur!="home";
+ $("#app").innerHTML=views[cur]();$("#about").hidden=cur!="home";drawTeam();
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
 }
@@ -293,6 +296,7 @@ const views={
   <div class="box"><b>Найзаа урь</b>${refAdmin()}</div>
   <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div>
   <div class="box"><b>Утасны мэдэгдэл</b>${ntfHtml()}</div>
+  <div class="box"><b>Midman</b><p class="hint">Нүүр хуудсанд баннерын доор гарна. 3 хүртэл хүн. Хасах бол нэр, линкийг нь хоослоод хадгална.</p>${teamAdmin()}</div>
   <div class="box"><b>Төлбөр хүлээн авах данс</b><p class="hint">Захиалсан хүнд харагдана. Хоосон бол «Захиалах» товч Messenger рүү явна.</p><input id="pb" maxlength="40" value="${esc(pay.bank||"")}" placeholder="Банк (жишээ: Хаан банк)"><input id="pa" maxlength="40" value="${esc(pay.acct||"")}" placeholder="Дансны дугаар"><input id="ph" maxlength="60" value="${esc(pay.holder||"")}" placeholder="Хүлээн авагчийн нэр"><input id="pn" type="text" inputmode="numeric" value="${pay.night||""}" placeholder="Ерөнхий шөнийн үнэ (өөрийн шөнийн үнэгүй дансанд)"><label class="hint" for="pq">Банкны QR зураг (банкны апп дээрх QR-ынхаа дэлгэцийн зураг)</label><input id="pq" type="file" accept="image/*">${safeImg(pay.qr)?`<img src="${safeImg(pay.qr)}" alt="Одоогийн QR" style="display:block;width:160px;border-radius:10px;margin:0 0 10px"><button class="btn alt" style="margin-bottom:8px" onclick="dropQr(this)">QR устгах</button>`:""}<button class="btn" onclick="savePay()">Хадгалах</button></div>
   <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div>
   <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
@@ -320,6 +324,16 @@ async function saveEdit(){
  else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
  else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img)u.img=img;store.set("uc3",uc)}
  editing=null;render()}
+/* MIDMAN (kz/team): 3 хүртэл хүн {n:нэр, r:үүрэг, l:Facebook линк, i:зураг} */
+let team=[];
+const fbUrl=v=>{v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v))v="https://"+v.replace(/^\/+/,"");try{const u=new URL(v);u.protocol="https:";return /(^|\.)(facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com|instagram\.com)$/i.test(u.hostname)&&u.pathname.length>1?u.href:""}catch(e){return""}};
+function drawTeam(){const e=$("#team"),l=team.filter(m=>m&&m.n&&fbUrl(m.l));e.hidden=!l.length||(location.hash||"#home")!="#home";
+ e.innerHTML=l.length?`<div class="box"><h2>🤝 Midman</h2><p class="hint">Аккаунт зарах, авахдаа эдгээр хүмүүсээр дамжуулж болно. Хуурамч хүнээс сэргийлж, зөвхөн эндхийн линкээр холбогдоорой.</p><div class="team">${l.map(m=>{const i=safeImg(m.i);return `<a href="${esc(fbUrl(m.l))}" target="_blank" rel="noopener">${i?`<img src="${i}" alt="">`:`<span class="ava">${esc([...m.n][0].toUpperCase())}</span>`}<b>${esc(m.n)}</b>${m.r?`<small>${esc(m.r)}</small>`:""}<span class="fbk">Facebook</span></a>`}).join("")}</div></div>`:""}
+function teamAdmin(){return [0,1,2].map(k=>{const m=team[k]||{},i=safeImg(m.i);return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${k+1}-р Midman</b>${i?`<img src="${i}" alt="" style="display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;margin:8px 0">`:""}<input id="tn${k}" maxlength="30" value="${esc(m.n||"")}" placeholder="Нэр" aria-label="${k+1}-р хүний нэр"><input id="tr${k}" maxlength="30" value="${esc(m.r||"")}" placeholder="Тайлбар (жишээ: 24/7, заавал биш)" aria-label="Үүрэг"><input id="tl${k}" value="${esc(m.l||"")}" placeholder="Facebook линк" inputmode="url" aria-label="Facebook линк"><label class="hint" for="tf${k}">Зураг (заавал биш)</label><input id="tf${k}" type="file" accept="image/*"></div>`}).join("")+`<button class="btn" style="margin-top:10px" onclick="saveTeam()">Midman хадгалах</button>`}
+function readFace(id){return new Promise(ok=>{const f=$("#"+id).files[0];if(!f)return ok("");const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const d=Math.min(i.width,i.height),c=document.createElement("canvas");c.width=c.height=240;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,240,240);g.drawImage(i,(i.width-d)/2,(i.height-d)*.3,d,d,0,0,240,240);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};i.onerror=()=>{URL.revokeObjectURL(u);ok("")};i.src=u})}
+async function saveTeam(){const out=[];for(let k=0;k<3;k++){const n=$("#tn"+k).value.trim(),l=$("#tl"+k).value.trim();if(!n&&!l)continue;if(!n)return toast(`${k+1}-р хүний нэрийг бичнэ үү.`);if(!fbUrl(l))return toast(`${n}: Facebook линк буруу байна. Профайлынх нь линкийг хуулж тавина уу.`);out.push({n,r:$("#tr"+k).value.trim(),l:fbUrl(l),i:(await readFace("tf"+k))||safeImg((team[k]||{}).i)})}
+ team=out;store.set("team",team);render()}
+
 /* БАНКНЫ QR: админ нэг удаа оруулна (pay.qr). Тогтмол QR дүн агуулаагүй тул дүн, утгыг хүн өөрөө бичнэ */
 function qrBox(o){const q=safeImg(pay.qr);return q?`<div style="text-align:center;margin:12px 0"><b>Эсвэл QR-аар төлөх</b><img src="${q}" alt="Банкны QR код" style="display:block;width:100%;max-width:300px;margin:10px auto;border-radius:12px;background:#fff"><a class="btn alt" style="display:block;text-align:center;text-decoration:none" href="${q}" download="KENZO-QR.jpg">QR зургийг хадгалах</a><p class="hint" style="text-align:left;margin-top:8px">1. QR-аа хадгалаад банкны аппынхаа QR уншигчаар зургийн сангаас нээнэ. Өөр утсаар бол шууд уншуулна.<br>2. Дүнд <b>${fmt(o.total)}</b>, гүйлгээний утганд <b>${esc(o.code)}</b> гэж бичнэ.</p></div>`:""}
 /* Хөтөч дэмжвэл QR-ыг олж тайрна. seen: true олдсон, false олдоогүй, null шалгах боломжгүй */
@@ -729,10 +743,10 @@ onValue(ref(db,"kz"),s=>{
  const rc=JSON.stringify(v.refs||{})!==JSON.stringify(refs);refs=v.refs||{};
  const nl=(v.links&&v.links.items)?v.links.items:links;
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
- const np=(v.pay&&v.pay.items)||{};
+ const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
  rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
- if((changed||rc||!was)&&(location.hash||"#home")!=="#home")softRender();
+ if((changed||rc||tc||!was)&&(location.hash||"#home")!=="#home")softRender();
 },e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg);if(!cloud.loaded){cloud.fail=true;if((location.hash||"#home")!=="#home")softRender()}});
 
 /* pending: хэрэглэгчийн илгээсэн, хараахан баталгаажаагүй зар */
