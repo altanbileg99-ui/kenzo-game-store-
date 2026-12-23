@@ -34,6 +34,7 @@ h2{font-size:20px;margin-bottom:10px}
 .slide{display:none}.slide.on{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:translateY(16px) scale(.94);opacity:0}}
 .gtc{display:flex;align-items:center;gap:14px;margin:12px 0;padding:14px;border-radius:16px;border:1px solid #2c5a70;background:linear-gradient(160deg,#16314f,#0f3d3a)}.gtc svg{flex:none;width:84px}.gtc>div{flex:1;min-width:0}.gtc b{font-size:17px;line-height:1.2;display:block}.gtc p{color:#cfe0ea;font-size:13px}.gtc p{margin-top:4px}.gtc[hidden]{display:none}.gtp span{display:block;margin-top:10px;font-weight:700;font-size:14px}.gtp i{display:block;height:10px;margin:5px 0 0;border-radius:6px;background:#ffffff2b;overflow:hidden}.gtp i::before{content:"";display:block;height:100%;width:var(--p);background:var(--gold);border-radius:6px}.gtc .btn{display:block;margin-top:12px;text-align:center;text-decoration:none;padding:12px 6px}
 #oform label{display:block}
+.spin{margin-top:12px}.spin h2{margin:0}.spin svg{display:block;width:100%;max-width:310px;margin:12px auto}#wh{transform-origin:0 0}.spin details{margin-top:10px}.spin summary{color:var(--mut);padding:8px 0;cursor:pointer}.won{background:#143a2a;border-radius:10px;padding:12px;margin-top:10px}.won b{display:block;font-size:18px;color:#34d27b}.won span{font-size:13px}
 .load{text-align:center;padding:26px}.load i{display:inline-block;width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .bar{height:4px;background:#262a3b;border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
@@ -256,7 +257,7 @@ const views={
  rent(){
   const pp=6,tot=Math.max(1,Math.ceil(rent.length/pp));if(page>tot)page=tot;
   const list=rent.slice((page-1)*pp,page*pp);
-  return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Ногоон нь сул. Улаан дээр 🔔 дарвал сул болмогц мэдэгдэнэ.</p>
+  return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Ногоон нь сул. Улаан дээр 🔔 дарвал сул болмогц мэдэгдэнэ.</p>${spinBox()}
   ${myRef()?`<div class="box"><b>🎁 Найзынхаа урилгаар орж ирлээ</b><p class="hint">Доороос дансаа сонгоод захиалаарай. Төлбөр баталгаажмагц найзад чинь 1 үнэгүй цаг орно.</p></div>`:""}${myOrders()}${listMsg(rent,"Одоогоор түрээсийн данс алга.")}
   <div class="grid">${list.map(a=>`<div class="card">${imgTag(a.img,"🎮")}<div class="cb"><b>${esc(a.name)}</b>${accRate(a.id)}
   ${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr"><small>${esc(o.short)}</small><span class="price">${fmt(o.price)}</span></span>`).join("")}
@@ -272,7 +273,7 @@ const views={
   <div id="oqw"><label class="hint" for="oq" id="oql"></label><input id="oq" type="number" inputmode="numeric" min="1" max="24" value="1" oninput="calcOrder()"></div>
   <label class="hint" for="ow">Хэзээ эхлэх вэ?</label><input id="ow" maxlength="60" value="Одоо">
   <label class="hint" for="oc">Утас эсвэл Facebook нэр</label><input id="oc" maxlength="100" placeholder="Зөвхөн админд харагдана">
-  <div class="kv"><span>Нийт төлөх</span><span class="sum" id="ot"></span></div>
+  <div class="kv"><span>Нийт төлөх</span><span class="sum" id="ot"></span></div><p class="free" id="os" aria-live="polite"></p>
   <button class="btn" id="ob" style="margin-top:10px" onclick="makeOrder()">Захиалга үүсгэх</button></div>${back}`},
  order_init(){if($("#ok"))calcOrder()},
  sell(){return `<h2>Аккаунт зар</h2>
@@ -302,6 +303,7 @@ const views={
   <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
   <div class="box"><b>🎄 KENZO-гийн сэтгэгдлийн гацуур</b>${stAdmin()}</div>
   <div class="box"><b>🎄 Шинэ жилийн гацуур</b>${gtAdmin()}</div>
+  <div class="box"><b>🎡 Азын хүрд</b>${wheelAdmin()}</div>
   <div class="box"><b>Найзаа урь</b>${refAdmin()}</div>
   <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div>
   <div class="box"><b>Утасны мэдэгдэл</b>${ntfHtml()}</div>
@@ -415,7 +417,7 @@ function openOrder(id){ordId=id;if(location.hash=="#order")render();else go("ord
 /* Захиалгын төрөлд тохирох үнэ. Хуучин захиалга дансны хуучин хугацаагаар үүссэн байж болно */
 function orderSum(a,o){const x=opts(a).find(x=>x.kind==o.kind&&(x.kind=="night"||x.term==o.term));return x?(x.kind=="night"?x.price:x.price*o.qty):o.term==a.term?a.price*o.qty:0}
 function pickOpt(){const a=rent.find(x=>x.id==ordId);return a&&opts(a).find(o=>o.id==$("#ok").value)}
-function calcOrder(){const o=pickOpt();if(!o)return 1;const night=o.kind=="night";$("#oqw").hidden=night;$("#oql").textContent=o.q||"";const q=night?1:Math.max(1,Math.min(24,Math.floor(+$("#oq").value)||1));$("#ot").textContent=fmt(o.price*q);return q}
+function calcOrder(){const o=pickOpt();if(!o)return 1;const night=o.kind=="night";$("#oqw").hidden=night;$("#oql").textContent=o.q||"";const q=night?1:Math.max(1,Math.min(24,Math.floor(+$("#oq").value)||1));const z=priced(o,q);$("#ot").textContent=fmt(z.total);$("#os").textContent=!z.s?"":z.p==="h"?`🎡 Хүрдний шагнал: 1 цаг үнэгүй нэмэгдэж, нийт ${z.qty} цаг болно`:`🎡 Хүрдний ${przTxt(z.p)}: ${fmt(o.price*q-z.total)} хасагдлаа`;return q}
 const kindTxt=o=>o.kind=="night"?"Шөнийн багц (00:00–08:00)":`${o.qty} × ${o.term}`;
 const msBtn=t=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(links.ms)}" target="_blank" rel="noopener">${t}</a>`;
 /* Админ төлбөрийг баталмагц захиалагчид админы Messenger чатыг нэг удаа өөрөө нээнэ */
@@ -427,7 +429,7 @@ function chatCopy(a){try{navigator.clipboard.writeText(a.dataset.msg).then(()=>t
 let refs={};const rid=u=>String(u||"").slice(0,8),RC=/^[A-Za-z0-9]{8}$/;
 (()=>{const g=new URLSearchParams(location.search).get("go");if(!location.hash&&["rent","sell","uc","admin"].includes(g))history.replaceState(null,"",location.pathname+location.search+"#"+g)})();
 const refIn=(()=>{let c=new URLSearchParams(location.search).get("r")||"";try{if(RC.test(c))localStorage.setItem("kz-ref",JSON.stringify({c,t:Date.now()}));else{const o=JSON.parse(localStorage.getItem("kz-ref")||"null");c=o&&Date.now()-o.t<30*24*36e5?o.c:""}}catch(e){}return RC.test(c)?c:""})();
-const splitRef=t=>{const m=String(t||"").match(/^([\s\S]*?) \[r:([A-Za-z0-9]{8})\]$/);return m?{c:m[1],r:m[2]}:{c:String(t||""),r:""}};
+const splitRef=t=>{const z=String(t||"").match(/ \[s:(K\d{4})\]/);if(z)t=String(t).replace(z[0],"");const m=String(t||"").match(/^([\s\S]*?) \[r:([A-Za-z0-9]{8})\]$/);return {...(m?{c:m[1],r:m[2]}:{c:String(t||""),r:""}),s:z?z[1]:""}};
 const okd=o=>o.status=="ok"||o.status=="done",mine=()=>orders.filter(o=>o.uid==cust),bal=c=>{const f=refs[c]||{};return Math.max(0,Object.keys(f.by||{}).length-(Number(f.u)||0))};
 const myRef=()=>refIn&&refIn!=rid(cust)&&!mine().some(okd)?refIn:"";
 /* Админ: энэ захиалгыг баталбал урьсан хүнд цаг өгөх үү */
@@ -443,6 +445,39 @@ async function copyRef(){let ok=false;try{await navigator.clipboard.writeText(re
 async function shareRef(){if(!navigator.share)return copyRef();try{await navigator.share({title:"KENZO GAME STORE",text:"PUBG данс эндээс түрээслээрэй 🎮 Цаг нь 1,500₮-өөс",url:refLink()})}catch(e){if(e.name!="AbortError")copyRef()}}
 function refAdmin(){const l=Object.keys(refs).filter(c=>RC.test(c)&&bal(c));return l.map(c=>{const o=orders.find(x=>rid(x.uid)==c);return `<div class="li"><span>${esc(o?splitRef(o.contact).c:"Код")}<br><small class="hint">${c} · урьсан ${Object.keys(refs[c].by||{}).length} · үлдсэн ${bal(c)} цаг</small></span><span><button onclick="useRef('${c}',this)">1 цаг өгсөн</button></span></div>`}).join("")||`<p class="hint">Үнэгүй цагтай хүн одоогоор алга.</p>`}
 async function useRef(c,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж батал";return}if(await job(()=>fbRefUse(c,(Number((refs[c]||{}).u)||0)+1),"1 цаг хасагдлаа ✓"))render()}
+
+/* АЗЫН ХҮРД: баталгаажсан түрээс бүрд нэг эргүүлэлт. spins/{uid}/{захиалгын код} = {t}. Шагнал серверийн цагийн сүүлийн 2 оронгоос гардаг тул хүн сонгож, засаж чадахгүй.
+   Дараагийн захиалгад contact-ын ард [s:код] гэж хавсаргана. Ашигласныг админ батлахдаа kz/spun/{урилгын код}/{код}-д тэмдэглэнэ. Асаах, унтраах: kz/wheel */
+let spins={},spOn=null,spun={},wheelOn=false;const SPD=7*24*36e5;
+const PRZ=[["10%",40,10],["20%",15,20],["30%",5,30],["1 цаг үнэгүй",3,"h"],["Дараа дахин",37,0]];
+const prizeOf=t=>{let n=Number(t)%100;for(const p of PRZ)if((n-=p[1])<0)return p[2]};
+const przTxt=p=>p==="h"?"1 цаг үнэгүй":p+"% хөнгөлөлт";
+const spinT=(u,c)=>Number(((spins[u]||{})[c]||{}).t)||0,isSpun=(u,c)=>!!(spun[rid(u)]||{})[c];
+/* Эргүүлээгүй түрээс, ашиглаагүй шагнал */
+const canSpin=()=>wheelOn&&spOn===true&&cust?mine().filter(o=>okd(o)&&!spinT(cust,o.code)&&Date.now()-o.t<SPD):[];
+const prizes=()=>!wheelOn||!cust?[]:Object.keys(spins[cust]||{}).map(c=>({c,t:spinT(cust,c),p:prizeOf(spinT(cust,c))})).filter(z=>z.p&&Date.now()-z.t<SPD&&!isSpun(cust,z.c)&&!mine().some(o=>o.status!="no"&&splitRef(o.contact).s==z.c));
+/* Сонгосон төрөл, тоонд хамгийн ашигтай шагналыг тооцно. Үнэгүй цаг зөвхөн цагаар түрээслэхэд нэмэгдэнэ */
+function priced(p,q){let b={qty:q,total:p.price*q,s:"",p:0},save=0;for(const z of prizes()){const v=z.p==="h"?(p.id=="h"&&q<24?p.price:0):Math.round(p.price*q*z.p/100);if(v>save){save=v;b={qty:z.p==="h"?q+1:q,total:z.p==="h"?p.price*q:p.price*q-v,s:z.c,p:z.p}}}return b}
+/* Админ: шагнал жинхэнэ эсэхийг серверийн бүртгэлээс шалгана */
+function spinInfo(o){const c=splitRef(o.contact).s;if(!c)return null;const t=spinT(o.uid,c),p=t?prizeOf(t):0,hr=o.kind=="unit"&&o.term=="1 цаг"&&o.qty>1;
+ return {c,p,why:!t?"эргүүлсэн бүртгэл алга":!p?"шагнал хожоогүй":o.t-t>SPD?"хугацаа нь дууссан":(o.status!="ok"&&isSpun(o.uid,c))||orders.some(x=>x!==o&&x.uid==o.uid&&x.status!="no"&&splitRef(x.contact).s==c)?"өмнө нь ашигласан":p==="h"&&!hr?"үнэгүй цаг цагийн түрээст л орно":""}}
+const dueSum=(a,o)=>{const n=orderSum(a,o),i=spinInfo(o);return !i||i.why?n:i.p==="h"?n-n/o.qty:n-Math.round(n*i.p/100)};
+const spinNote=o=>{const i=spinInfo(o);return i?`<p class="${i.why?"busy":"free"}">🎡 Хүрдний ${i.why?"шагнал хүчингүй: "+i.why:przTxt(i.p)+(i.p==="h"?" (цагт нь нэмсэн)":" хассан")}</p>`:""};
+const spunPath=o=>{const i=spinInfo(o);return i&&!i.why?{[`kz/spun/${rid(o.uid)}/${i.c}`]:true}:{}};
+/* Зурагт 10 хэсэг. Хэсгийн хэмжээ магадлал биш тул жинхэнэ магадлалыг доор нь бичнэ */
+const SEG=[0,4,1,0,3,4,0,2,4,1],SC=["#e11d2e","#2b55c9","#7a3fb5","#f5b942","#262a3b"];
+const wheelSvg=()=>`<svg viewBox="-110 -110 220 220" role="img" aria-label="Азын хүрд"><circle r="108" fill="#f5b942"/><g id="wh">${SEG.map((p,i)=>{const a=(i*36-18-90)*Math.PI/180,b=(i*36+18-90)*Math.PI/180,r=100,L=PRZ[p][0].split(" ");return `<path d="M0 0L${(r*Math.cos(a)).toFixed(2)} ${(r*Math.sin(a)).toFixed(2)}A${r} ${r} 0 0 1 ${(r*Math.cos(b)).toFixed(2)} ${(r*Math.sin(b)).toFixed(2)}z" fill="${SC[p]}" stroke="#0a0b12" stroke-width="1.5"/><g transform="rotate(${i*36})" text-anchor="middle" font-weight="800" fill="${p==3?"#1a1300":"#fff"}">${p==3?`<text y="-80" font-size="14">1 цаг</text><text y="-66" font-size="10.5">үнэгүй</text>`:p==4?`<text y="-81" font-size="10.5">Дараа</text><text y="-69" font-size="10.5">дахин</text>`:`<text y="-72" font-size="20">${L[0]}</text>`}</g>`}).join("")}</g>${Array.from({length:20},(_,i)=>`<circle r="2.4" fill="#fff" cx="${(104*Math.cos(i*Math.PI/10)).toFixed(1)}" cy="${(104*Math.sin(i*Math.PI/10)).toFixed(1)}"/>`).join("")}<circle r="24" fill="#0a0b12" stroke="#f5b942" stroke-width="4"/><text y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#e11d2e">K</text><path d="M-11-110h22L0-86z" fill="#fff" stroke="#0a0b12" stroke-width="2"/></svg>`;
+function spinBox(){const c=canSpin(),z=prizes();if(!c.length&&!z.length)return "";
+ return `<div class="box spin">${c.length?`<h2>Азын хүрд</h2><p class="hint">Түрээс чинь баталгаажсан тул нэг удаа эргүүлнэ. Хожсон шагналаа дараагийн түрээсэндээ ашиглаарай.</p>${wheelSvg()}<button class="btn" id="spb" onclick="doSpin('${c[0].code}')">Хүрд эргүүлэх${c.length>1?` (${c.length} удаа)`:""}</button><details><summary>Магадлал ба дүрэм</summary><p class="hint">${PRZ.map(p=>`${p[2]?przTxt(p[2]):"Энэ удаа хожихгүй"}: ${p[1]}%`).join("<br>")}</p><p class="hint">Шагнал 7 хоног хүчинтэй. Нэг захиалгад нэг шагнал орно. Үнэгүй цаг нь цагаар түрээслэхэд нэмэгдэнэ.</p></details>`:""}
+ ${z.map(v=>`<div class="won"><b>${przTxt(v.p)}</b><span>${v.p==="h"?"Цагаар түрээслэхэд 1 цаг нэмэгдэнэ":"Захиалга хийхэд үнээс өөрөө хасагдана"}. Хүчинтэй хугацаа: ${left(v.t+SPD)}</span></div>`).join("")}</div>`}
+async function doSpin(code){if(working)return;working=true;const b=$("#spb");b.disabled=true;b.textContent="Эргэж байна...";let p;
+ try{p=prizeOf(await fbSpin(code));const idx=PRZ.findIndex(x=>x[2]===p),at=SEG.map((x,i)=>x==idx?i:-1).filter(i=>i>=0),i=at[Math.floor(Math.random()*at.length)],g=$("#wh"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  g.style.transition=calm?"none":"transform 4.5s cubic-bezier(.12,.7,.1,1)";void g.getBoundingClientRect();g.style.transform=`rotate(${(calm?0:2160)-i*36+(Math.random()*20-10)}deg)`;await new Promise(r=>setTimeout(r,calm?900:4900))}
+ catch(e){working=false;b.disabled=false;b.textContent="Хүрд эргүүлэх";return toast(e.say||errMsg(e))}
+ working=false;toast(p?`🎉 ${przTxt(p)} хожлоо! Дараагийн түрээсэндээ ашиглаарай`:"Энэ удаа хожсонгүй. Дараагийн түрээсээрээ дахин эргүүлээрэй",p?"#1b8449":"#3a4160");render()}
+function wheelAdmin(){if(spOn===false)return `<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`;if(spOn!==true)return `<p class="hint">Шалгаж байна...</p>`;
+ const l=Object.values(spins).flatMap(x=>Object.values(x||{})).map(x=>prizeOf(x.t));return `<p class="${wheelOn?"free":"wait"}">${wheelOn?"Асаалттай":"Унтраалттай. Зочдод харагдахгүй байна"}</p><p class="hint">Түрээс нь баталгаажсан хүн нэг удаа эргүүлнэ. Нийт ${l.length} удаа эргүүлсэн.${l.length?"<br>"+PRZ.map(p=>`${p[2]?przTxt(p[2]):"Хожоогүй"}: ${l.filter(x=>x===p[2]).length}`).join(" · "):""}</p><button class="btn ${wheelOn?"alt":""}" onclick="setWheel(${!wheelOn})">${wheelOn?"Хүрдийг унтраах":"Хүрдийг асаах"}</button>`}
+async function setWheel(v){if(await store.set("wheel",{on:v})){wheelOn=v;render()}}
 
 /* ҮНЭЛГЭЭ: reviews/{uid}/{захиалгын код}. Зөвхөн түрээсэлсэн хүн, нэг захиалгад нэг удаа. s=од, n=нэр, c=сэтгэгдэл */
 let reviews=[],rvOn=null,rvAll=false;const rvS={}; // rvOn: null ачаалж байна, false Rules нэмээгүй
@@ -603,6 +638,22 @@ const RULES=`{
         }
       }
     },
+    "spins": {
+      ".read": "auth != null && auth.token.email === 'altanbileg99@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$code": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && ((root.child('orders/' + auth.uid + '/o1/code').val() === $code && (root.child('orders/' + auth.uid + '/o1/status').val() === 'ok' || root.child('orders/' + auth.uid + '/o1/status').val() === 'done')) || (root.child('orders/' + auth.uid + '/o2/code').val() === $code && (root.child('orders/' + auth.uid + '/o2/status').val() === 'ok' || root.child('orders/' + auth.uid + '/o2/status').val() === 'done')) || (root.child('orders/' + auth.uid + '/o3/code').val() === $code && (root.child('orders/' + auth.uid + '/o3/status').val() === 'ok' || root.child('orders/' + auth.uid + '/o3/status').val() === 'done')))",
+          ".validate": "$code.matches(/^K[0-9]{4}$/) && newData.hasChildren(['t'])",
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "trees": {
       "$id": {
         ".read": true,
@@ -733,18 +784,18 @@ function orderCard(o){const top=`<b>${esc(o.name)}</b><p class="hint">${esc(kind
  if(o.status=="ok")return `<div class="box">${top}${(a=>a&&a.ord==o.code&&a.until?(Date.now()>=a.until?`<p class="busy"><b>Түрээсийн хугацаа дууссан</b></p>`:`<p class="free"><b>Баталгаажлаа ✓</b></p><p>Дуусах: <b>${hm(a.until)}</b></p>`):`<p class="free"><b>Баталгаажлаа ✓</b></p>`)(rent.find(x=>x.id==o.acc))}${o.note?`<p>${esc(o.note)}</p>`:""}<p><b>Одоо яах вэ?</b></p><p class="hint">1. PUBG Mobile-ийн нэвтрэх хэсгээс QR кодоо гаргаад дэлгэцийн зургийг нь авна.<br>2. Messenger-ээр ${esc(o.code)} кодтойгоо хамт явуулна.<br>3. Админ уншуулж, дансаар оруулж өгнө.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${esc(msUrl(okMsg(o)))}" data-msg="${esc(okMsg(o))}" onclick="chatCopy(this)" target="_blank" rel="noopener">Messenger-ээр QR явуулах</a>${canRate(o)?rateForm(o):""}</div>`;
  return `<div class="box">${top}<p class="busy"><b>Захиалга татгалзсан</b></p>${o.note?`<p>${esc(o.note)}</p>`:""}${msBtn("Messenger-ээр асуух")}<button class="btn alt" style="margin-top:8px" onclick="cancelOrder(${k},this,1)">Хаах</button></div>`}
 function myOrders(){return orders.filter(o=>o.uid==cust&&o.status!="done").map(orderCard).join("")+orders.filter(o=>o.status=="done"&&canRate(o)).map(o=>`<div class="box"><b>${esc(o.name)}</b><p class="hint">${esc(kindTxt(o))} · Түрээс дууссан</p>${rateForm(o)}</div>`).join("")}
-function orderRow(o){const a=rent.find(x=>x.id==o.acc),exp=a?orderSum(a,o):0,k=`'${o.uid}','${o.key}'`,im=safeImg(o.img),dup=orders.some(x=>x!=o&&x.acc==o.acc&&["paid","ok"].includes(x.status));
- return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(o.name)}</b> <span class="${o.status=="ok"?"free":"wait"}">${{wait:"Төлөөгүй",paid:"Баримт ирсэн",ok:"Түрээсэнд"}[o.status]}</span><div class="price">${fmt(o.total)} · ${esc(o.code)}</div><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)}<br>Холбоо: ${esc(splitRef(o.contact).c)}<br>${new Date(o.t).toLocaleString("mn-MN")}</p>${refNote(o)}
+function orderRow(o){const a=rent.find(x=>x.id==o.acc),exp=a?dueSum(a,o):0,k=`'${o.uid}','${o.key}'`,im=safeImg(o.img),dup=orders.some(x=>x!=o&&x.acc==o.acc&&["paid","ok"].includes(x.status));
+ return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(o.name)}</b> <span class="${o.status=="ok"?"free":"wait"}">${{wait:"Төлөөгүй",paid:"Баримт ирсэн",ok:"Түрээсэнд"}[o.status]}</span><div class="price">${fmt(o.total)} · ${esc(o.code)}</div><p class="hint">${esc(kindTxt(o))} · Эхлэх: ${esc(o.start)}<br>Холбоо: ${esc(splitRef(o.contact).c)}<br>${new Date(o.t).toLocaleString("mn-MN")}</p>${spinNote(o)}${refNote(o)}
  ${o.status!="ok"&&(!a||exp!=o.total)?`<p class="busy">Анхаар: ${a?(exp?"үнэ таарахгүй, байх ёстой нь "+fmt(exp):"энэ төрлийн үнэ дансанд алга"):"данс жагсаалтад алга"}</p>`:""}${o.status!="ok"&&a&&isBusy(a)?`<p class="busy">Анхаар: энэ данс одоо түрээсэнд байна</p>`:""}${o.status=="paid"&&dup?`<p class="busy">Анхаар: энэ дансанд өөр захиалга бас байна</p>`:""}
  ${im?`<img class="pic" style="max-height:420px;object-fit:contain" src="${im}" alt="Төлбөрийн баримт">`:""}
  ${o.status=="ok"?`${a&&a.ord==o.code&&a.until?`<p class="hint">Дуусах: ${hm(a.until)}</p>`:""}<button class="btn alt" onclick="endOrder(${k})">Дууслаа, данс сул болгох</button>`:`${o.status=="paid"?`<p class="hint">Мөнгө банкинд чинь үнэхээр орсныг шалгаад баталгаажуулна уу.</p>`:""}<input id="nt-${o.uid}-${o.key}" data-keep maxlength="200" placeholder="Хэрэглэгчид бичих (заавал биш, нууц үг бичихгүй)"><label class="hint" for="en-${o.uid}-${o.key}">Дуусах цаг (хоосон бол гараар сулруулна)</label><input id="en-${o.uid}-${o.key}" data-keep type="datetime-local" value="${toLocal(endOf(o))}"><p class="hint">Өмнөх хүний нууц үгийг сольсон эсэхээ шалгаарай.</p><div class="two"><button class="btn ok" onclick="okOrder(${k})">Баталгаажуулах</button><button class="btn alt" onclick="noOrder(${k},this)">Татгалзах</button></div>`}</div>`}
 async function job(fn,ok){if(working)return false;working=true;try{await fn();if(ok)toast(ok,"#1b8449");return true}catch(e){toast(e.say||errMsg(e));return false}finally{working=false}}
 const findO=(u,k)=>orders.find(o=>o.uid==u&&o.key==k);
 async function makeOrder(){
- const a=rent.find(x=>x.id==ordId),p=a&&pickOpt(),qty=calcOrder(),contact=$("#oc").value.trim().slice(0,86),start=$("#ow").value.trim()||"Одоо";
+ const a=rent.find(x=>x.id==ordId),p=a&&pickOpt(),qty=calcOrder(),contact=$("#oc").value.trim().slice(0,76),start=$("#ow").value.trim()||"Одоо";
  if(!a)return toast("Данс олдсонгүй.");if(!p)return toast("Түрээсийн төрлөө дахин сонгоно уу.");if(!contact)return toast("Утас эсвэл Facebook нэрээ бичнэ үү.");
- const b=$("#ob");b.disabled=true;b.textContent="Үүсгэж байна...";
- const ok=await job(()=>fbOrder({acc:a.id,name:String(a.name).slice(0,80),term:p.term.slice(0,40),kind:p.kind,qty,total:p.price*qty,contact:contact+(myRef()?" [r:"+myRef()+"]":""),start,code:"K"+(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),status:"wait"}),"Захиалга үүслээ ✓ Одоо төлбөрөө төлнө үү");
+ const z=priced(p,qty),b=$("#ob");b.disabled=true;b.textContent="Үүсгэж байна...";
+ const ok=await job(()=>fbOrder({acc:a.id,name:String(a.name).slice(0,80),term:p.term.slice(0,40),kind:p.kind,qty:z.qty,total:z.total,contact:contact+(z.s?" [s:"+z.s+"]":"")+(myRef()?" [r:"+myRef()+"]":""),start,code:"K"+(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),status:"wait"}),"Захиалга үүслээ ✓ Одоо төлбөрөө төлнө үү");
  if(ok)render();else{b.disabled=false;b.textContent="Захиалга үүсгэх"}
 }
 async function sendReceipt(u,k){const o=findO(u,k),id="rc-"+k,f=$("#"+id).files.length;if(!f)return toast("Баримтынхаа зургийг сонгоно уу.");
@@ -853,10 +904,11 @@ onValue(ref(db,"kz"),s=>{
  const gn=v.gtc&&v.gtc.items?Object.values(v.gtc.items):[];if(JSON.stringify(gn)!=JSON.stringify(gtc)){gtc=gn;gtMine=null}
  const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;if(location.hash=="#admin")setTimeout(softRender,0)}
  const si=v.stree&&v.stree.items&&TID.test(v.stree.items.id||"")?v.stree.items.id:"";if(si!=shopTree){shopTree=si;gtN=null;gtAt=0;setTimeout(gtLive,0);if(location.hash=="#admin")setTimeout(softRender,0)}
+ const wk=JSON.stringify([v.spun||{},!!(v.wheel&&v.wheel.items&&v.wheel.items.on)])!==JSON.stringify([spun,wheelOn]);spun=v.spun||{};wheelOn=!!(v.wheel&&v.wheel.items&&v.wheel.items.on);
  const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
  rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
- if((changed||rc||tc||!was)&&(location.hash||"#home")!=="#home")softRender();
+ if((changed||rc||tc||wk||!was)&&(location.hash||"#home")!=="#home")softRender();
 },e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg);if(!cloud.loaded){cloud.fail=true;if((location.hash||"#home")!=="#home")softRender()}});
 
 /* pending: хэрэглэгчийн илгээсэн, хараахан баталгаажаагүй зар */
@@ -873,6 +925,7 @@ window.fbApprove=async p=>{
 };
 /* Үнэлгээ */
 window.fbReview=(o,v)=>set(ref(db,`reviews/${auth.currentUser.uid}/${o.code}`),{...v,t:serverTimestamp()});
+window.fbSpin=async code=>{const r=ref(db,`spins/${auth.currentUser.uid}/${code}`);await set(r,{t:serverTimestamp()});const t=Number(((await get(r)).val()||{}).t);if(!t)throw {say:"Хариу ирсэнгүй. Хуудсаа дахин ачаална уу."};spins={...spins,[auth.currentUser.uid]:{...(spins[auth.currentUser.uid]||{}),[code]:{t}}};return t};
 window.fbGtCode=(c,i,ids)=>update(ref(db),{"kz/gtc":{items:ids,t:Date.now()},["info/gtcodes/c"+c]:i});
 window.fbRefUse=(c,n)=>set(ref(db,`kz/refs/${c}/u`),n);
 window.fbDropReview=(u,c)=>remove(ref(db,`reviews/${u}/${c}`));
@@ -904,13 +957,13 @@ async function setBusy(acc,busy,o,until){
 }
 window.fbOk=async(o,note,until)=>{
  const old={};orders.filter(x=>x!==o&&x.acc==o.acc&&x.status=="ok").forEach(x=>{old[OP(x)+"/status"]="done";old[OP(x)+"/img"]=null});
- await update(ref(db),{...(await setBusy(o.acc,true,o,until)),...old,...refPath(o),[OP(o)+"/status"]:"ok",[OP(o)+"/note"]:note||null,...(await myHold(o))})
+ await update(ref(db),{...(await setBusy(o.acc,true,o,until)),...old,...refPath(o),...spunPath(o),[OP(o)+"/status"]:"ok",[OP(o)+"/note"]:note||null,...(await myHold(o))})
 };
 window.fbNo=async(o,note)=>update(ref(db),{[OP(o)+"/status"]:"no",[OP(o)+"/note"]:note||null,...(await myHold(o))});
 window.fbEnd=async o=>update(ref(db),{...(await setBusy(o.acc,false,o)),[OP(o)+"/status"]:"done",[OP(o)+"/img"]:null});
 let subs=[];
 function watch(u,isAdmin){
- subs.forEach(f=>f());subs=[];pend=[];info={};orders=[];
+ subs.forEach(f=>f());subs=[];pend=[];info={};orders=[];spins={};spOn=null;
  if(!u)return;
  const row=(uid,o)=>Object.entries(o||{}).filter(([k])=>/^s[1-5]$/.test(k)).map(([key,v])=>({...v,uid,key}));
  const bad=e=>toast(errMsg(e));
@@ -920,6 +973,7 @@ function watch(u,isAdmin){
   orders=(isAdmin?Object.entries(v).flatMap(([uid,o])=>orow(uid,o)):orow(u.uid,v)).sort((a,b)=>(R[a.status]??3)-(R[b.status]??3)||b.t-a.t);openChat();
   if((location.hash||"#home")!=="#home")softRender();
  },e=>console.error("Захиалга уншсангүй",e)));
+ subs.push(onValue(ref(db,isAdmin?"spins":"spins/"+u.uid),s=>{spOn=true;spins=isAdmin?s.val()||{}:{[u.uid]:s.val()||{}};if(["#rent","#order","#admin"].includes(location.hash))softRender()},()=>{spOn=false;if(location.hash=="#admin")softRender()}));
  if(!u.email)return;
  subs.push(onValue(ref(db,isAdmin?"pending":"pending/"+u.uid),s=>{
   const v=s.val()||{};
