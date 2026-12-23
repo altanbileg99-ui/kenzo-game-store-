@@ -683,7 +683,17 @@ const rulesSteps=()=>`<p class="hint">1. Доорх кодыг хуулна. Э�
 /* Шинэ жилийн гацуур (/gatsuur/): Rules тавигдсан эсэхийг шалгаж, үгүй бол код өгнө */
 let gtOn=null;const GT="gatsuur/";
 async function checkGt(){if(gtOn!==null||!window.kzDb)return;gtOn="…";try{gtOn=(await fetch(window.kzDb+"/trees/AAAAAAAAAA.json")).ok}catch(e){gtOn=false}if(location.hash=="#admin")softRender()}
-function gtAdmin(){setTimeout(checkGt,0);const u=location.origin+location.pathname+GT;return gtOn===true?`<p class="free">Асаалттай</p><p class="hint">Энэ линкийг Facebook-тээ тавиарай. Захидлууд 1-р сарын 1-ний 00:00-д нээгдэнэ.</p>${kv("Линк",u,1)}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${GT}" target="_blank" rel="noopener">Гацуур нээх</a>`:gtOn===false?`<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`:`<p class="hint">Шалгаж байна...</p>`}
+let treeId="",gtMine=null; // treeId: сонгосон гацуур (kz/tree). gtMine: энэ хөтөч дээр үүсгэсэн гацуурууд
+const TID=/^[A-Za-z0-9]{10}$/;
+async function loadGt(){if(gtMine||gtOn!==true)return;gtMine=[];const ids=new Set(treeId?[treeId]:[]);try{for(let i=0;i<localStorage.length;i++){const m=localStorage.key(i).match(/^gt-key-([A-Za-z0-9]{10})$/);if(m)ids.add(m[1])}}catch(e){}
+ const g=u=>fetch(window.kzDb+u).then(r=>r.ok?r.json():null).catch(()=>null);gtMine=(await Promise.all([...ids].map(async i=>{const [t,o]=await Promise.all([g(`/trees/${i}.json`),g(`/orns/${i}.json?shallow=true`)]);return t&&{i,n:t.n,c:Object.keys(o||{}).length}}))).filter(Boolean);if(location.hash=="#admin")softRender()}
+function setTree(i){treeId=i;store.set("tree",{id:i});toast("Сайтын гацуур солигдлоо ✓","#1b8449");render()}
+function pasteTree(){const v=$("#gl").value.trim(),m=v.match(/[?&]t=([A-Za-z0-9]{10})/),i=m?m[1]:v;if(!TID.test(i))return toast("Гацуурын линк буруу байна. ?t= гэсэн хэсэгтэй линкийг тавина уу.");gtMine=null;setTree(i)}
+function gtAdmin(){setTimeout(()=>{checkGt();loadGt()},0);if(gtOn===false)return `<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`;if(gtOn!==true||!gtMine)return `<p class="hint">Шалгаж байна...</p>`;
+ const u=location.origin+location.pathname.replace(/index\.html$/,"")+GT,cur=gtMine.find(m=>m.i==treeId),oth=gtMine.filter(m=>m.i!=treeId);
+ return (treeId?`<p class="free">Асаалттай${cur?`: ${esc(cur.n)}, ${cur.c} захидал`:""}</p><p class="hint">Хүмүүс зөвхөн энэ гацуур дээр захидал үлдээнэ, өөрсдөө гацуур үүсгэж чадахгүй. Захидлууд 1-р сарын 1-ний 00:00-д нээгдэнэ.</p>${kv("Линк",u,1)}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="${GT}" target="_blank" rel="noopener">Гацуур нээх</a>`:`<p class="wait">Сайтын гацуураа сонгоно уу</p>`)
+ +oth.map(m=>`<div class="li"><span>${esc(m.n)}<br><small class="hint">${m.c} захидал</small></span><span><button onclick="setTree('${m.i}')">Энийг сонгох</button></span></div>`).join("")
+ +(treeId?"":`${oth.length?"":`<p class="hint">Энэ хөтөч дээр үүсгэсэн гацуур алга. Шинээр үүсгэнэ, эсвэл үүсгэсэн гацуурынхаа линкийг тавина.</p>`}<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="${GT}?make=1">Шинэ гацуур үүсгэх</a><input id="gl" placeholder="Гацуурын линк (?t=...)" aria-label="Гацуурын линк"><button class="btn alt" onclick="pasteTree()">Линкээр сонгох</button>`)}
 function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`}
 const sentMs=new Set();
 function openChat(){
@@ -817,6 +827,7 @@ onValue(ref(db,"kz"),s=>{
  const rc=JSON.stringify(v.refs||{})!==JSON.stringify(refs);refs=v.refs||{};
  const nl=(v.links&&v.links.items)?v.links.items:links;
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
+ const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;if(location.hash=="#admin")setTimeout(softRender,0)}
  const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
  rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
