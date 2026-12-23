@@ -293,6 +293,7 @@ const views={
   <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
   <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
   <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
+  <div class="box"><b>🎄 Шинэ жилийн гацуур</b>${gtAdmin()}</div>
   <div class="box"><b>Найзаа урь</b>${refAdmin()}</div>
   <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div>
   <div class="box"><b>Утасны мэдэгдэл</b>${ntfHtml()}</div>
@@ -593,6 +594,73 @@ const RULES=`{
           }
         }
       }
+    },
+    "trees": {
+      "$id": {
+        ".read": true,
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "$id.matches(/^[A-Za-z0-9]{10}$/) && newData.hasChildren(['n', 'x', 'y', 't'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "x": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{43}$/)"
+        },
+        "y": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{43}$/)"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "orns": {
+      "$id": {
+        ".read": true,
+        "$k": {
+          ".write": "!data.exists() && newData.exists() && root.child('trees/' + $id).exists()",
+          ".validate": "$k.matches(/^[A-Za-z0-9]{12}$/) && newData.hasChildren(['o', 'n', 't'])",
+          "o": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "letters": {
+      "$id": {
+        ".read": "now >= 1798732800000",
+        "$k": {
+          ".write": "!data.exists() && newData.exists() && root.child('trees/' + $id).exists()",
+          ".validate": "$k.matches(/^[A-Za-z0-9]{12}$/) && newData.hasChildren(['x', 'y', 'i', 'm'])",
+          "x": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{43}$/)"
+          },
+          "y": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{43}$/)"
+          },
+          "i": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{16}$/)"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 4000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }`;
@@ -611,7 +679,12 @@ async function sendReview(u,k){const o=findO(u,k);if(!o)return;const s=rvS[o.cod
  if(await job(()=>fbReview(o,{s,n,c,a:String(o.name).slice(0,80),acc:Number(o.acc)}),"Баярлалаа! Үнэлгээ нийтлэгдлээ ✓"))render()}
 async function dropReview(u,c,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж устга";return}if(await job(()=>fbDropReview(u,c),"Үнэлгээ устлаа"))render()}
 async function copyRules(){let ok=false;try{await navigator.clipboard.writeText(RULES);ok=true}catch(e){const t=$("#rl");t.focus();t.select();try{ok=document.execCommand("copy")}catch(_){}t.blur()}toast(ok?"Код хуулагдлаа ✓":"Кодыг удаан дараад хуулна уу",ok?"#1b8449":"")}
-function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p><p class="hint">1. Доорх кодыг хуулна. Энэ бол бүтэн код.<br>2. Firebase → Realtime Database → Rules нээнэ.<br>3. Тэнд байгаа кодыг <b>бүгдийг нь</b> сонгож устгаад, энийг тавиад Publish дарна.<br>4. Энэ хуудсаа дахин ачаална.</p><textarea id="rl" rows="4" readonly aria-label="Rules код">${esc(RULES)}</textarea><button class="btn" onclick="copyRules()">Код хуулах</button>`}
+const rulesSteps=()=>`<p class="hint">1. Доорх кодыг хуулна. Энэ бол бүтэн код.<br>2. Firebase → Realtime Database → Rules нээнэ.<br>3. Тэнд байгаа кодыг <b>бүгдийг нь</b> сонгож устгаад, энийг тавиад Publish дарна.<br>4. Энэ хуудсаа дахин ачаална.</p><textarea id="rl" rows="4" readonly aria-label="Rules код">${esc(RULES)}</textarea><button class="btn" onclick="copyRules()">Код хуулах</button>`;
+/* Шинэ жилийн гацуур (/gatsuur/): Rules тавигдсан эсэхийг шалгаж, үгүй бол код өгнө */
+let gtOn=null;const GT="gatsuur/";
+async function checkGt(){if(gtOn!==null||!window.kzDb)return;gtOn="…";try{gtOn=(await fetch(window.kzDb+"/trees/AAAAAAAAAA.json")).ok}catch(e){gtOn=false}if(location.hash=="#admin")softRender()}
+function gtAdmin(){setTimeout(checkGt,0);const u=location.origin+location.pathname+GT;return gtOn===true?`<p class="free">Асаалттай</p><p class="hint">Энэ линкийг Facebook-тээ тавиарай. Захидлууд 1-р сарын 1-ний 00:00-д нээгдэнэ.</p>${kv("Линк",u,1)}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${GT}" target="_blank" rel="noopener">Гацуур нээх</a>`:gtOn===false?`<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`:`<p class="hint">Шалгаж байна...</p>`}
+function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`}
 const sentMs=new Set();
 function openChat(){
  if(admin||!cust||document.hidden||!/^https:\/\/./.test(links.ms||""))return;
@@ -727,6 +800,7 @@ addEventListener("hashchange",render);render();
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,signInAnonymously,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getDatabase,ref,set,get,update,remove,onValue,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+window.kzDb="https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app";
 const app=initializeApp({apiKey:"AIzaSyCq9mOKRpCl0W4gBmQf0WR2-iPeZxDJye0",authDomain:"kenzo-game-store.firebaseapp.com",databaseURL:"https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kenzo-game-store",appId:"1:514135793144:web:6b690da38f82b8d91bca0d"});
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]});
 
