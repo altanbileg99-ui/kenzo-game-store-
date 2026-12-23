@@ -402,6 +402,7 @@ function chatCopy(a){try{navigator.clipboard.writeText(a.dataset.msg).then(()=>t
 /* НАЙЗАА УРЬ. Код = урьсан хүний uid-ийн эхний 8 тэмдэгт. Захиалгын Rules-д шинэ талбар нэмэхгүйн тулд кодыг contact-ын ард [r:код] гэж хавсаргана.
    Бүртгэл: kz/refs/{код} = {by:{найзын код: огноо}, u: ашигласан цаг}. Зөвхөн админ бичнэ, хувийн мэдээлэл агуулахгүй */
 let refs={};const rid=u=>String(u||"").slice(0,8),RC=/^[A-Za-z0-9]{8}$/;
+(()=>{const g=new URLSearchParams(location.search).get("go");if(!location.hash&&["rent","sell","uc","admin"].includes(g))history.replaceState(null,"",location.pathname+location.search+"#"+g)})();
 const refIn=(()=>{let c=new URLSearchParams(location.search).get("r")||"";try{if(RC.test(c))localStorage.setItem("kz-ref",JSON.stringify({c,t:Date.now()}));else{const o=JSON.parse(localStorage.getItem("kz-ref")||"null");c=o&&Date.now()-o.t<30*24*36e5?o.c:""}}catch(e){}return RC.test(c)?c:""})();
 const splitRef=t=>{const m=String(t||"").match(/^([\s\S]*?) \[r:([A-Za-z0-9]{8})\]$/);return m?{c:m[1],r:m[2]}:{c:String(t||""),r:""}};
 const okd=o=>o.status=="ok"||o.status=="done",mine=()=>orders.filter(o=>o.uid==cust),bal=c=>{const f=refs[c]||{};return Math.max(0,Object.keys(f.by||{}).length-(Number(f.u)||0))};
@@ -646,9 +647,12 @@ async function savePay(){const v=$("#pn").value.trim(),n=num(v);if(v&&!(n>0))ret
  pay=np;store.set("pay",pay);render()}
 
 /* Facebook, Messenger, Instagram-ын доторх хөтөч Google нэвтрэлтийг хориглодог тул сануулга гаргана */
-const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(navigator.userAgent);
+const UA=navigator.userAgent,inApp=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|musical_ly|BytedanceWebview|TikTok|; wv\)/i.test(UA);
+/* Дотоод хөтчөөс жинхэнэ хөтөч рүү нэг даралтаар гарна. intent линк #-г өөртөө ашигладаг тул хуудсыг ?go=sell гэж дамжуулна */
+function outUrl(){const q=new URLSearchParams();q.set("go",(location.hash||"#sell").slice(1));if(refIn)q.set("r",refIn);const u=location.host+location.pathname+"?"+q;
+ return /Android/i.test(UA)?"intent://"+u+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://"+u)+";end":/iPhone|iPad|iPod/i.test(UA)?"x-safari-https://"+u:""}
 const siteUrl=()=>location.origin+location.pathname+location.hash;
-function loginBox(){return inApp?`<p class="wait">Нэвтрэхийн тулд Chrome эсвэл Safari-аар нээнэ үү</p><p class="hint">Булангийн ⋮ эсвэл ··· цэснээс "Open in browser" гэдгийг дарна. Эсвэл линкийг хуулаад Chrome, Safari дээр тавина.</p><input id="lk" readonly aria-label="Сайтын линк" value="${esc(siteUrl())}"><button class="btn" onclick="copyLink()">Линк хуулах</button>`:`<button class="btn" onclick="fbLogin()">Google-ээр нэвтрэх</button>`}
+function loginBox(){return inApp?`<p class="wait">Нэг алхам үлдлээ</p><p class="hint">Facebook, Messenger дотор Google-ээр нэвтэрч болдоггүй. Доорх товчоор ${/iPhone|iPad|iPod/i.test(UA)?"Safari":"Chrome"} дээр нээгээд үргэлжлүүлнэ.</p>${outUrl()?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(outUrl())}">${/iPhone|iPad|iPod/i.test(UA)?"Safari":"Chrome"} дээр нээх</a>`:""}<p class="hint" style="margin-top:10px">Нээгдэхгүй бол булангийн ⋮ эсвэл ··· цэснээс "Open in browser" дарна. Эсвэл линкийг хуулаад хөтчид тавина.</p><input id="lk" readonly aria-label="Сайтын линк" value="${esc(siteUrl())}"><button class="btn alt" onclick="copyLink()">Линк хуулах</button>`:`<button class="btn" onclick="fbLogin()">Google-ээр нэвтрэх</button>`}
 async function copyLink(){
  let ok=false;try{await navigator.clipboard.writeText(siteUrl());ok=true}catch(e){const i=$("#lk");i.focus();i.setSelectionRange(0,i.value.length);try{ok=document.execCommand("copy")}catch(_){}if(ok)i.blur()}
  ok?toast("Линк хуулагдлаа ✓ Chrome эсвэл Safari дээр тавина уу","#1b8449"):toast("Линкийг удаан дараад хуулна уу")
