@@ -32,6 +32,7 @@ h2{font-size:20px;margin-bottom:10px}
 .hero{border-radius:16px;overflow:hidden;position:relative;height:512px;background:radial-gradient(circle at 70% 20%,#3a0d18,#0a0b12 60%);padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;border:1px solid var(--line)}
 #intro{position:absolute;inset:0;width:100%;height:100%}.hero>:not(canvas){position:relative}
 .slide{display:none}.slide.on{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:translateY(16px) scale(.94);opacity:0}}
+.gtc{display:flex;align-items:center;gap:14px;margin:12px 0;padding:14px;border-radius:16px;border:1px solid #2c5a70;background:linear-gradient(160deg,#16314f,#0f3d3a)}.gtc svg{flex:none;width:84px}.gtc>div{flex:1;min-width:0}.gtc b{font-size:17px;line-height:1.2;display:block}.gtc p{color:#cfe0ea;font-size:13px}.gtc p{margin-top:4px}.gtc[hidden]{display:none}.gtp span{display:block;margin-top:10px;font-weight:700;font-size:14px}.gtp i{display:block;height:10px;margin:5px 0 0;border-radius:6px;background:#ffffff2b;overflow:hidden}.gtp i::before{content:"";display:block;height:100%;width:var(--p);background:var(--gold);border-radius:6px}.gtc .btn{display:block;margin-top:12px;text-align:center;text-decoration:none;padding:12px 6px}
 #oform label{display:block}
 .load{text-align:center;padding:26px}.load i{display:inline-block;width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .bar{height:4px;background:#262a3b;border-radius:2px;overflow:hidden}
@@ -227,6 +228,12 @@ function render(){
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
 }
+/* Дэлгүүрийн гацуур: зочид сэтгэгдлээ үлдээнэ, 200 чимэглэлд дүүрнэ. Нүүрний баннерын доор, түрээсийн жагсаалтын доор */
+const GOAL=200;let gtN=null,gtAt=0;
+const gtCard=()=>{setTimeout(gtLive,0);return `<section class="gtc" aria-label="Шинэ жилийн гацуур" ${treeId?"":"hidden"}><svg viewBox="0 0 100 130" aria-hidden="true"><path fill="#7a4a2a" d="M43 104h14v18H43z"/><path fill="#17694f" d="M50 14 76 50H66l20 28H74l18 28H8l18-28H14l20-28H24z"/><path fill="#fff" opacity=".16" d="M50 14 24 50h10L14 78h12L8 106h26z"/><path fill="#f5b942" d="m50 2 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><g fill="#e11d2e"><circle cx="44" cy="46" r="5"/><circle cx="66" cy="70" r="5.5"/><circle cx="28" cy="96" r="6"/></g><g fill="#f5b942"><circle cx="58" cy="56" r="4"/><circle cx="36" cy="72" r="5"/><circle cx="74" cy="96" r="6"/></g><g fill="#7fc4ff"><circle cx="50" cy="90" r="5.5"/><circle cx="52" cy="34" r="3.5"/></g></svg><div><b>Гацуурыг хамтдаа чимэглэе</b><p>Манай сайт таалагдсан уу? Сэтгэгдлээ бичээд чимэглэлээ өлгөөрэй. ${GOAL} хүн өлгөхөд гацуур дүүрнэ.</p><div class="gtp">${gtBar()}</div><a class="btn" href="${GT}">Чимэглэл өлгөх</a></div></section>`};
+const gtBar=()=>gtN===null?"":`<span>${gtN>=GOAL?"Гацуур бүрэн чимэглэгдлээ!":`${gtN} / ${GOAL} чимэглэл`}</span><i style="--p:${Math.min(100,gtN/GOAL*100)}%"></i>`;
+async function gtLive(){const E=()=>document.querySelectorAll(".gtc");if(!E().length||!treeId||!window.kzDb)return;E().forEach(e=>e.hidden=false);if(Date.now()-gtAt<30000)return;gtAt=Date.now();
+ try{const r=await fetch(window.kzDb+"/orns/"+treeId+".json?shallow=true");if(!r.ok)return;gtN=Object.keys(await r.json()||{}).length;E().forEach(e=>{e.querySelector(".gtp").innerHTML=gtBar();if(gtN>=GOAL)e.querySelector("a").textContent="Гацуур харах"})}catch(e){}}
 const views={
  home(){return `<div class="hero" id="hero"><canvas id="intro" aria-hidden="true"></canvas>
   <div id="slides"><div class="slide on"><h1>KENZO<br>GAME STORE</h1><p class="hint">Play · Buy · Enjoy</p></div>
@@ -234,7 +241,7 @@ const views={
   <div class="slide"><h1>Аккаунтаа<br>зараарай</h1><p class="hint">Зураг, үнээ оруулаад л болоо.</p></div>
   <div class="slide"><h1>UC<br>худалдаа</h1><p class="hint">Messenger-ээр захиална.</p></div></div>
   <div class="bar"><i></i></div>
-  <button class="btn" onclick="go('rent')">Дэлгүүрт нэвтрэх</button></div>`},
+  <button class="btn" onclick="go('rent')">Дэлгүүрт нэвтрэх</button></div>${gtCard()}`},
  home_init(){
   const s=[...document.querySelectorAll(".slide")],cv=$("#intro"),bar=$("#hero .bar i"),x=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   let cur=0,last=0,t=0;
@@ -255,7 +262,7 @@ const views={
   ${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr"><small>${esc(o.short)}</small><span class="price">${fmt(o.price)}</span></span>`).join("")}
   <span class="${isBusy(a)?"busy":held(a.id)?"wait":"free"}">${isBusy(a)?"Түрээслэгдсэн"+(a.until?`<br><small>Сул болох хүртэл <b class="cd" data-cd="${Number(a.until)}">${left(a.until)}</b> (${hm(a.until)})</small>`:""):held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
   ${isBusy(a)||held(a.id)?waitBtn(a):pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
-  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${inviteBox()}${reviewBox()}`},
+  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${gtCard()}${inviteBox()}${reviewBox()}`},
  order(){
   const a=rent.find(x=>x.id==ordId),mine=orders.find(o=>o.uid==cust&&o.acc==ordId&&["wait","paid","ok"].includes(o.status)),back=`<button class="btn alt" onclick="go('rent')">Буцах</button>`;
   if(mine)return `<h2>Миний захиалга</h2>${orderCard(mine)}${back}`;
@@ -837,7 +844,7 @@ onValue(ref(db,"kz"),s=>{
  const nl=(v.links&&v.links.items)?v.links.items:links;
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
  const gn=v.gtc&&v.gtc.items?Object.values(v.gtc.items):[];if(JSON.stringify(gn)!=JSON.stringify(gtc)){gtc=gn;gtMine=null}
- const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;if(location.hash=="#admin")setTimeout(softRender,0)}
+ const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;gtN=null;gtAt=0;setTimeout(gtLive,0);if(location.hash=="#admin")setTimeout(softRender,0)}
  const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
  rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
