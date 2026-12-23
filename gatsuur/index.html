@@ -112,7 +112,9 @@ function treeArt(){const L=[["#1e6047",[200,196],[52,412],[348,412],20],["#25705
  const li=[[150,196],[186,214],[214,216],[250,198],[118,276],[158,300],[204,312],[248,300],[282,276],[88,362],[136,384],[196,398],[260,386],[314,362]].map(([x,y],i)=>`<circle class="lt" style="animation-delay:-${i*.37}s" cx="${x}" cy="${y}" r="3.6" fill="${["#ffe08a","#ff9c8f","#a9dcff"][i%3]}"/>`).join("");
  return `<ellipse cx="200" cy="482" rx="150" ry="13" fill="#b9cbe4"/><rect x="180" y="420" width="40" height="58" rx="6" fill="#7d4e33"/>${L.map(lay).join("")}${li}<g transform="translate(200 40) scale(1.5)">${ORN[1][1]}</g>`}
 
-let main="",make=false; // main: дэлгүүрийн админы сонгосон гацуур (kz/tree). Гацуур зөвхөн админ хэсгийн ?make=1 линкээр үүснэ
+let main="",code=""; // main: дэлгүүрийн админы сонгосон гацуур (kz/tree)
+/* 4 оронтой код -> гацуурын дугаар. Нэг дугаарт нэг л гацуур үүсдэг тул код бүр нэг удаагийнх. Зөвшөөрсөн дугаарууд kz/gtc-д */
+const codeId=async c=>{const S=crypto.subtle,E=new TextEncoder(),k=await S.importKey("raw",E.encode("gt:"+c),"PBKDF2",false,["deriveBits"]),b=new Uint8Array(await S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:E.encode("kenzo-gatsuur-2027"),iterations:60000},k,160)),A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";return [...b.slice(0,10)].map(x=>A[x%A.length]).join("")};
 let tree=null,id="",key="",orns=[],page=0,fresh="",busy=false;
 const own=()=>!!key;
 function say(t){const e=$("#say");e.textContent=t;e.hidden=false;clearTimeout(say.h);say.h=setTimeout(()=>{e.hidden=true},4200)}
@@ -131,17 +133,18 @@ function draw(){
  $("#tree").innerHTML=treeArt()+l.map((o,i)=>{const [x,y]=SPOT[id?i:[0,1,2,4,5,7,8,9][i]];return `<g transform="translate(${x} ${y})"><g class="orn${o.k&&o.k==fresh?" new":""}" ${o.k?`tabindex="0" role="button" data-k="${esc(o.k)}" aria-label="${esc(o.n)}: ${esc((ORN[o.o]||ORN[0])[0])}"`:""}>${hook}${(ORN[o.o]||ORN[0])[1]}${o.k?`<text y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" stroke="#143f30" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round">${esc([...o.n].length>9?[...o.n].slice(0,8).join("")+"…":o.n)}</text>`:""}</g></g>`}).join("");
  $("#prev").hidden=page<1;$("#next").hidden=page>=pages-1;
  const T=$("#ttl"),U=$("#sub"),B=$("#bot"),shop=`<p class="note">Бүтээсэн: <a href="../?go=rent">KENZO GAME STORE</a>, PUBG данс түрээс</p>`;
- if(!id){T.textContent=make?"Гацуураа үүсгээд захидал цуглуул":"Шинэ жилийн гацуур";U.textContent=make?"Найзууд чинь чимэглэл өлгөж, захидал үлдээнэ. Шинэ жилийн 00:00-д бүгд нээгдэнэ.":"Гацуурыг бэлдэж байна. Удахгүй эргэж ороод захидлаа үлдээгээрэй.";B.innerHTML=(make?`<button class="b" data-a="make">Гацуур үүсгэх</button>`:"")+shop;return}
+ if(!id){T.textContent="Гацуураа үүсгээд захидал цуглуул";U.textContent="Найзууд чинь чимэглэл өлгөж, захидал үлдээнэ. Шинэ жилийн 00:00-д бүгд нээгдэнэ.";B.innerHTML=`<button class="b" data-a="make">Кодоор гацуур үүсгэх</button>`+shop;return}
  document.title=tree.n+": шинэ жилийн гацуур";T.textContent=tree.n;const c=orns.length;
  if(own()){U.textContent=c?`Танд ${c} захидал ирсэн байна`:"Захидал хараахан ирээгүй. Линкээ найзууддаа явуулаарай.";
   B.innerHTML=(isOpen()?`<p class="clock">Захидлууд нээгдлээ! Чимэглэл дээр дарж уншаарай</p>`:`<p class="clock">Нээгдэх хүртэл <span id="cd">${left()}</span></p>`)+`<button class="b" data-a="share">Линкээ найзууддаа явуулах</button><button class="b q" data-a="key">Нууц линкээ хадгалах</button>`+shop}
  else{U.textContent=c?`${c} захидал өлгөөтэй байна`:"Хамгийн түрүүнд захидал үлдээгээрэй";
-  B.innerHTML=`<button class="b" data-a="write">Чимэглэл өлгөж, захидал бичих</button>`+shop}
+  B.innerHTML=`<button class="b" data-a="write">Чимэглэл өлгөж, захидал бичих</button><button class="b q" data-a="make">Надад код бий, гацуур үүсгэх</button>`+shop}
 }
-function makeForm(){open(`<button class="x" data-a="close" aria-label="Хаах">✕</button><h2>Гацуурын эзэн хэн бэ?</h2><label for="nm" style="margin-top:0">Нэр эсвэл хоч</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Жишээ: Билгээ"><p class="note" style="text-align:left;margin-top:8px">Гацуурын дээр бүх хүнд харагдана.</p><p class="err" id="er" role="alert"></p><button class="b" style="width:100%" data-a="domake">Гацуур үүсгэх</button>`);$("#nm").focus()}
-async function doMake(b){const n=$("#nm").value.trim();if(!n){$("#er").textContent="Нэрээ бичнэ үү.";return}b.disabled=busy=true;b.textContent="Үүсгэж байна...";
- try{const j=await newKey(),i=rid(10);await api(`/trees/${i}.json`,{method:"PUT",body:JSON.stringify({n,x:j.x,y:j.y,t:{".sv":"timestamp"}})});ls.s("key-"+i,j.d);ls.s("mine",i);tree={n,x:j.x,y:j.y};id=i;key=j.d;orns=[];page=0;history.replaceState(null,"","?t="+i);draw();keyForm(true)}
- catch(e){$("#er").textContent=why(e);b.disabled=false;b.textContent="Гацуур үүсгэх"}finally{busy=false}}
+function makeForm(){open(`<button class="x" data-a="close" aria-label="Хаах">✕</button><h2>Өөрийн гацуур үүсгэх</h2><label for="cd4" style="margin-top:0">4 оронтой код</label><input id="cd4" inputmode="numeric" autocomplete="one-time-code" maxlength="4" value="${esc(code)}" placeholder="0000" style="font-size:26px;font-weight:800;letter-spacing:.35em;text-align:center"><p class="note" style="text-align:left;margin-top:8px">Кодыг танд линк явуулсан хүнээс авна. Нэг кодоор нэг гацуур үүснэ.</p><label for="nm">Нэр эсвэл хоч</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Жишээ: Билгээ"><p class="note" style="text-align:left;margin-top:8px">Гацуурын дээр бүх хүнд харагдана.</p><p class="err" id="er" role="alert"></p><button class="b" style="width:100%" data-a="domake">Гацуур үүсгэх</button>`);$(code?"#nm":"#cd4").focus()}
+async function doMake(b){const n=$("#nm").value.trim(),c=$("#cd4").value.trim();if(!/^\d{4}$/.test(c)){$("#er").textContent="4 оронтой кодоо бичнэ үү.";$("#cd4").focus();return}if(!n){$("#er").textContent="Нэрээ бичнэ үү.";return}b.disabled=busy=true;b.textContent="Үүсгэж байна...";
+ try{const i=await codeId(c),ok=Object.values(await api("/kz/gtc/items.json")||{});if(!ok.includes(i))throw{say:"Код буруу байна. Дахин шалгаарай."};if(await api(`/trees/${i}.json`)){if(ls.g("key-"+i)){location.href="?t="+i;return}throw{say:"Энэ кодоор гацуур аль хэдийн үүссэн байна. Шинэ код аваарай."}}
+ const j=await newKey();await api(`/trees/${i}.json`,{method:"PUT",body:JSON.stringify({n,x:j.x,y:j.y,t:{".sv":"timestamp"}})});ls.s("key-"+i,j.d);ls.s("mine",i);tree={n,x:j.x,y:j.y};id=i;key=j.d;orns=[];page=0;history.replaceState(null,"","?t="+i);draw();keyForm(true)}
+ catch(e){$("#er").textContent=e.say||why(e);b.disabled=false;b.textContent="Гацуур үүсгэх"}finally{busy=false}}
 function keyForm(first){open(`<button class="x" data-a="close" aria-label="Хаах">✕</button><h2>${first?"Гацуур бэлэн. Нууц линкээ хадгал":"Нууц линк"}</h2><p>Захидлуудыг зөвхөн энэ линкээр уншина. Утсаа солих, хөтчөө цэвэрлэх, Facebook дотроос гарахад хэрэг болно. Өөртөө Messenger-ээр явуулаад хадгалаарай.</p><p style="margin-top:10px"><b>Энэ линкийг бусдад бүү өг.</b> Авсан хүн захидлуудыг чинь уншиж чадна. Алдвал бид сэргээж чадахгүй.</p><div class="row"><button class="b" data-a="copykey">Нууц линк хуулах</button><button class="b q" data-a="${first?"sharenow":"close"}">${first?"Дараагийнх":"Хаах"}</button></div>`)}
 function writeForm(){open(`<button class="x" data-a="close" aria-label="Хаах">✕</button><h2>${esc(tree.n)} уншина</h2><p style="font-weight:700;margin-bottom:8px" id="pl">Чимэглэлээ сонго</p><div class="pick" role="group" aria-labelledby="pl">${ORN.map((o,i)=>`<button type="button" data-o="${i}" aria-pressed="${i==0}" aria-label="${o[0]}"><svg viewBox="-26 -26 52 52" aria-hidden="true">${o[1]}</svg></button>`).join("")}</div><label for="fr">Таны нэр</label><input id="fr" maxlength="16" autocomplete="nickname" value="${esc(ls.g("me")||"")}" placeholder="Гацуур дээр харагдана"><label for="ms">Захидал</label><textarea id="ms" maxlength="600" placeholder="Шинэ жилийн мэнд! ..."></textarea><p class="note" style="text-align:left;margin-top:6px">Захидлыг зөвхөн ${esc(tree.n)} уншина${isOpen()?"":", 1‑р сарын 1‑ний 00:00-д нээгдэнэ"}. Илгээсний дараа засах, устгах боломжгүй.</p><p class="err" id="er" role="alert"></p><button class="b" style="width:100%" data-a="send">Гацуур дээр өлгөх</button>`)}
 async function send(b){const n=$("#fr").value.trim(),m=$("#ms").value.trim(),o=+$("#din [aria-pressed=true]").dataset.o;if(!n||!m){$("#er").textContent=!n?"Нэрээ бичнэ үү.":"Захидлаа бичнэ үү.";$(n?"#ms":"#fr").focus();return}
@@ -156,7 +159,7 @@ async function read(k){const o=orns.find(x=>x.k==k);if(!o)return;const X=`<butto
 
 document.addEventListener("click",e=>{const p=e.target.closest("[data-o]");if(p){document.querySelectorAll("[data-o]").forEach(b=>b.setAttribute("aria-pressed",b==p));return}const o=e.target.closest(".orn[data-k]");if(o)return read(o.dataset.k);const b=e.target.closest("[data-a]");if(!b)return;
  ({make:makeForm,domake:()=>doMake(b),write:writeForm,send:()=>send(b),share,key:()=>keyForm(),copykey:()=>copy(keyUrl(),"Нууц линк хуулагдлаа. Өөртөө явуулж хадгалаарай"),sharenow:()=>{close();share()},close})[b.dataset.a]()});
-document.addEventListener("keydown",e=>{const o=e.target.closest&&e.target.closest(".orn[data-k]");if(o&&(e.key=="Enter"||e.key==" ")){e.preventDefault();read(o.dataset.k)}if(e.key=="Enter"&&e.target.id=="nm")$("[data-a=domake]").click()});
+document.addEventListener("keydown",e=>{const o=e.target.closest&&e.target.closest(".orn[data-k]");if(o&&(e.key=="Enter"||e.key==" ")){e.preventDefault();read(o.dataset.k)}if(e.key=="Enter"&&(e.target.id=="nm"||e.target.id=="cd4"))$("[data-a=domake]").click()});
 $("#prev").onclick=()=>{page--;draw()};$("#next").onclick=()=>{page++;draw()};
 let wasOpen=isOpen();setInterval(()=>{const c=$("#cd");if(c)c.textContent=left();if(isOpen()!=wasOpen){wasOpen=isOpen();draw()}},1000);
 
@@ -166,7 +169,8 @@ let wasOpen=isOpen();setInterval(()=>{const c=$("#cd");if(c)c.textContent=left()
 (async()=>{const q=new URLSearchParams(location.search),ID=/^[A-Za-z0-9]{10}$/;$("#tree").innerHTML=treeArt();
  try{const m=await api("/kz/tree/items/id.json");if(ID.test(m||""))main=m}catch(e){}
  const t=ID.test(q.get("t")||"")?q.get("t"):main;
- if(!t){make=q.has("make");draw();if(make)makeForm();return}
+ if(q.has("make")){code=/^\d{4}$/.test(q.get("code")||"")?q.get("code"):"";draw();makeForm();return}
+ if(!t){draw();return}
  const h=location.hash.match(/^#k=([A-Za-z0-9_-]{43})$/);if(h){ls.s("key-"+t,h[1]);ls.s("mine",t);history.replaceState(null,"","?t="+t)}
  $("#ttl").textContent="Гацуур ачаалж байна...";
  try{const [a,o]=await Promise.all([api(`/trees/${t}.json`),api(`/orns/${t}.json`)]);if(!a){draw();say("Ийм гацуур олдсонгүй. Линкээ шалгаарай.");return}

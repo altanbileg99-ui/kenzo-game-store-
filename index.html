@@ -685,15 +685,24 @@ let gtOn=null;const GT="gatsuur/";
 async function checkGt(){if(gtOn!==null||!window.kzDb)return;gtOn="…";try{gtOn=(await fetch(window.kzDb+"/trees/AAAAAAAAAA.json")).ok}catch(e){gtOn=false}if(location.hash=="#admin")softRender()}
 let treeId="",gtMine=null; // treeId: сонгосон гацуур (kz/tree). gtMine: энэ хөтөч дээр үүсгэсэн гацуурууд
 const TID=/^[A-Za-z0-9]{10}$/;
-async function loadGt(){if(gtMine||gtOn!==true)return;gtMine=[];const ids=new Set(treeId?[treeId]:[]);try{for(let i=0;i<localStorage.length;i++){const m=localStorage.key(i).match(/^gt-key-([A-Za-z0-9]{10})$/);if(m)ids.add(m[1])}}catch(e){}
+/* Гацуур үүсгэх 4 оронтой код. Кодууд info/gtcodes-д (зөвхөн админ уншина), зөвшөөрсөн дугаарууд kz/gtc-д */
+let gtc=[];const codeId=async c=>{const S=crypto.subtle,E=new TextEncoder(),k=await S.importKey("raw",E.encode("gt:"+c),"PBKDF2",false,["deriveBits"]),b=new Uint8Array(await S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:E.encode("kenzo-gatsuur-2027"),iterations:60000},k,160)),A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";return [...b.slice(0,10)].map(x=>A[x%A.length]).join("")};
+const gtCodes=()=>Object.entries(info.gtcodes||{}).filter(([c,i])=>/^c\d{4}$/.test(c)&&TID.test(i)).map(([c,i])=>({c:c.slice(1),i}));
+async function newCode(go){const used=new Set(gtCodes().map(x=>x.c));if(used.size>5000)return;let c;do c=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);while(used.has(c));const i=await codeId(c);
+ if(!await job(()=>fbGtCode(c,i,[...new Set([...gtc,i])]),"Код үүслээ: "+c))return;info={...info,gtcodes:{...(info.gtcodes||{}),["c"+c]:i}};if(go){location.href=GT+"?make=1&code="+c;return}gtMine=null;render()}
+const codeMsg=c=>`🎄 Өөрийн шинэ жилийн гацуураа үүсгээрэй!\n${location.origin+location.pathname.replace(/index\.html$/,"")+GT}?make=1\nКод: ${c}`;
+async function sendCode(c){if(navigator.share)try{return await navigator.share({text:codeMsg(c)})}catch(e){if(e.name=="AbortError")return}try{await navigator.clipboard.writeText(codeMsg(c));toast("Линк, код хуулагдлаа ✓","#1b8449")}catch(e){prompt("Хуулаад явуулаарай",codeMsg(c))}}
+async function dropCode(c,i,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж устга";return}if(await job(()=>fbGtCode(c,null,gtc.filter(x=>x!=i)),"Код устлаа")){const g={...info.gtcodes};delete g["c"+c];info={...info,gtcodes:g};render()}}
+function codeRows(){return gtCodes().map(({c,i})=>{const m=(gtMine||[]).find(x=>x.i==i);return `<div class="li"><span><b style="font-size:20px;letter-spacing:2px">${c}</b><br><small class="${m?"hint":"free"}">${m?esc(m.n)+", "+m.c+" захидал":"Ашиглаагүй"}</small></span><span>${m?"":`<button onclick="sendCode('${c}')">Явуулах</button> <button onclick="dropCode('${c}','${i}',this)">Устгах</button>`}</span></div>`}).join("")}
+async function loadGt(){if(gtMine||gtOn!==true)return;gtMine=[];const ids=new Set([...(treeId?[treeId]:[]),...gtCodes().map(x=>x.i)]);try{for(let i=0;i<localStorage.length;i++){const m=localStorage.key(i).match(/^gt-key-([A-Za-z0-9]{10})$/);if(m)ids.add(m[1])}}catch(e){}
  const g=u=>fetch(window.kzDb+u).then(r=>r.ok?r.json():null).catch(()=>null);gtMine=(await Promise.all([...ids].map(async i=>{const [t,o]=await Promise.all([g(`/trees/${i}.json`),g(`/orns/${i}.json?shallow=true`)]);return t&&{i,n:t.n,c:Object.keys(o||{}).length}}))).filter(Boolean);if(location.hash=="#admin")softRender()}
 function setTree(i){treeId=i;store.set("tree",{id:i});toast("Сайтын гацуур солигдлоо ✓","#1b8449");render()}
 function pasteTree(){const v=$("#gl").value.trim(),m=v.match(/[?&]t=([A-Za-z0-9]{10})/),i=m?m[1]:v;if(!TID.test(i))return toast("Гацуурын линк буруу байна. ?t= гэсэн хэсэгтэй линкийг тавина уу.");gtMine=null;setTree(i)}
 function gtAdmin(){setTimeout(()=>{checkGt();loadGt()},0);if(gtOn===false)return `<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`;if(gtOn!==true||!gtMine)return `<p class="hint">Шалгаж байна...</p>`;
- const u=location.origin+location.pathname.replace(/index\.html$/,"")+GT,cur=gtMine.find(m=>m.i==treeId),oth=gtMine.filter(m=>m.i!=treeId);
- return (treeId?`<p class="free">Асаалттай${cur?`: ${esc(cur.n)}, ${cur.c} захидал`:""}</p><p class="hint">Хүмүүс зөвхөн энэ гацуур дээр захидал үлдээнэ, өөрсдөө гацуур үүсгэж чадахгүй. Захидлууд 1-р сарын 1-ний 00:00-д нээгдэнэ.</p>${kv("Линк",u,1)}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="${GT}" target="_blank" rel="noopener">Гацуур нээх</a>`:`<p class="wait">Сайтын гацуураа сонгоно уу</p>`)
+ const u=location.origin+location.pathname.replace(/index\.html$/,"")+GT,cur=gtMine.find(m=>m.i==treeId),ci=new Set(gtCodes().map(x=>x.i)),oth=gtMine.filter(m=>{if(m.i==treeId)return false;if(!ci.has(m.i))return true;try{return !!localStorage.getItem("gt-key-"+m.i)}catch(e){return false}});
+ return (treeId?`<p class="free">Асаалттай${cur?`: ${esc(cur.n)}, ${cur.c} захидал`:""}</p><p class="hint">Хүмүүс энэ гацуур дээр захидал үлдээнэ. Зөвхөн таны өгсөн кодтой хүн өөрийн гацуур үүсгэнэ. Захидлууд 1-р сарын 1-ний 00:00-д нээгдэнэ.</p>${kv("Линк",u,1)}<a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="${GT}" target="_blank" rel="noopener">Гацуур нээх</a>`:`<p class="wait">Сайтын гацуураа сонгоно уу</p>`)
  +oth.map(m=>`<div class="li"><span>${esc(m.n)}<br><small class="hint">${m.c} захидал</small></span><span><button onclick="setTree('${m.i}')">Энийг сонгох</button></span></div>`).join("")
- +(treeId?"":`${oth.length?"":`<p class="hint">Энэ хөтөч дээр үүсгэсэн гацуур алга. Шинээр үүсгэнэ, эсвэл үүсгэсэн гацуурынхаа линкийг тавина.</p>`}<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="${GT}?make=1">Шинэ гацуур үүсгэх</a><input id="gl" placeholder="Гацуурын линк (?t=...)" aria-label="Гацуурын линк"><button class="btn alt" onclick="pasteTree()">Линкээр сонгох</button>`)}
+ +(treeId?"":`${oth.length?"":`<p class="hint">Энэ хөтөч дээр үүсгэсэн гацуур алга. Шинээр үүсгэнэ, эсвэл үүсгэсэн гацуурынхаа линкийг тавина.</p>`}<button class="btn" style="margin:8px 0" onclick="newCode(1)">Шинэ гацуур үүсгэх</button><input id="gl" placeholder="Гацуурын линк (?t=...)" aria-label="Гацуурын линк"><button class="btn alt" onclick="pasteTree()">Линкээр сонгох</button>`)+`<p style="margin-top:14px"><b>Найзуудад өгөх код</b></p><p class="hint">Нэг кодоор нэг хүн өөрийн гацуураа үүсгэнэ.</p>${codeRows()}<button class="btn" style="margin-top:8px" onclick="newCode()">Шинэ код үүсгэх</button>`}
 function rvAdmin(){return rvOn?(reviews.map(v=>rvRow(v,1)).join("")||`<p class="free">Асаалттай</p><p class="hint">Үнэлгээ алга. Түрээс нь дууссан хүнд үнэлгээ өгөх хэсэг өөрөө гарна.</p>`):rvOn===null?`<p class="hint">Ачаалж байна...</p>`:`<p class="wait">Асаахад нэг алхам үлдсэн</p>${rulesSteps()}`}
 const sentMs=new Set();
 function openChat(){
@@ -827,6 +836,7 @@ onValue(ref(db,"kz"),s=>{
  const rc=JSON.stringify(v.refs||{})!==JSON.stringify(refs);refs=v.refs||{};
  const nl=(v.links&&v.links.items)?v.links.items:links;
  const nn=v.notify&&v.notify.items&&/^[\w-]{8,64}$/.test(v.notify.items.topic||"")?{topic:v.notify.items.topic}:{};
+ const gn=v.gtc&&v.gtc.items?Object.values(v.gtc.items):[];if(JSON.stringify(gn)!=JSON.stringify(gtc)){gtc=gn;gtMine=null}
  const ti=v.tree&&v.tree.items&&TID.test(v.tree.items.id||"")?v.tree.items.id:"";if(ti!=treeId){treeId=ti;gtMine=null;if(location.hash=="#admin")setTimeout(softRender,0)}
  const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
@@ -848,6 +858,7 @@ window.fbApprove=async p=>{
 };
 /* Үнэлгээ */
 window.fbReview=(o,v)=>set(ref(db,`reviews/${auth.currentUser.uid}/${o.code}`),{...v,t:serverTimestamp()});
+window.fbGtCode=(c,i,ids)=>update(ref(db),{"kz/gtc":{items:ids,t:Date.now()},["info/gtcodes/c"+c]:i});
 window.fbRefUse=(c,n)=>set(ref(db,`kz/refs/${c}/u`),n);
 window.fbDropReview=(u,c)=>remove(ref(db,`reviews/${u}/${c}`));
 onValue(ref(db,"reviews"),s=>{rvOn=true;reviews=Object.entries(s.val()||{}).flatMap(([uid,l])=>Object.entries(l||{}).filter(([k,v])=>/^K\d{4}$/.test(k)&&v&&v.s>=1&&v.s<=5).map(([code,v])=>({...v,s:Math.round(v.s),uid,code}))).sort((a,b)=>b.t-a.t);if(["#rent","#admin"].includes(location.hash))softRender()},e=>{rvOn=false;if(location.hash=="#admin")softRender()});
@@ -900,7 +911,7 @@ function watch(u,isAdmin){
   pend=(isAdmin?Object.entries(v).flatMap(([uid,o])=>row(uid,o)):row(u.uid,v)).sort((a,b)=>a.t-b.t);
   if((location.hash||"#home")!=="#home")softRender();
  },bad));
- if(isAdmin)subs.push(onValue(ref(db,"info"),s=>{info=s.val()||{};if(location.hash=="#admin")softRender()},bad));
+ if(isAdmin)subs.push(onValue(ref(db,"info"),s=>{info=s.val()||{};gtMine=null;if(location.hash=="#admin")softRender()},bad));
 }
 
 window.fbLogin=()=>signInWithPopup(auth,new GoogleAuthProvider(),browserPopupRedirectResolver).catch(e=>toast("Нэвтрэх алдаа: "+e.code));
