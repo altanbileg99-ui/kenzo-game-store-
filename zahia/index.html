@@ -67,8 +67,9 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
  </div>
  <div>
  <form id="f" novalidate>
+  <fieldset><legend>Хэнд явуулах вэ?</legend><div class="pick" id="rels"></div></fieldset>
   <div class="two">
-   <label for="to">Хэнд<input type="text" id="to" maxlength="30" placeholder="Нэр" autocomplete="off"></label>
+   <label for="to">Нэр нь<input type="text" id="to" maxlength="30" placeholder="Нэр" autocomplete="off"></label>
    <label for="from">Хэнээс<input type="text" id="from" maxlength="30" placeholder="Хоосон бол нууц" autocomplete="off"></label>
   </div>
   <label for="msg">Захиа<textarea id="msg" maxlength="600" placeholder="Хэлэх үгээ энд бич"></textarea><small id="cnt">0 / 600</small></label>
@@ -114,7 +115,7 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
 </style>
 <main id="get" hidden>
- <section id="s1" class="wait"><h1>Танд захиа ирлээ</h1><div id="renv" style="width:100%"></div><p id="s1p"></p><button class="btn" id="go">Захиаг нээх</button></section>
+ <section id="s1" class="wait"><h1 id="s1h">Танд захиа ирлээ</h1><div id="renv" style="width:100%"></div><p id="s1p"></p><button class="btn" id="go">Захиаг нээх</button></section>
  <section id="s2"><h2 id="left" aria-live="polite" style="font-size:24px"></h2><p>Хэсгийг дээш чирж байранд нь тавь. Эсвэл хэсгээ дараад, байрыг нь дар.</p><div id="board"></div><div id="tray"></div><div class="row"><button class="btn alt" id="hint">Нэгийг тавьж өг</button><button class="btn alt" id="mute">Дууг хаах</button></div></section>
  <section id="s3"><article class="letter" tabindex="-1" id="let"><img id="lp" alt="Захианы зураг"><p id="lt"></p><p id="lm"></p><p id="lf"></p></article><div class="row"><button class="btn" id="reply">Хариу захиа бичих</button><button class="btn alt" id="again">Дахин эвлүүлэх</button></div></section>
  <div id="ytp" hidden></div>
@@ -122,6 +123,8 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
 </main>
 <script>{
 const HOSTED='https://claude.ai/artifact/Ui6iKUMuQegwV41KYrFaBM';
+/* Хэнд: нэр, дугтуй дээрх үг, мэндчилгээ, ирсэн үеийн гарчиг, нэргүй бол гарын үсэг */
+const REL=[['Бусад','Чамд','Сайн уу','Танд захиа ирлээ','Нууц найзаас'],['Хайртай хүндээ','Хайрт чамдаа','Хайрт минь','Хайрт минь, чамд захиа ирлээ','Чамд хайртай хүнээс'],['Найздаа','Найздаа','Сайн уу, найз минь','Найз минь, чамд захиа ирлээ','Нууц найзаас'],['Дүүдээ','Дүүдээ','Сайн уу, дүү минь','Дүү минь, чамд захиа ирлээ','Чамд хайртай хүнээс'],['Ээждээ','Ээждээ','Хайрт ээж минь','Ээж ээ, танд захиа ирлээ','Танд хайртай хүнээс'],['Аавдаа','Аавдаа','Хайрт аав минь','Аав аа, танд захиа ирлээ','Танд хайртай хүнээс']];
 const $=i=>document.getElementById(i),SEAL=['#dc2f3d','#2b55c9','#8a3fa0','#1b2250'];
 /* Эхний гурав нь өмнө илгээсэн захианд л хэрэглэгдэнэ */
 const CNT=[[32,4,8],[42,6,7],[64,8,8],[9,3,3,'Амархан'],[16,4,4,'Дунд'],[25,5,5,'Хэцүү']];
@@ -147,6 +150,7 @@ const SONG=[['Дуугүй'],
 const YT=5,ytid=u=>{u=u.trim();const m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/.exec(u);return m?m[1]:''};
 const env=c=>`<div class="env"><div class="back"></div><div class="sheet"></div><div class="front"></div><div class="flap"></div><svg class="seal" viewBox="0 0 80 80" aria-hidden="true" style="color:${c}"><path fill="currentColor" d="M40 3c9-3 13 5 20 8s14 5 14 14 6 13 2 21-6 10-9 17-13 7-20 11-14 0-22-1-10-9-16-14S2 45 4 37s2-15 8-21S31 6 40 3z"/><circle cx="40" cy="40" r="25" fill="#0003"/><circle cx="41" cy="41" r="23" fill="currentColor"/><path fill="#fff" opacity=".88" d="M40 56C26 47 25 39 27 34c3-6 11-6 13 1 2-7 10-7 13-1 2 5 1 13-13 22z"/></svg><div class="who"></div></div>`;
 $('pics').innerHTML=PIC.map((p,i)=>`<label><input type="radio" name="p" id="p${i}" value="${i}" ${i?'':'checked'}><span><img src="${PU[i]}" alt="">${p[0]}</span></label>`).join('')+`<label id="own" hidden><input type="radio" name="p" id="p4" value="4"><span><img id="ownimg" alt="">Миний зураг</span></label><button type="button" id="up">Өөрийн зургаа оруулах</button>`;
+$('rels').innerHTML=[1,2,3,4,5,0].map(i=>`<label><input type="radio" name="r" id="r${i}" value="${i}" ${i?'':'checked'}><span style="align-content:center;min-height:52px">${REL[i][0]}</span></label>`).join('');
 $('cnts').innerHTML=CNT.map((n,i)=>i<3?'':`<label><input type="radio" name="g" id="g${i}" value="${i}" ${i>3?'':'checked'}><span><b>${n[0]}</b>${n[3]}</span></label>`).join('');
 $('cols').innerHTML=SEAL.map((c,i)=>`<label><input type="radio" name="c" id="c${i}" value="${i}" ${i?'':'checked'} aria-label="${['Улаан','Цэнхэр','Ягаан','Хар хөх'][i]}"><span style="background:${c}"></span></label>`).join('');
 $('demo').innerHTML=env('var(--seal)');
@@ -157,15 +161,15 @@ function enc(s){let b='';for(let i=0;i<s.length;i++){const k=s.charCodeAt(i),x=S
  return 'z-'+btoa(b).replace(/=/g,'').replace(/\+/g,'-0').replace(/\//g,'-1')}
 function dec(h){const b=atob(h.slice(2).replace(/-0/g,'+').replace(/-1/g,'/'));let s='';for(let i=0;i<b.length;i++){const k=b.charCodeAt(i);if(k===1){s+=String.fromCharCode(b.charCodeAt(i+1)<<8|b.charCodeAt(i+2));i+=2}else s+=k<6?SP[k-2]:k<128?b[i]:String.fromCharCode(k-128+0x400)}return s}
 const b64=x=>x.replace(/=/g,'').replace(/\+/g,'-0').replace(/\//g,'-1'),un64=x=>x.replace(/-0/g,'+').replace(/-1/g,'/');
-const pack=d=>enc([d.g,d.c,d.p,d.s===YT?d.y:d.s,d.to,d.from,d.msg].join('\x1f'))+(d.p===4||d.p2?'-2'+(d.p===4?b64(d.ph):''):'')+(d.p2?'-2'+b64(d.p2):'');
+const pack=d=>enc([d.g,d.c+4*(d.r||0),d.p,d.s===YT?d.y:d.s,d.to,d.from,d.msg].join('\x1f'))+(d.p===4||d.p2?'-2'+(d.p===4?b64(d.ph):''):'')+(d.p2?'-2'+b64(d.p2):'');
 const photo=x=>`data:image/${x.startsWith('UklG')?'webp':'jpeg'};base64,`+x;const pic=d=>d.p===4?photo(d.ph):PU[d.p];
-function unpack(h){try{const [t,ph,q2]=h.split('-2'),a=dec(t).split('\x1f');if(a.length<7||!CNT[a[0]]||!SEAL[a[1]]||!(/^[0-4]$|^[\w-]{11}$/.test(a[3]))||!a[6]||!(PIC[a[2]]||a[2]==='4'&&ph))return null;
- const im=un64(ph||''),i2=un64(q2||'');if(!/^[A-Za-z0-9+/]*$/.test(im+i2))return null;return{p2:i2,g:+a[0],c:+a[1],p:+a[2],s:a[3].length>1?YT:+a[3],y:a[3].length>1?a[3]:'',ph:im,to:a[4],from:a[5],msg:a.slice(6).join(' ')}}catch{return null}}
+function unpack(h){try{const [t,ph,q2]=h.split('-2'),a=dec(t).split('\x1f');if(a.length<7||!CNT[a[0]]||!/^\d+$/.test(a[1])||!REL[a[1]>>2]||!(/^[0-4]$|^[\w-]{11}$/.test(a[3]))||!a[6]||!(PIC[a[2]]||a[2]==='4'&&ph))return null;
+ const im=un64(ph||''),i2=un64(q2||'');if(!/^[A-Za-z0-9+/]*$/.test(im+i2))return null;return{p2:i2,g:+a[0],c:a[1]&3,r:a[1]>>2,p:+a[2],s:a[3].length>1?YT:+a[3],y:a[3].length>1?a[3]:'',ph:im,to:a[4],from:a[5],msg:a.slice(6).join(' ')}}catch{return null}}
 
 const val=n=>+document.querySelector(`[name=${n}]:checked`).value;
-let ph='',p2='',bmp=null;const att=()=>{$('att').hidden=!p2;$('up2').hidden=!!p2;if(p2)$('attimg').src=photo(p2)};const read=()=>({p2,g:val('g'),c:val('c'),p:val('p'),s:ytid($('yt').value)?YT:0,y:ytid($('yt').value),yl:$('yt').value,ph,to:$('to').value.trim(),from:$('from').value.trim(),msg:$('msg').value.trim()});
-function paint(){const d=read();$('demo').querySelector('.who').textContent=d.to||'Чамд';document.documentElement.style.setProperty('--seal',SEAL[d.c]);$('ytm').textContent=!d.yl?'YouTube-ээс дуугаа олоод, Share дээр дарж холбоосыг нь хуулаад энд буулга. Хоосон бол дуугүй явна.':d.y?'Холбоос зөв байна.':'Энэ YouTube дууны холбоос биш байна.';$('cnt').textContent=$('msg').value.length+' / 600'}
-function fill(d){if(!d)return;for(const k of['to','from','msg'])$(k).value=d[k]||'';if($('g'+d.g))$('g'+d.g).checked=true;if(SEAL[d.c])$('c'+d.c).checked=true;$('yt').value=d.yl||(d.y?'https://youtu.be/'+d.y:'');p2=d.p2||'';att();if(d.ph){ph=d.ph;$('ownimg').src=photo(ph);$('own').hidden=false}if(PIC[d.p]||d.p===4&&ph)$('p'+d.p).checked=true}
+let ph='',p2='',bmp=null;const att=()=>{$('att').hidden=!p2;$('up2').hidden=!!p2;if(p2)$('attimg').src=photo(p2)};const read=()=>({p2,r:val('r'),g:val('g'),c:val('c'),p:val('p'),s:ytid($('yt').value)?YT:0,y:ytid($('yt').value),yl:$('yt').value,ph,to:$('to').value.trim(),from:$('from').value.trim(),msg:$('msg').value.trim()});
+function paint(){const d=read();$('demo').querySelector('.who').textContent=d.to||REL[d.r][1];$('msg').placeholder=d.r?REL[d.r][0]+' хэлэх үгээ энд бич':'Хэлэх үгээ энд бич';document.documentElement.style.setProperty('--seal',SEAL[d.c]);$('ytm').textContent=!d.yl?'YouTube-ээс дуугаа олоод, Share дээр дарж холбоосыг нь хуулаад энд буулга. Хоосон бол дуугүй явна.':d.y?'Холбоос зөв байна.':'Энэ YouTube дууны холбоос биш байна.';$('cnt').textContent=$('msg').value.length+' / 600'}
+function fill(d){if(!d)return;for(const k of['to','from','msg'])$(k).value=d[k]||'';if($('r'+d.r))$('r'+d.r).checked=true;if($('g'+d.g))$('g'+d.g).checked=true;if(SEAL[d.c])$('c'+d.c).checked=true;$('yt').value=d.yl||(d.y?'https://youtu.be/'+d.y:'');p2=d.p2||'';att();if(d.ph){ph=d.ph;$('ownimg').src=photo(ph);$('own').hidden=false}if(PIC[d.p]||d.p===4&&ph)$('p'+d.p).checked=true}
 /* Зургийг холбоост багтах хэмжээнд (6 КБ орчим) шахна */
 function squeeze(m,ra,k){const c=document.createElement('canvas'),x=c.getContext('2d'),W=m.naturalWidth,H=m.naturalHeight,w=Math.min(W,H*ra),h=w/ra;let r='';
  for(const z of[1,.8,.6]){c.width=Math.sqrt(120000*ra)*z;c.height=c.width/ra;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(m,(W-w)*k,(H-h)*k,w,h,0,0,c.width,c.height);
@@ -203,12 +207,12 @@ function ytplay(){if($('ytp').dataset.y===L.y&&$('ytp').firstChild)return;$('ytp
  $('ytp').innerHTML=`<iframe title="Захианы дуу" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${L.y}?autoplay=1&playsinline=1&loop=1&playlist=${L.y}"></iframe>`}
 addEventListener('securitypolicyviolation',e=>{if(/youtube/.test(e.blockedURI)&&L?.y)ytlink()});
 function receive(d,pre){stop();quiet();ytoff();L=d;$('make').hidden=true;$('get').hidden=false;$('back').hidden=!pre;
- $('renv').innerHTML=env(SEAL[d.c]);$('renv').querySelector('.who').textContent=d.to||'Чамд';
+ $('renv').innerHTML=env(SEAL[d.c]);$('renv').querySelector('.who').textContent=d.to||REL[d.r][1];$('s1h').textContent=REL[d.r][3];
  $('s1p').textContent=(d.from?d.from+' танд захиа бичжээ. ':'Илгээгч нь нэрээ нууцалжээ. ')+CNT[d.g][0]+' ширхэг пазлыг эвлүүлбэл нээгдэнэ.';$('go').hidden=false;step(1)}
 function home(){stop();quiet();ytoff();$('get').hidden=true;$('make').hidden=false;$('out').hidden=true;$('f').hidden=false;paint();scrollTo(0,0)}
 $('back').onclick=home;
 $('go').onclick=$('again').onclick=()=>play();
-$('reply').onclick=()=>{const d=L;if($('back').hidden){fill({to:d.from,from:d.to,msg:'',g:d.g,c:d.c,s:d.s,y:d.y,p:d.p<4?d.p:0});try{history.replaceState(null,'','#')}catch{}}home()};
+$('reply').onclick=()=>{const d=L;if($('back').hidden){fill({to:d.from,from:d.to,msg:'',r:d.r<3?d.r:0,g:d.g,c:d.c,s:d.s,y:d.y,p:d.p<4?d.p:0});try{history.replaceState(null,'','#')}catch{}}home()};
 async function play(){stop();tune(L.s);if(L.s===YT)ytplay();$('mute').hidden=!L.s||L.s===YT;$('mute').textContent='Дууг хаах';step(2);let dead=false;const kill=[];stop=()=>{dead=true;kill.forEach(f=>f());stop=()=>{}};
  const im=new Image;im.src=pic(L);const B=$('board'),T=$('tray');B.className='';B.innerHTML='';T.innerHTML='';try{await im.decode()}catch{}if(dead)return;
  const [N,C,Rw]=CNT[L.g],D=Math.min(2,devicePixelRatio||1),W=B.clientWidth,H=W/.75,w=W/C,h=H/Rw,pad=Math.min(w,h)*.3;
@@ -242,7 +246,7 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i]
 function hearts(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=$('renv').getBoundingClientRect(),o=document.createElement('div'),n=(a,b)=>a+Math.random()*(b-a);o.className='hearts';
  o.innerHTML=Array.from({length:44},(_,i)=>{const z=n(16,46);return`<svg viewBox="25 28 30 30" width="${z}" height="${z}" style="left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${n(-.48,.48)*innerWidth}px;--y:${n(-.6,.25)*innerHeight}px;--a:${n(-50,50)}deg;--t:${n(2,3.6)}s;--d:${i%4*.28}s"><path fill="${['#dc2f3d','#ff6f91','#f59ac0','#fff'][i%4]}" stroke="#dc2f3d" d="M40 56C26 47 25 39 27 34c3-6 11-6 13 1 2-7 10-7 13-1 2 5 1 13-13 22z"/></svg>`}).join('');document.body.append(o);setTimeout(()=>o.remove(),4800)}
 function reveal(){stop();step(1);$('go').hidden=true;$('s1p').textContent='Лац нь хагарлаа…';const e=$('renv').firstChild;let t=setTimeout(()=>{e.classList.add('open');hearts()},350),u=setTimeout(()=>{
- e.classList.remove('open');$('lt').textContent=L.to?'Сайн уу, '+L.to+'!':'Сайн уу!';$('lm').textContent=L.msg;$('lp').src=L.p2?photo(L.p2):pic(L);$('lp').className=L.p2?'big':'';$('lf').textContent=L.from?'— '+L.from:'Нууц найзаас';step(3);$('let').focus({preventScroll:true})},2200);
+ e.classList.remove('open');$('lt').textContent=REL[L.r][2]+(L.to&&L.r<4?', '+L.to:'')+'!';$('lm').textContent=L.msg;$('lp').src=L.p2?photo(L.p2):pic(L);$('lp').className=L.p2?'big':'';$('lf').textContent=L.from?'— '+L.from:REL[L.r][4];step(3);$('let').focus({preventScroll:true})},2200);
  stop=()=>{clearTimeout(t);clearTimeout(u);stop=()=>{}}}
 function route(){const h=location.hash.slice(1);if(h.startsWith('z-')){const d=unpack(h);if(d)return receive(d,false);home();$('err').textContent='Энэ холбоос дутуу хуулагдсан байна. Илгээгчээс дахин аваарай.';$('err').hidden=false}else home()}
 addEventListener('hashchange',route);
