@@ -108,6 +108,8 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
 .letter img{float:right;width:34%;margin:0 0 10px 14px;border-radius:4px;transform:rotate(2deg)}.letter img.big{float:none;display:block;width:auto;max-width:100%;max-height:340px;margin:0 auto 18px;transform:rotate(-1.5deg);border:8px solid #fff;box-shadow:0 3px 12px #1b225044}.letter::after{content:"";display:block;clear:both}
 .letter{width:100%;padding:clamp(24px,6vw,44px);text-align:left;color:#1b2250;background:#fffdf6;border:12px solid;border-image:repeating-linear-gradient(115deg,var(--red) 0 18px,#fffdf6 18px 36px,var(--blue) 36px 54px,#fffdf6 54px 72px) 12;font:500 clamp(24px,5vw,29px)/1.35 Caveat,cursive;animation:rise .7s}
 .letter p{white-space:pre-wrap;overflow-wrap:anywhere}.letter p+p{margin-top:.8em}#lf{text-align:right;font-weight:700}
+.hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}.hearts svg{position:absolute;opacity:0;animation:love var(--t) var(--d) cubic-bezier(.15,.7,.4,1) both}
+@keyframes love{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}12%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--a)) scale(1)}}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
 </style>
 <main id="get" hidden>
@@ -235,7 +237,10 @@ async function play(){stop();tune(L.s);if(L.s===YT)ytplay();$('mute').hidden=!L.
  $('hint').onclick=()=>{const b=sel||T.firstElementChild;if(b)place(b)}}
 $('mute').onclick=()=>{if(mt){quiet();$('mute').textContent='Дууг нээх'}else{tune(L.s);$('mute').textContent='Дууг хаах'}};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function reveal(){stop();step(1);$('go').hidden=true;$('s1p').textContent='Лац нь хагарлаа…';const e=$('renv').firstChild;let t=setTimeout(()=>e.classList.add('open'),350),u=setTimeout(()=>{
+/* Захиа нээгдэхэд дугтуйнаас зүрхнүүд дэгдэнэ */
+function hearts(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=$('renv').getBoundingClientRect(),o=document.createElement('div'),n=(a,b)=>a+Math.random()*(b-a);o.className='hearts';
+ o.innerHTML=Array.from({length:44},(_,i)=>{const z=n(16,46);return`<svg viewBox="25 28 30 30" width="${z}" height="${z}" style="left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${n(-.48,.48)*innerWidth}px;--y:${n(-.6,.25)*innerHeight}px;--a:${n(-50,50)}deg;--t:${n(2,3.6)}s;--d:${i%4*.28}s"><path fill="${['#dc2f3d','#ff6f91','#f59ac0','#fff'][i%4]}" stroke="#dc2f3d" d="M40 56C26 47 25 39 27 34c3-6 11-6 13 1 2-7 10-7 13-1 2 5 1 13-13 22z"/></svg>`}).join('');document.body.append(o);setTimeout(()=>o.remove(),4800)}
+function reveal(){stop();step(1);$('go').hidden=true;$('s1p').textContent='Лац нь хагарлаа…';const e=$('renv').firstChild;let t=setTimeout(()=>{e.classList.add('open');hearts()},350),u=setTimeout(()=>{
  e.classList.remove('open');$('lt').textContent=L.to?'Сайн уу, '+L.to+'!':'Сайн уу!';$('lm').textContent=L.msg;$('lp').src=L.p2?photo(L.p2):pic(L);$('lp').className=L.p2?'big':'';$('lf').textContent=L.from?'— '+L.from:'Нууц найзаас';step(3);$('let').focus({preventScroll:true})},2200);
  stop=()=>{clearTimeout(t);clearTimeout(u);stop=()=>{}}}
 function route(){const h=location.hash.slice(1);if(h.startsWith('z-')){const d=unpack(h);if(d)return receive(d,false);home();$('err').textContent='Энэ холбоос дутуу хуулагдсан байна. Илгээгчээс дахин аваарай.';$('err').hidden=false}else home()}
