@@ -2,12 +2,12 @@
 <html lang="mn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Нууц захиа</title>
-<meta name="claude:search" content="A Mongolian-language letter site. The sender writes a letter, chooses a drawn picture or their own photo, a jigsaw of 9, 16 or 25 pieces, a YouTube song and a wax seal colour, and gets a link. The recipient sees a sealed airmail envelope, solves the jigsaw to music, and the envelope opens to show the letter. Bright yellow with red and blue airmail stripes. Also: puzzle letter, secret message, пазл, захиа.">
+<meta name="claude:search" content="A Mongolian-language letter site. The sender writes a letter, chooses a drawn picture or their own photo, a jigsaw of 9, 16 or 25 pieces, a YouTube song and a wax seal colour, and gets a link. The recipient sees a sealed airmail envelope, solves the jigsaw to music, and the envelope opens to show the letter. Soft pink with rose and plum airmail stripes. Also: puzzle letter, secret message, пазл, захиа.">
 <meta name="description" content="Пазлыг эвлүүлж байж нээгддэг захиа.">
 <meta property="og:type" content="website"><meta property="og:title" content="Танд захиа ирлээ"><meta property="og:description" content="Пазлыг эвлүүлбэл захиа нээгдэнэ."><meta property="og:url" content="https://kenzo-game-store.altanbileg99.workers.dev/zahia/"><meta property="og:image" content="https://kenzo-game-store.altanbileg99.workers.dev/zahia/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Rubik:wght@400;500;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#232a66);--ink:light-dark(#1b2250,#fff3cf);--hill:light-dark(#f7a823,#1a2050);--card:light-dark(#fffaf0,#30387e);--red:#dc2f3d;--blue:#2b55c9;--seal:#dc2f3d;--line:light-dark(#1b225055,#fff3cf66)}
+:root{color-scheme:light dark;--bg:light-dark(#ffc4d8,#4a1438);--ink:light-dark(#4a1030,#ffe6ef);--hill:light-dark(#ff9fc0,#380d2a);--card:light-dark(#fff5f9,#601f4a);--red:#e8437f;--blue:#a23b8c;--seal:#dc2f3d;--line:light-dark(#4a103055,#ffe6ef66)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -18,15 +18,15 @@ p{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.btn{min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:#dc2f3d;color:#fff;font-weight:500}
+.btn{min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:#d1206a;color:#fff;font-weight:500}
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.env{position:relative;width:min(100%,460px);aspect-ratio:3/2;margin:auto;perspective:900px;color:#1b2250}
+.env{position:relative;width:min(100%,460px);aspect-ratio:3/2;margin:auto;perspective:900px;color:#4a1030}
 .env>*{position:absolute}
-.back{inset:0;border-radius:10px;background:#d9cfb8;box-shadow:0 18px 0 -6px #1b225026}
+.back{inset:0;border-radius:10px;background:#d9cfb8;box-shadow:0 18px 0 -6px #4a103026}
 .sheet{left:7%;right:7%;top:8%;height:80%;background:#fff;border-radius:6px;transition:transform .9s .5s}
 .front{inset:0;border-radius:10px;background:repeating-linear-gradient(115deg,var(--red) 0 18px,#fffdf6 18px 36px,var(--blue) 36px 54px,#fffdf6 54px 72px);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
 .front::after{content:"";position:absolute;inset:12px;background:#fffdf6}
@@ -48,7 +48,7 @@ fieldset{border:0;margin:0;padding:0}
 .pick span{display:grid;justify-items:center;gap:6px;padding:12px 4px;text-align:center;font-size:14px;line-height:1.2;height:100%;border:2px solid var(--line);border-radius:12px}
 .pick svg{width:36px;height:36px}
 .pick input,.cols input{position:absolute;opacity:0;inset:0}
-.pick input:checked+span{border-color:#dc2f3d;box-shadow:inset 0 0 0 2px #dc2f3d}
+.pick input:checked+span{border-color:#d1206a;box-shadow:inset 0 0 0 2px #d1206a}
 .pick input:focus-visible+span,.cols input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
 .pics span{padding:5px}.pics img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
 .pics button{border:2px dashed var(--ink);border-radius:12px;background:none;padding:6px;font-weight:500;line-height:1.25;min-height:100px}
@@ -75,7 +75,7 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
    <div id="att" hidden style="display:flex;gap:14px;align-items:center;margin-top:12px"><img id="attimg" alt="Хавсаргасан зураг" style="height:96px;border-radius:8px"><button type="button" class="btn alt" id="rm2">Зургийг авах</button></div></div>
   <fieldset><legend>Пазлын зураг</legend><div class="pick pics" id="pics"></div>
    <input type="file" id="file" accept="image/*" hidden>
-   <label for="pos" id="posl" hidden style="display:block;margin-top:10px">Зургийн хаанаас нь авах вэ?<input type="range" id="pos" min="0" max="100" value="50" style="width:100%;height:44px;accent-color:#dc2f3d"></label></fieldset>
+   <label for="pos" id="posl" hidden style="display:block;margin-top:10px">Зургийн хаанаас нь авах вэ?<input type="range" id="pos" min="0" max="100" value="50" style="width:100%;height:44px;accent-color:#d1206a"></label></fieldset>
   <fieldset><legend>Хэдэн ширхэг вэ?</legend><div class="pick" id="cnts"></div></fieldset>
   <div><label for="yt">Эвлүүлж байхад тоглох дуу (YouTube)<input type="text" id="yt" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label><small id="ytm">YouTube-ээс дуугаа олоод, Share дээр дарж холбоосыг нь хуулаад энд буулга. Хоосон бол дуугүй явна.</small></div>
   <fieldset><legend>Лацны өнгө</legend><div class="cols" id="cols"></div></fieldset>
@@ -96,17 +96,17 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
 .wait .env{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-12px) rotate(1.5deg)}}
 #s2{gap:12px}
-#board{position:relative;width:min(100%,460px,calc((100dvh - 330px)*.75));min-width:min(100%,255px);aspect-ratio:3/4;border-radius:6px;background:#fffdf6;box-shadow:0 0 0 8px #1b2250;overflow:hidden}
+#board{position:relative;width:min(100%,460px,calc((100dvh - 330px)*.75));min-width:min(100%,255px);aspect-ratio:3/4;border-radius:6px;background:#fffdf6;box-shadow:0 0 0 8px #4a1030;overflow:hidden}
 #board img{position:absolute;inset:0;width:100%;height:100%;opacity:.2}#board.done img{opacity:1;transition:opacity .5s}
 #board canvas{position:absolute;inset:0;width:100%;height:100%}
 #tray{display:flex;align-items:center;gap:6px;width:100%;min-height:104px;padding:8px;overflow-x:auto;border-radius:14px;background:var(--card);touch-action:pan-x;user-select:none;-webkit-user-select:none}
 #tray button{flex:none;border:0;padding:0;background:none;border-radius:8px;touch-action:pan-x;cursor:grab}
 #tray canvas,.fly{display:block;pointer-events:none;filter:drop-shadow(0 2px 1px #0006)}
-#tray .sel{background:#ffc93c;box-shadow:0 0 0 3px #dc2f3d}
+#tray .sel{background:#ffc4d8;box-shadow:0 0 0 3px #d1206a}
 #ytp{width:100%;max-width:460px}#ytp iframe{display:block;width:100%;height:220px;border:0;border-radius:14px}#ytp a{color:inherit;font-weight:500}
 .fly{position:fixed;left:0;top:0;z-index:9}
-.letter img{float:right;width:34%;margin:0 0 10px 14px;border-radius:4px;transform:rotate(2deg)}.letter img.big{float:none;display:block;width:auto;max-width:100%;max-height:340px;margin:0 auto 18px;transform:rotate(-1.5deg);border:8px solid #fff;box-shadow:0 3px 12px #1b225044}.letter::after{content:"";display:block;clear:both}
-.letter{width:100%;padding:clamp(24px,6vw,44px);text-align:left;color:#1b2250;background:#fffdf6;border:12px solid;border-image:repeating-linear-gradient(115deg,var(--red) 0 18px,#fffdf6 18px 36px,var(--blue) 36px 54px,#fffdf6 54px 72px) 12;font:500 clamp(24px,5vw,29px)/1.35 Caveat,cursive;animation:rise .7s}
+.letter img{float:right;width:34%;margin:0 0 10px 14px;border-radius:4px;transform:rotate(2deg)}.letter img.big{float:none;display:block;width:auto;max-width:100%;max-height:340px;margin:0 auto 18px;transform:rotate(-1.5deg);border:8px solid #fff;box-shadow:0 3px 12px #4a103044}.letter::after{content:"";display:block;clear:both}
+.letter{width:100%;padding:clamp(24px,6vw,44px);text-align:left;color:#4a1030;background:#fffdf6;border:12px solid;border-image:repeating-linear-gradient(115deg,var(--red) 0 18px,#fffdf6 18px 36px,var(--blue) 36px 54px,#fffdf6 54px 72px) 12;font:500 clamp(24px,5vw,29px)/1.35 Caveat,cursive;animation:rise .7s}
 .letter p{white-space:pre-wrap;overflow-wrap:anywhere}.letter p+p{margin-top:.8em}#lf{text-align:right;font-weight:700}
 .hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}.hearts svg{position:absolute;opacity:0;animation:love var(--t) var(--d) cubic-bezier(.15,.7,.4,1) both}
 @keyframes love{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}12%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--a)) scale(1)}}
