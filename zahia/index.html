@@ -88,6 +88,7 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
   <p>Үүнийг хуулаад Messenger, Instagram, мессежээр явуулаарай.</p>
   <label for="link">Холбоос<input type="text" id="link" readonly></label>
   <div class="row"><button class="btn" id="copy">Хуулах</button><button class="btn alt" id="edit">Засах</button></div>
+  <p id="low" hidden style="font-weight:500">Зургийг өндөр чанараар хадгалж чадсангүй, жижиг хэмжээгээр явна. Интернетээ шалгаад «Засах» дарж дахин оролдож болно.</p>
   <small>Захиа холбоос дотроо хадгалагддаг тул холбоостой хэн ч уншиж чадна. Нууц үг, картын мэдээлэл бүү бич.</small>
  </div></div>
 </main>
@@ -98,7 +99,7 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
 @keyframes bob{50%{transform:translateY(-12px) rotate(1.5deg)}}
 #s2{gap:12px}
 #board{position:relative;width:min(100%,460px,calc((100dvh - 330px)*var(--ra,.75)));min-width:min(100%,calc(340px*var(--ra,.75)));aspect-ratio:var(--ra,.75);border-radius:6px;background:#fffdf6;box-shadow:0 0 0 8px #4a1030;overflow:hidden}
-#board img{position:absolute;inset:0;width:100%;height:100%;opacity:.2}#board.done img{opacity:1;transition:opacity .5s}
+#board img{position:absolute;inset:0;width:100%;height:100%;opacity:.2}#board.done img{opacity:1;transition:opacity .4s}#board.done canvas{opacity:0;transition:opacity .4s .4s}
 #board canvas{position:absolute;inset:0;width:100%;height:100%}
 #tray{display:flex;align-items:center;gap:6px;width:100%;min-height:104px;padding:8px;overflow-x:auto;border-radius:14px;background:var(--card);touch-action:pan-x;user-select:none;-webkit-user-select:none}
 #tray button{flex:none;border:0;padding:0;background:none;border-radius:8px;touch-action:pan-x;cursor:grab}
@@ -137,7 +138,7 @@ const PIC=[['Өвлийн гэр',gr('s','#17225e','#7d6fc4')+'<path fill="url(#
 ['Муур',gr('s','#f7a8b8','#ffdccb')+'<path fill="url(#s)" d="M0 0h300v400H0z"/>'+R(30,(i,x,y)=>`<circle cx="${x}" cy="${y*.75}" r="5" fill="#fff" opacity=".5"/>`)+'<path fill="#fff" d="M176 26h104v130H176z"/><path fill="#5aa9ec" d="M184 34h42v54h-42zM232 34h40v54h-40zM184 94h42v54h-42zM232 94h40v54h-40z"/><circle cx="254" cy="56" r="11" fill="#ffe9a8"/><path fill="#fff" d="M188 130c8-10 18-8 22 0s14 2 16 18h-42zM236 74h30v6h-30z"/><path fill="#8a5430" d="M0 312h300v88H0z"/><path d="M0 340h300M0 370h300M80 312v28M210 340v30M120 370v30" stroke="#6f3f22" stroke-width="3"/><ellipse cx="150" cy="352" rx="128" ry="32" fill="#2b55c9"/><ellipse cx="150" cy="350" rx="108" ry="25" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="12 8"/><path fill="none" stroke="#d97a26" stroke-width="22" stroke-linecap="round" d="M208 326c62 6 60-60 34-82"/><path fill="#ee9238" d="M78 344c-8-76 20-128 72-128s80 52 72 128c-34 12-110 12-144 0z"/><path fill="#fff3df" d="M112 346c-6-60 10-94 38-94s44 34 38 94z"/><path fill="#ee9238" d="m82 118 8-52 40 26h40l40-26 8 52c12 60-16 108-68 108s-80-48-68-108z"/><path fill="#f7a8b8" d="m96 98 3-18 17 11zM204 98l-3-18-17 11z"/><path fill="none" stroke="#c4631a" stroke-width="7" stroke-linecap="round" d="M150 94v24M132 96l3 16M168 96l-3 16M84 146l18 4M216 146l-18 4M86 166l16-2M214 166l-16-2M88 280l20 6M212 280l-20 6M86 304h20M214 304h-20"/><ellipse cx="122" cy="146" rx="14" ry="17" fill="#fff"/><ellipse cx="178" cy="146" rx="14" ry="17" fill="#fff"/><ellipse cx="124" cy="148" rx="8" ry="13" fill="#1b2250"/><ellipse cx="176" cy="148" rx="8" ry="13" fill="#1b2250"/><circle cx="127" cy="142" r="3.5" fill="#fff"/><circle cx="179" cy="142" r="3.5" fill="#fff"/><ellipse cx="150" cy="184" rx="29" ry="19" fill="#fff3df"/><path fill="#dc2f3d" d="M142 172h16l-8 9z"/><path d="M150 181c0 11-14 12-17 5M150 181c0 11 14 12 17 5M104 178l-34-6M104 188l-34 5M196 178l34-6M196 188l34 5" fill="none" stroke="#1b2250" stroke-width="2.5" stroke-linecap="round"/><path fill="#dc2f3d" d="M100 214c30 20 70 20 100 0l3 12c-32 22-74 22-106 0z"/><circle cx="150" cy="240" r="11" fill="#ffc93c"/><ellipse cx="116" cy="346" rx="25" ry="12" fill="#fff3df"/><ellipse cx="184" cy="346" rx="25" ry="12" fill="#fff3df"/><circle cx="50" cy="338" r="29" fill="#0f7f86"/><path fill="none" stroke="#7fd0d0" stroke-width="3" d="M24 330c16-14 36-14 52-2M23 344c18-12 40-10 54 2M36 314c14 14 20 34 12 52M62 312c-6 18-4 36 4 48M74 354c30 18 50 26 90 16"/>'],
 ['Цэцгийн баглаа',gr('s','#fff0c9','#ffc7b0')+'<path fill="url(#s)" d="M0 0h300v400H0z"/><path fill="#c9572f" d="M0 330h300v70H0z"/><path fill="#fff3df" d="M0 330h300v12H0z"/>'+R(17,(i)=>`<path d="M150 285Q${150+(i-8)*8} 200 ${150+(i-8)*16} ${120+Math.abs(i-8)*12}" stroke="#2f7340" stroke-width="4" fill="none"/>`)+R(26,(i)=>{const a=-3.3+i*.142;return`<ellipse cx="${150+Math.cos(a)*(105+i%3*14)}" cy="${182+Math.sin(a)*(112+i%2*22)}" rx="9" ry="25" fill="${i%2?'#3c8549':'#6fae58'}" transform="rotate(${a*57.3+90} ${150+Math.cos(a)*(105+i%3*14)} ${182+Math.sin(a)*(112+i%2*22)})"/>`})+[[70,130,28,'#dc2f3d','#8f1420'],[232,132,28,'#8a3fa0','#54206a'],[150,72,30,'#f59ac0','#c24a80'],[106,86,20,'#fff','#d5c3e8'],[200,82,21,'#ffb02e','#c97000'],[150,148,34,'#dc2f3d','#8f1420'],[100,186,27,'#5b7ff0','#24419f'],[204,188,28,'#f59ac0','#c24a80'],[54,196,20,'#ffb02e','#c97000'],[250,192,20,'#fff','#d5c3e8'],[150,218,25,'#fff','#d5c3e8'],[116,234,18,'#8a3fa0','#54206a'],[186,236,18,'#5b7ff0','#24419f']].map(a=>flo(...a)).join('')+'<ellipse cx="150" cy="376" rx="82" ry="11" fill="#8f3517"/><path fill="#2b55c9" d="M98 250h104c-6 28 34 46 26 88-4 24-20 36-34 38h-88c-14-2-30-14-34-38-8-42 32-60 26-88z"/><path fill="#1f3f9c" d="M176 250h26c-6 28 34 46 26 88-4 24-20 36-34 38h-30c40-34 28-88 12-126z"/><path fill="#fff" d="m150 292 14 24-14 24-14-24zM108 296l9 18-9 18-9-18zM192 296l9 18-9 18-9-18z"/><path fill="#ffc93c" d="M94 246h112v12H94zM80 354h140v7H86z"/><path fill="#f59ac0" d="M34 370c8-12 22-10 26 0-8 8-20 8-26 0zM244 382c6-10 20-10 24 0-8 6-18 6-24 0z"/>']
 ];
-const uri=b=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 300 400">'+b+'</svg>');
+const uri=b=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="3840" viewBox="0 0 300 400">'+b+'</svg>');
 const PU=PIC.map(p=>uri(p[1]));
 /* Зөвхөн өмнө илгээсэн захианууд дуугаа алдахгүйн тулд үлдээв. Аялгуу: нот (midi) ба урт. Бүгд чөлөөтэй ашиглах эртний ая */
 const SONG=[['Дуугүй'],
@@ -160,10 +161,31 @@ function enc(s){let b='';for(let i=0;i<s.length;i++){const k=s.charCodeAt(i),x=S
  return 'z-'+btoa(b).replace(/=/g,'').replace(/\+/g,'-0').replace(/\//g,'-1')}
 function dec(h){const b=atob(h.slice(2).replace(/-0/g,'+').replace(/-1/g,'/'));let s='';for(let i=0;i<b.length;i++){const k=b.charCodeAt(i);if(k===1){s+=String.fromCharCode(b.charCodeAt(i+1)<<8|b.charCodeAt(i+2));i+=2}else s+=k<6?SP[k-2]:k<128?b[i]:String.fromCharCode(k-128+0x400)}return s}
 const b64=x=>x.replace(/=/g,'').replace(/\+/g,'-0').replace(/\//g,'-1'),un64=x=>x.replace(/-0/g,'+').replace(/-1/g,'/');
-const pack=d=>enc([d.g,d.c+4*(d.r||0),d.p,d.s===YT?d.y:d.s,d.to,d.from,d.msg].join('\x1f'))+(d.p===4||d.p2?'-2'+(d.p===4?b64(d.ph):''):'')+(d.p2?'-2'+b64(d.p2):'');
+const pack=d=>enc([d.g,d.c+4*(d.r||0),d.p,d.s===YT?d.y:d.s,d.to,d.from,d.msg].join('\x1f'))+['-2'+(d.p===4?b64(d.ph):''),'-2'+(d.p2?b64(d.p2):''),'-2'+(d.hd||'')].join('').replace(/(-2)+$/,'');
 const photo=x=>`data:image/${x.startsWith('UklG')?'webp':'jpeg'};base64,`+x;const pic=d=>d.p===4?photo(d.ph):PU[d.p];
-function unpack(h){try{const [t,ph,q2]=h.split('-2'),a=dec(t).split('\x1f');if(a.length<7||!CNT[a[0]]||!/^\d+$/.test(a[1])||!REL[a[1]>>2]||!(/^[0-4]$|^[\w-]{11}$/.test(a[3]))||!a[6]||!(PIC[a[2]]||a[2]==='4'&&ph))return null;
- const im=un64(ph||''),i2=un64(q2||'');if(!/^[A-Za-z0-9+/]*$/.test(im+i2))return null;return{p2:i2,g:+a[0],c:a[1]&3,r:a[1]>>2,p:+a[2],s:a[3].length>1?YT:+a[3],y:a[3].length>1?a[3]:'',ph:im,to:a[4],from:a[5],msg:a.slice(6).join(' ')}}catch{return null}}
+function unpack(h){try{const [t,ph,q2,hd]=h.split('-2'),a=dec(t).split('\x1f');if(a.length<7||!CNT[a[0]]||!/^\d+$/.test(a[1])||!REL[a[1]>>2]||!(/^[0-4]$|^[\w-]{11}$/.test(a[3]))||!a[6]||!(PIC[a[2]]||a[2]==='4'&&ph))return null;
+ const im=un64(ph||''),i2=un64(q2||'');if(!/^[A-Za-z0-9+/]*$/.test(im+i2))return null;return{p2:i2,hd:(hd||'').split('_').filter(x=>/^[pq][0-2]\d\d[\w-]{22,60}$/.test(x)).join('_'),g:+a[0],c:a[1]&3,r:a[1]>>2,p:+a[2],s:a[3].length>1?YT:+a[3],y:a[3].length>1?a[3]:'',ph:im,to:a[4],from:a[5],msg:a.slice(6).join(' ')}}catch{return null}}
+
+/* 4K зураг: линкэнд багтахгүй тул шифрлээд Firebase-ийн zpics/s000..s299 нүдний аль нэгэнд хадгална. Түлхүүр нь зөвхөн линкэнд байна.
+   30 хоногийн дараа нүд дахин ашиглагдана. Олдохгүй бол линк доторх жижиг зураг харагдана. */
+const DB='https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app/zpics/',KEEP=2592e6;
+const BIG={},REF={},IV=new Uint8Array(12);
+const toB=u=>{let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(r)},toU=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const ask=(u,o={},ms=60000)=>fetch(DB+u,{...o,signal:AbortSignal.timeout(ms)});
+async function hd(m){const W=m.naturalWidth,H=m.naturalHeight,c=document.createElement('canvas'),x=c.getContext('2d');let b;
+ for(const e of[3840,3000,2200]){const z=Math.min(1,e/Math.max(W,H));c.width=Math.round(W*z);c.height=Math.round(H*z);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);
+  for(const q of[.9,.82,.72,.6,.5]){b=await new Promise(r=>c.toBlob(r,'image/webp',q));if(b?.type!=='image/webp')b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<1450000)return b}}return null}
+const idb=f=>new Promise((ok,no)=>{const r=indexedDB.open('zahia',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>no(r.error);r.onsuccess=()=>{const q=f(r.result.transaction('p','readwrite').objectStore('p'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}});
+const keep=(k,m)=>{delete REF[k];BIG[k]=m?hd(m).catch(()=>null):null;Promise.resolve(BIG[k]).then(async b=>{const a=b&&await b.arrayBuffer();return idb(o=>a?o.put({a,t:b.type},k):o.delete(k))}).catch(()=>{})};
+for(const k of['p','q'])BIG[k]=idb(o=>o.get(k)).then(v=>v?new Blob([v.a],{type:v.t}):null).catch(()=>null);
+async function up(k){if(REF[k])return REF[k];try{const b=await BIG[k];if(!b)return'';
+ const K=crypto.getRandomValues(new Uint8Array(16)),key=await crypto.subtle.importKey('raw',K,'AES-GCM',false,['encrypt']),d=toB(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:IV},key,await b.arrayBuffer())));
+ for(let i=0;i<8;i++){const n=String(Math.random()*300|0).padStart(3,'0'),g=await ask(`s${n}/t.json`,{},15000);if(!g.ok)return'';const t=await g.json();if(t&&t>Date.now()-KEEP-6e5)continue;
+  const r=await ask(`s${n}.json?print=silent`,{method:'PUT',body:JSON.stringify({d,t:{'.sv':'timestamp'}})});if(r.ok)return REF[k]=k+n+b64(toB(K))}}catch{}return''}
+async function down(r){try{const g=await ask(`s${r.slice(1,4)}/d.json`,{},30000),d=g.ok&&await g.json();if(!d)return'';
+ const key=await crypto.subtle.importKey('raw',toU(un64(r.slice(4))),'AES-GCM',false,['decrypt']),u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:IV},key,toU(d)));
+ return URL.createObjectURL(new Blob([u],{type:u[0]===82?'image/webp':'image/jpeg'}))}catch{return''}}
+const local=async k=>{const b=await BIG[k];return b?URL.createObjectURL(b):''};
 
 const val=n=>+document.querySelector(`[name=${n}]:checked`).value;
 let ph='',p2='',bmp=null;const att=()=>{$('att').hidden=!p2;$('up2').hidden=!!p2;if(p2)$('attimg').src=photo(p2)};const read=()=>({p2,r:val('r'),g:val('g'),c:val('c'),p:val('p'),s:ytid($('yt').value)?YT:0,y:ytid($('yt').value),yl:$('yt').value,ph,to:$('to').value.trim(),from:$('from').value.trim(),msg:$('msg').value.trim()});
@@ -177,10 +199,10 @@ function shrink(){ph=squeeze(bmp,bmp.naturalWidth/bmp.naturalHeight,.5);$('ownim
 const save=()=>{try{localStorage.zahia=JSON.stringify(read())}catch{}};
 $('up').onclick=()=>$('file').click();
 const load=(el,ok)=>{const f=el.files[0];if(!f)return;const m=new Image;m.onload=()=>{$('err').hidden=true;ok(m)};m.onerror=()=>{$('err').textContent='Энэ зургийг нээж чадсангүй. JPG эсвэл PNG зураг сонгоорой.';$('err').hidden=false};m.src=URL.createObjectURL(f);el.value=''};
-$('file').onchange=()=>load($('file'),m=>{bmp=m;shrink()});
+$('file').onchange=()=>load($('file'),m=>{bmp=m;keep('p',m);shrink()});
 $('up2').onclick=()=>$('file2').click();
-$('file2').onchange=()=>load($('file2'),m=>{p2=squeeze(m,m.naturalWidth/m.naturalHeight,.5);att();save()});
-$('rm2').onclick=()=>{p2='';att();save()};
+$('file2').onchange=()=>load($('file2'),m=>{keep('q',m);p2=squeeze(m,m.naturalWidth/m.naturalHeight,.5);att();save()});
+$('rm2').onclick=()=>{keep('q');p2='';att();save()};
 /* Хөгжим */
 let ac,mt,out;const quiet=()=>{clearInterval(mt);mt=0;if(out){out.gain.setTargetAtTime(0,ac.currentTime,.05);out=null}};
 function tune(i){quiet();const S=SONG[i];if(!S[1])return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{return}
@@ -189,7 +211,8 @@ function tune(i){quiet();const S=SONG[i];if(!S[1])return;try{ac??=new(window.Aud
  const fill=()=>{if(t<ac.currentTime)t=ac.currentTime+.05;while(t<ac.currentTime+1){const n=a[k],l=a[k+1]*b;if(n){note(n,t,.6,1.3);if(l>=b)note(n-12,t,.25,1.6)}t+=l;k+=2;if(k>=a.length){k=0;t+=b*2}}};fill();mt=setInterval(fill,300)}
 $('f').addEventListener('input',()=>{$('err').hidden=true;paint();save()});
 const need=()=>{quiet();const d=read();if(d.msg&&d.yl.trim()&&!d.y){$('err').textContent='YouTube холбоос буруу байна. Зөв холбоос буулгах эсвэл хоосон үлдээгээрэй.';$('err').hidden=false;$('yt').focus();return null}if(d.msg)return d;$('err').textContent='Эхлээд захиагаа бичээрэй.';$('err').hidden=false;$('msg').focus();return null};
-$('f').onsubmit=e=>{e.preventDefault();const d=need();if(!d)return;
+let busy=0;$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const d=need();if(!d)return;
+ const ks=[d.p===4&&'p',d.p2&&'q'].filter(Boolean);if(ks.length){busy=1;$('mk').textContent='Зураг илгээж байна…';const r=await Promise.all(ks.map(up));busy=0;$('mk').textContent='Холбоос үүсгэх';d.hd=r.filter(Boolean).join('_');$('low').hidden=r.every(Boolean)}else $('low').hidden=true;
  const base=/claude/.test(location.hostname)||location.protocol==='about:'?HOSTED:(location.protocol==='file:'?location.href.split('#')[0]:location.origin+location.pathname);
  $('link').value=base+'#'+pack(d);$('f').hidden=true;$('out').hidden=false;$('copy').textContent='Хуулах';$('outh').focus()};
 $('edit').onclick=()=>{$('out').hidden=true;$('f').hidden=false};
@@ -205,6 +228,7 @@ function ytplay(){if($('ytp').dataset.y===L.y&&$('ytp').firstChild)return;$('ytp
  $('ytp').innerHTML=`<iframe title="Захианы дуу" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${L.y}?autoplay=1&playsinline=1&loop=1&playlist=${L.y}"></iframe>`}
 addEventListener('securitypolicyviolation',e=>{if(/youtube/.test(e.blockedURI)&&L?.y)ytlink()});
 function receive(d,pre){stop();quiet();ytoff();L=d;$('make').hidden=true;$('get').hidden=false;$('back').hidden=!pre;
+ const R=k=>pre?((k==='p'?d.p===4:d.p2)?local(k):null):(r=>r?down(r):null)((d.hd||'').split('_').find(x=>x[0]===k));d.P=R('p');d.Q=R('q');
  $('renv').innerHTML=env(SEAL[d.c]);$('renv').querySelector('.who').textContent=d.to||REL[d.r][1];$('s1h').textContent=REL[d.r][3];
  $('s1p').textContent=(d.from?d.from+' танд захиа бичжээ. ':'Илгээгч нь нэрээ нууцалжээ. ')+CNT[d.g][0]+' ширхэг пазлыг эвлүүлбэл нээгдэнэ.';$('go').hidden=false;step(1)}
 function home(){stop();quiet();ytoff();$('get').hidden=true;$('make').hidden=false;$('out').hidden=true;$('f').hidden=false;paint();scrollTo(0,0)}
@@ -212,15 +236,16 @@ $('back').onclick=home;
 $('go').onclick=$('again').onclick=()=>play();
 $('reply').onclick=()=>{const d=L;if($('back').hidden){fill({to:d.from,from:d.to,msg:'',r:d.r<3?d.r:0,g:d.g,c:d.c,s:d.s,y:d.y,p:d.p<4?d.p:0});try{history.replaceState(null,'','#')}catch{}}home()};
 async function play(){stop();tune(L.s);if(L.s===YT)ytplay();$('mute').hidden=!L.s||L.s===YT;$('mute').textContent='Дууг хаах';step(2);let dead=false;const kill=[];stop=()=>{dead=true;kill.forEach(f=>f());stop=()=>{}};
- const im=new Image;im.src=pic(L);const B=$('board'),T=$('tray');B.className='';B.innerHTML='';T.innerHTML='';try{await im.decode()}catch{}if(dead)return;const ra=im.naturalWidth/im.naturalHeight||.75;B.style.setProperty('--ra',ra);
- const [N,C,Rw]=CNT[L.g],D=Math.min(2,devicePixelRatio||1),W=B.clientWidth,H=W/ra,w=W/C,h=H/Rw,pad=Math.min(w,h)*.3;
- const src=document.createElement('canvas');src.width=W*D;src.height=H*D;src.getContext('2d').drawImage(im,0,0,W*D,H*D);
+ const B=$('board'),T=$('tray');B.className='';B.innerHTML='';T.innerHTML='';if(L.P)$('left').textContent='Зураг ачаалж байна…';
+ let url=L.P&&await Promise.race([L.P,new Promise(r=>setTimeout(r,20000,''))])||pic(L);if(dead)return;const im=new Image;im.src=url;try{await im.decode()}catch{}if(dead)return;const ra=im.naturalWidth/im.naturalHeight||.75;B.style.setProperty('--ra',ra);
+ const [N,C,Rw]=CNT[L.g],D=Math.min(4,Math.max(2,devicePixelRatio||1)),W=B.clientWidth,H=W/ra,w=W/C,h=H/Rw,pad=Math.min(w,h)*.3;
+ const src=document.createElement('canvas');src.width=W*D;src.height=H*D;const sx=src.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(im,0,0,W*D,H*D);
  const rnd=n=>Array.from({length:n},()=>Math.random()<.5?1:-1),V=Array.from({length:Rw},()=>rnd(C)),U=Array.from({length:Rw},()=>rnd(C));
  const edge=(x,ax,ay,bx,by,s)=>{if(!s)return x.lineTo(bx,by);const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),q=pad*.92/l*s,P=(t,n)=>[ax+dx*t+dy*n*q,ay+dy*t-dx*n*q];
   x.lineTo(...P(.4,0));x.bezierCurveTo(...P(.45,.3),...P(.33,.35),...P(.34,.6));x.bezierCurveTo(...P(.36,1.12),...P(.64,1.12),...P(.66,.6));x.bezierCurveTo(...P(.67,.35),...P(.55,.3),...P(.6,0));x.lineTo(bx,by)};
  const out=(x,c,r)=>{x.beginPath();x.moveTo(0,0);edge(x,0,0,w,0,r?-U[r-1][c]:0);edge(x,w,0,w,h,c<C-1?V[r][c]:0);edge(x,w,h,0,h,r<Rw-1?U[r][c]:0);edge(x,0,h,0,0,c?-V[r][c-1]:0);x.closePath()};
  const cut=i=>{const c=i%C,r=i/C|0,k=document.createElement('canvas'),x=k.getContext('2d');k.width=(w+2*pad)*D;k.height=(h+2*pad)*D;k.style.cssText=`width:${w+2*pad}px;height:${h+2*pad}px`;x.scale(D,D);x.translate(pad,pad);out(x,c,r);x.save();x.clip();x.drawImage(src,-c*w,-r*h,W,H);x.restore();x.lineWidth=1;x.strokeStyle='#0007';x.stroke();return k};
- B.innerHTML=`<img alt="" src="${pic(L)}">`;const cv=document.createElement('canvas');cv.width=W*D;cv.height=H*D;B.append(cv);const X=cv.getContext('2d');X.scale(D,D);
+ B.innerHTML=`<img alt="" src="${url}">`;L.url=url;const cv=document.createElement('canvas');cv.width=W*D;cv.height=H*D;B.append(cv);const X=cv.getContext('2d');X.scale(D,D);
  X.strokeStyle='#1b225030';for(let i=0;i<N;i++){X.save();X.translate(i%C*w,(i/C|0)*h);out(X,i%C,i/C|0);X.stroke();X.restore()}
  let left=N,sel=null,drag=null;const say=()=>$('left').textContent=left?`${N} ширхгээс ${left} үлдлээ`:'Боллоо!';say();
  const pick=b=>{sel?.classList.remove('sel');sel=b;b?.classList.add('sel')};
@@ -244,7 +269,7 @@ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i]
 function hearts(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=$('renv').getBoundingClientRect(),o=document.createElement('div'),n=(a,b)=>a+Math.random()*(b-a);o.className='hearts';
  o.innerHTML=Array.from({length:44},(_,i)=>{const z=n(16,46);return`<svg viewBox="25 28 30 30" width="${z}" height="${z}" style="left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${n(-.48,.48)*innerWidth}px;--y:${n(-.6,.25)*innerHeight}px;--a:${n(-50,50)}deg;--t:${n(2,3.6)}s;--d:${i%4*.28}s"><path fill="${['#dc2f3d','#ff6f91','#f59ac0','#fff'][i%4]}" stroke="#dc2f3d" d="M40 56C26 47 25 39 27 34c3-6 11-6 13 1 2-7 10-7 13-1 2 5 1 13-13 22z"/></svg>`}).join('');document.body.append(o);setTimeout(()=>o.remove(),4800)}
 function reveal(){stop();step(1);$('go').hidden=true;$('s1p').textContent='Лац нь хагарлаа…';const e=$('renv').firstChild;let t=setTimeout(()=>{e.classList.add('open');hearts()},350),u=setTimeout(()=>{
- e.classList.remove('open');$('lt').textContent=REL[L.r][2]+(L.to&&L.r<4?', '+L.to:'')+'!';$('lm').textContent=L.msg;$('lp').src=L.p2?photo(L.p2):pic(L);$('lp').className=L.p2?'big':'';$('lf').textContent=L.from?'— '+L.from:REL[L.r][4];step(3);$('let').focus({preventScroll:true})},2200);
+ e.classList.remove('open');$('lt').textContent=REL[L.r][2]+(L.to&&L.r<4?', '+L.to:'')+'!';$('lm').textContent=L.msg;$('lp').src=L.p2?photo(L.p2):L.url||pic(L);if(L.p2&&L.Q){const l=L;l.Q.then(u=>{if(u&&L===l)$('lp').src=u})}$('lp').className=L.p2?'big':'';$('lf').textContent=L.from?'— '+L.from:REL[L.r][4];step(3);$('let').focus({preventScroll:true})},2200);
  stop=()=>{clearTimeout(t);clearTimeout(u);stop=()=>{}}}
 function route(){const h=location.hash.slice(1);if(h.startsWith('z-')){const d=unpack(h);if(d)return receive(d,false);home();$('err').textContent='Энэ холбоос дутуу хуулагдсан байна. Илгээгчээс дахин аваарай.';$('err').hidden=false}else home()}
 addEventListener('hashchange',route);
