@@ -76,8 +76,7 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
   <div><button type="button" class="btn alt" id="up2">Захиандаа зураг хавсаргах</button><input type="file" id="file2" accept="image/*" hidden>
    <div id="att" hidden style="display:flex;gap:14px;align-items:center;margin-top:12px"><img id="attimg" alt="Хавсаргасан зураг" style="height:96px;border-radius:8px"><button type="button" class="btn alt" id="rm2">Зургийг авах</button></div></div>
   <fieldset><legend>Пазлын зураг</legend><div class="pick pics" id="pics"></div>
-   <input type="file" id="file" accept="image/*" hidden>
-   <label for="pos" id="posl" hidden style="display:block;margin-top:10px">Зургийн хаанаас нь авах вэ?<input type="range" id="pos" min="0" max="100" value="50" style="width:100%;height:44px;accent-color:#d1206a"></label></fieldset>
+   <input type="file" id="file" accept="image/*" hidden></fieldset>
   <fieldset><legend>Хэдэн ширхэг вэ?</legend><div class="pick" id="cnts"></div></fieldset>
   <div><label for="yt">Эвлүүлж байхад тоглох дуу (YouTube)<input type="text" id="yt" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label><small id="ytm">YouTube-ээс дуугаа олоод, Share дээр дарж холбоосыг нь хуулаад энд буулга. Хоосон бол дуугүй явна.</small></div>
   <fieldset><legend>Лацны өнгө</legend><div class="cols" id="cols"></div></fieldset>
@@ -98,7 +97,7 @@ small{font-size:14px}#err{color:light-dark(#b3141f,#ffb3b8);font-weight:500}
 .wait .env{animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-12px) rotate(1.5deg)}}
 #s2{gap:12px}
-#board{position:relative;width:min(100%,460px,calc((100dvh - 330px)*.75));min-width:min(100%,255px);aspect-ratio:3/4;border-radius:6px;background:#fffdf6;box-shadow:0 0 0 8px #4a1030;overflow:hidden}
+#board{position:relative;width:min(100%,460px,calc((100dvh - 330px)*var(--ra,.75)));min-width:min(100%,calc(340px*var(--ra,.75)));aspect-ratio:var(--ra,.75);border-radius:6px;background:#fffdf6;box-shadow:0 0 0 8px #4a1030;overflow:hidden}
 #board img{position:absolute;inset:0;width:100%;height:100%;opacity:.2}#board.done img{opacity:1;transition:opacity .5s}
 #board canvas{position:absolute;inset:0;width:100%;height:100%}
 #tray{display:flex;align-items:center;gap:6px;width:100%;min-height:104px;padding:8px;overflow-x:auto;border-radius:14px;background:var(--card);touch-action:pan-x;user-select:none;-webkit-user-select:none}
@@ -149,7 +148,7 @@ const SONG=[['Дуугүй'],
 ['YouTube-ийн дуу']];
 const YT=5,ytid=u=>{u=u.trim();const m=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/.exec(u);return m?m[1]:''};
 const env=c=>`<div class="env"><div class="back"></div><div class="sheet"></div><div class="front"></div><div class="flap"></div><svg class="seal" viewBox="0 0 80 80" aria-hidden="true" style="color:${c}"><path fill="currentColor" d="M40 3c9-3 13 5 20 8s14 5 14 14 6 13 2 21-6 10-9 17-13 7-20 11-14 0-22-1-10-9-16-14S2 45 4 37s2-15 8-21S31 6 40 3z"/><circle cx="40" cy="40" r="25" fill="#0003"/><circle cx="41" cy="41" r="23" fill="currentColor"/><path fill="#fff" opacity=".88" d="M40 56C26 47 25 39 27 34c3-6 11-6 13 1 2-7 10-7 13-1 2 5 1 13-13 22z"/></svg><div class="who"></div></div>`;
-$('pics').innerHTML=PIC.map((p,i)=>`<label><input type="radio" name="p" id="p${i}" value="${i}" ${i?'':'checked'}><span><img src="${PU[i]}" alt="">${p[0]}</span></label>`).join('')+`<label id="own" hidden><input type="radio" name="p" id="p4" value="4"><span><img id="ownimg" alt="">Миний зураг</span></label><button type="button" id="up">Өөрийн зургаа оруулах</button>`;
+$('pics').innerHTML=PIC.map((p,i)=>`<label><input type="radio" name="p" id="p${i}" value="${i}" ${i?'':'checked'}><span><img src="${PU[i]}" alt="">${p[0]}</span></label>`).join('')+`<label id="own" hidden><input type="radio" name="p" id="p4" value="4"><span><img id="ownimg" alt="" style="object-fit:contain">Миний зураг</span></label><button type="button" id="up">Өөрийн зургаа оруулах</button>`;
 $('rels').innerHTML=[1,2,3,4,5,0].map(i=>`<label><input type="radio" name="r" id="r${i}" value="${i}" ${i?'':'checked'}><span style="align-content:center;min-height:52px">${REL[i][0]}</span></label>`).join('');
 $('cnts').innerHTML=CNT.map((n,i)=>i<3?'':`<label><input type="radio" name="g" id="g${i}" value="${i}" ${i>3?'':'checked'}><span><b>${n[0]}</b>${n[3]}</span></label>`).join('');
 $('cols').innerHTML=SEAL.map((c,i)=>`<label><input type="radio" name="c" id="c${i}" value="${i}" ${i?'':'checked'} aria-label="${['Улаан','Цэнхэр','Ягаан','Хар хөх'][i]}"><span style="background:${c}"></span></label>`).join('');
@@ -174,15 +173,14 @@ function fill(d){if(!d)return;for(const k of['to','from','msg'])$(k).value=d[k]|
 function squeeze(m,ra,k){const c=document.createElement('canvas'),x=c.getContext('2d'),W=m.naturalWidth,H=m.naturalHeight,w=Math.min(W,H*ra),h=w/ra;let r='';
  for(const z of[1,.8,.6]){c.width=Math.sqrt(120000*ra)*z;c.height=c.width/ra;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(m,(W-w)*k,(H-h)*k,w,h,0,0,c.width,c.height);
   for(const q of[.7,.55,.4,.3,.2,.12]){let u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',q);r=u.split(',')[1].replace(/=/g,'');if(r.length<8200)return r}}return r}
-function shrink(){ph=squeeze(bmp,.75,$('pos').value/100);$('ownimg').src=photo(ph);$('own').hidden=false;$('p4').checked=true;save()}
+function shrink(){ph=squeeze(bmp,bmp.naturalWidth/bmp.naturalHeight,.5);$('ownimg').src=photo(ph);$('own').hidden=false;$('p4').checked=true;save()}
 const save=()=>{try{localStorage.zahia=JSON.stringify(read())}catch{}};
 $('up').onclick=()=>$('file').click();
 const load=(el,ok)=>{const f=el.files[0];if(!f)return;const m=new Image;m.onload=()=>{$('err').hidden=true;ok(m)};m.onerror=()=>{$('err').textContent='Энэ зургийг нээж чадсангүй. JPG эсвэл PNG зураг сонгоорой.';$('err').hidden=false};m.src=URL.createObjectURL(f);el.value=''};
-$('file').onchange=()=>load($('file'),m=>{bmp=m;$('pos').value=50;$('posl').hidden=false;shrink()});
+$('file').onchange=()=>load($('file'),m=>{bmp=m;shrink()});
 $('up2').onclick=()=>$('file2').click();
-$('file2').onchange=()=>load($('file2'),m=>{p2=squeeze(m,Math.max(.6,Math.min(1.8,m.naturalWidth/m.naturalHeight)),.5);att();save()});
+$('file2').onchange=()=>load($('file2'),m=>{p2=squeeze(m,m.naturalWidth/m.naturalHeight,.5);att();save()});
 $('rm2').onclick=()=>{p2='';att();save()};
-$('pos').onchange=()=>bmp&&shrink();
 /* Хөгжим */
 let ac,mt,out;const quiet=()=>{clearInterval(mt);mt=0;if(out){out.gain.setTargetAtTime(0,ac.currentTime,.05);out=null}};
 function tune(i){quiet();const S=SONG[i];if(!S[1])return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{return}
@@ -214,8 +212,8 @@ $('back').onclick=home;
 $('go').onclick=$('again').onclick=()=>play();
 $('reply').onclick=()=>{const d=L;if($('back').hidden){fill({to:d.from,from:d.to,msg:'',r:d.r<3?d.r:0,g:d.g,c:d.c,s:d.s,y:d.y,p:d.p<4?d.p:0});try{history.replaceState(null,'','#')}catch{}}home()};
 async function play(){stop();tune(L.s);if(L.s===YT)ytplay();$('mute').hidden=!L.s||L.s===YT;$('mute').textContent='Дууг хаах';step(2);let dead=false;const kill=[];stop=()=>{dead=true;kill.forEach(f=>f());stop=()=>{}};
- const im=new Image;im.src=pic(L);const B=$('board'),T=$('tray');B.className='';B.innerHTML='';T.innerHTML='';try{await im.decode()}catch{}if(dead)return;
- const [N,C,Rw]=CNT[L.g],D=Math.min(2,devicePixelRatio||1),W=B.clientWidth,H=W/.75,w=W/C,h=H/Rw,pad=Math.min(w,h)*.3;
+ const im=new Image;im.src=pic(L);const B=$('board'),T=$('tray');B.className='';B.innerHTML='';T.innerHTML='';try{await im.decode()}catch{}if(dead)return;const ra=im.naturalWidth/im.naturalHeight||.75;B.style.setProperty('--ra',ra);
+ const [N,C,Rw]=CNT[L.g],D=Math.min(2,devicePixelRatio||1),W=B.clientWidth,H=W/ra,w=W/C,h=H/Rw,pad=Math.min(w,h)*.3;
  const src=document.createElement('canvas');src.width=W*D;src.height=H*D;src.getContext('2d').drawImage(im,0,0,W*D,H*D);
  const rnd=n=>Array.from({length:n},()=>Math.random()<.5?1:-1),V=Array.from({length:Rw},()=>rnd(C)),U=Array.from({length:Rw},()=>rnd(C));
  const edge=(x,ax,ay,bx,by,s)=>{if(!s)return x.lineTo(bx,by);const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),q=pad*.92/l*s,P=(t,n)=>[ax+dx*t+dy*n*q,ay+dy*t-dx*n*q];
