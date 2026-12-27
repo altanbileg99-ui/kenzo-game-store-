@@ -8,17 +8,20 @@ const css=document.createElement("style");css.textContent=`
 #kzl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:8px}
 #kzl p{max-width:86%;padding:10px 13px;border-radius:14px;white-space:pre-line;overflow-wrap:anywhere;background:#1a1f30;align-self:flex-start}#kzl p.u{background:#b80812;align-self:flex-end}#kzl p.w{color:var(--mut)}
 #kzl .kb{display:flex;flex-wrap:wrap;gap:8px}#kzl .kb button{background:#0c0e17;border:1px solid #7d4a20;color:var(--gold);border-radius:11px;padding:0 14px;min-height:42px;font-weight:600;font-size:14px;text-align:left}
-#kzq{border-top:1px solid var(--line);background:#0d101b;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}#kzq b{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}#kzq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kzq #kza{width:100%;margin-top:8px;background:linear-gradient(#f5141f,#cf0610);border-color:#ff3a42;color:#fff;text-align:center;font-size:15px}#kzc:has(#kzf input:focus) #kzq{display:none}
-#kzf{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}#kzf input{margin:0;font-size:16px;min-height:50px;flex:1;min-width:0;background:#fff;color:#111;border:2px solid var(--gold);user-select:text;-webkit-user-select:text;touch-action:manipulation}#kzf input::placeholder{color:#5b6075}#kzf .btn{width:auto;flex:none;padding:0 16px;min-height:46px}
+#kzq{border-top:1px solid var(--line);background:#0d101b;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}#kzq b{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}#kzq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kzq #kza{width:100%;margin-top:8px;background:linear-gradient(#f5141f,#cf0610);border-color:#ff3a42;color:#fff;text-align:center;font-size:15px}#kzc.wr #kzq{display:none}
+/* Туслах нээлттэй үед ард байгаа зурагтай хуудсыг зурахгүй: утсанд хөнгөн */
+.kzo body>:not(#kzc){display:none!important}
+#kzf{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}#kzf textarea{display:block;margin:0;flex:1;min-width:0;resize:none;color-scheme:light;background:#fff;color:#000;-webkit-text-fill-color:#000;caret-color:#e50914;font-size:19px;font-weight:600;line-height:1.3;border:2px solid var(--gold);border-radius:12px;padding:10px 12px;outline:0}#kzf textarea::placeholder{color:#555;-webkit-text-fill-color:#555;font-weight:400;opacity:1}#kzf textarea:focus::placeholder{color:transparent;-webkit-text-fill-color:transparent}#kzf .btn{width:auto;flex:none;padding:0 16px;min-height:46px}
 #kzq button{background:#1a1f30;border:1px solid #7d4a20;border-radius:11px;color:var(--gold);min-height:46px;padding:6px 10px;font-weight:600;font-size:14px;line-height:1.2;text-align:left}`;
 document.head.append(css);
 document.body.insertAdjacentHTML("beforeend",`<button id="kzb" aria-label="Тусламж, түгээмэл асуулт"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M8.500 10h.1M12 10h.1M15.500 10h.1"/></svg></button>
-<div id="kzc" role="dialog" aria-labelledby="kzt" hidden><div class="kh"><div><b id="kzt">KENZO туслах</b><small>AI хариулт алдаатай байж болзошгүй. Нууц үг бүү бичээрэй</small></div><button type="button" aria-label="Хаах">×</button></div><form id="kzf" hidden><input type="text" autocomplete="off" enterkeyhint="send" placeholder="Энд асуултаа бичээрэй" aria-label="AI-аас асуух асуулт"><button class="btn">Илгээх</button></form><div id="kzl" aria-live="polite"></div><div id="kzq"><b>Асуултаа сонгоно уу</b><div></div><button type="button" id="kza">AI туслахаас өөр зүйл асуух</button></div></div>`);
-const D=$("#kzc"),L=$("#kzl"),F=$("#kzf"),inp=F.querySelector("input"),send=F.querySelector("button");
+<div id="kzc" role="dialog" aria-labelledby="kzt" hidden><div class="kh"><div><b id="kzt">KENZO туслах</b><small>AI хариулт алдаатай байж болзошгүй. Нууц үг бүү бичээрэй</small></div><button type="button" aria-label="Хаах">×</button></div><div id="kzf" hidden><textarea rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Энд асуултаа бичээрэй" aria-label="AI-аас асуух асуулт"></textarea><button type="button" class="btn">Илгээх</button></div><div id="kzl" aria-live="polite"></div><div id="kzq"><b>Асуултаа сонгоно уу</b><div></div><button type="button" id="kza">AI туслахаас өөр зүйл асуух</button></div></div>`);
+const D=$("#kzc"),L=$("#kzl"),F=$("#kzf"),inp=F.querySelector("textarea"),send=F.querySelector("button");
 let msgs=[],busy=false;
 // Үндсэн хуудасны focusin цэс нуудаг тул туслахын талбарт хамаарахгүй
 ["focusin","focusout"].forEach(e=>D.addEventListener(e,x=>x.stopPropagation()));
-const show=()=>{D.hidden=false;document.documentElement.style.overflow="hidden"},hide=()=>{D.hidden=true;document.documentElement.style.overflow=""};
+const H=document.documentElement;let sy=0;const show=()=>{sy=scrollY;D.hidden=false;H.classList.add("kzo")},hide=()=>{inp.blur();D.hidden=true;H.classList.remove("kzo");scrollTo(0,sy)};
+inp.addEventListener("focus",()=>D.classList.add("wr"));inp.addEventListener("blur",()=>setTimeout(()=>D.classList.remove("wr"),150));
 addEventListener("keydown",e=>{if(e.key=="Escape"&&!D.hidden)hide()});
 const add=(t,c="")=>{const p=document.createElement("p");p.className=c;p.textContent=t;L.append(p);L.scrollTop=L.scrollHeight;return p};
 const btns=l=>{if(!l.length)return;const d=document.createElement("div");d.className="kb";l.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;d.append(b)});L.append(d);L.scrollTop=L.scrollHeight};
@@ -60,6 +63,6 @@ QA.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.
 $("#kzb").onclick=()=>{show();if(!L.children.length)add("Сайн байна уу! Доорх асуултаас сонгоход хариултыг нь шууд гаргана.")};
 /* Дарсан агшинд нь талбарыг нээж, гарыг шууд гаргана */
 $("#kza").onclick=()=>{F.hidden=false;inp.focus()};
-F.onsubmit=e=>{e.preventDefault();const t=inp.value;inp.blur();askAi(t)};
+const sub=()=>{const t=inp.value;inp.blur();askAi(t)};send.onclick=sub;inp.addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();sub()}});
 D.querySelector(".kh button").onclick=()=>hide();
 })();
