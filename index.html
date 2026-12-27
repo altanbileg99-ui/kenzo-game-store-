@@ -16,10 +16,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <style>
-:root{box-sizing:border-box;--bg:#0a0b12;--card:#12141f;--line:#262a3b;--red:#e11d2e;--gold:#f5b942;--txt:#f2f3f8;--mut:#9aa0b8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@font-face{font-family:KZ;src:url(img/roboto.woff) format("woff");font-weight:400 900;font-display:swap}
+:root{box-sizing:border-box;--bg:#06070d;--card:#0f121c;--line:#272c40;--red:#e50914;--gold:#f5b942;--txt:#f2f3f8;--mut:#9aa0b8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--txt);font:15px/1.4 "Segoe UI",Roboto,Arial,sans-serif;padding-bottom:76px}
+body{background:var(--bg);color:var(--txt);font:15px/1.4 KZ,Roboto,"Segoe UI",Arial,sans-serif;padding-bottom:76px}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 header{display:flex;align-items:center;justify-content:center;padding:12px;border-bottom:1px solid var(--line);font-weight:800;letter-spacing:.5px}
@@ -29,15 +30,10 @@ h1{font-size:26px;font-style:italic;font-weight:900}
 h2{font-size:20px;margin-bottom:10px}
 .btn{background:var(--red);padding:10px 14px;border-radius:10px;font-weight:700;width:100%}
 .btn.alt{background:#262a3b}
-.hero{border-radius:16px;overflow:hidden;position:relative;height:512px;background:radial-gradient(circle at 70% 20%,#3a0d18,#0a0b12 60%);padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;border:1px solid var(--line)}
-#intro{position:absolute;inset:0;width:100%;height:100%}.hero>:not(canvas){position:relative}
-.slide{display:none}.slide.on{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:translateY(16px) scale(.94);opacity:0}}
 .gtc{display:flex;align-items:center;gap:14px;margin:12px 0;padding:14px;border-radius:16px;border:1px solid #2c5a70;background:linear-gradient(160deg,#16314f,#0f3d3a)}.gtc svg{flex:none;width:84px}.gtc>div{flex:1;min-width:0}.gtc b{font-size:17px;line-height:1.2;display:block}.gtc p{color:#cfe0ea;font-size:13px}.gtc p{margin-top:4px}.gtc[hidden]{display:none}.gtp span{display:block;margin-top:10px;font-weight:700;font-size:14px}.gtp i{display:block;height:10px;margin:5px 0 0;border-radius:6px;background:#ffffff2b;overflow:hidden}.gtp i::before{content:"";display:block;height:100%;width:var(--p);background:var(--gold);border-radius:6px}.gtc .btn{display:block;margin-top:12px;text-align:center;text-decoration:none;padding:12px 6px}
 #oform label{display:block}
 .spin{margin-top:12px}.spin h2{margin:0}.spin svg{display:block;width:100%;max-width:310px;margin:12px auto}#wh{transform-origin:0 0}.spin details{margin-top:10px}.spin summary{color:var(--mut);padding:8px 0;cursor:pointer}.won{background:#143a2a;border-radius:10px;padding:12px;margin-top:10px}.won b{display:block;font-size:18px;color:#34d27b}.won span{font-size:13px}
 .load{text-align:center;padding:26px}.load i{display:inline-block;width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
-.bar{height:4px;background:#262a3b;border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .img{height:100px;overflow:hidden;display:grid;grid-template:100%/100%;place-items:center;font-size:34px;background:linear-gradient(135deg,#1d2a6b,#5b1e8a)}
@@ -65,10 +61,40 @@ nav a em{font-style:normal;background:var(--red);color:#fff;border-radius:9px;pa
 .pr{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 #team{max-width:720px;margin:0 auto;padding:0 14px 14px}.team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.team a{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 6px;min-width:0}.team img,.ava{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}.ava{display:grid;place-items:center;font-size:26px;font-weight:800;background:var(--red)}.team b{max-width:100%;overflow-wrap:anywhere;font-size:14px;margin-top:4px}.team small{color:var(--mut)}.fbk{margin-top:auto;background:#1877f2;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
 #about{max-width:720px;margin:0 auto;padding:0 14px 14px}#about h3{font-size:16px;margin:10px 0 2px}#about p{color:var(--mut)}#about a{color:var(--gold)}
+/* ЗАГВАР: 5 дэлгэцийн дизайн */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:grid;grid-template-columns:96px 1fr 96px;padding:6px 8px;max-width:720px;margin:0 auto;border:0;letter-spacing:0}header button{background:none;width:46px;height:46px;display:inline-grid;place-items:center;position:relative}header a{justify-self:center;line-height:0}header a img{height:44px;width:auto;mix-blend-mode:lighten}header span{text-align:right;white-space:nowrap}header em{position:absolute;top:4px;right:2px;font:700 11px/17px KZ,sans-serif;background:var(--red);border-radius:9px;min-width:17px;padding:0 4px}
+#srch{max-width:720px;margin:0 auto;padding:4px 12px 0}#srch input{margin:0;min-height:44px}
+main{padding:0 12px 14px}
+.ban{margin:0 -12px 12px;overflow:hidden;line-height:0;border-bottom:1px solid #1c2136}.ban img{width:100%;height:auto;display:block}
+.chips{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;background:#0c0e17;border:1px solid var(--line);border-radius:11px;padding:0 15px;min-height:40px;font-weight:600;font-size:14px}.chips .on{background:linear-gradient(#ff1d28,#d3060f);border-color:#ff3a42;box-shadow:0 0 12px #e5091455}
+.btn{background:linear-gradient(#f5141f,#cf0610);border-radius:9px;min-height:42px}.btn .ic{width:16px;height:16px;vertical-align:-3px;margin-left:5px}.btn.alt{background:#232839}
+.grid{gap:12px}@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{border-radius:12px;background:linear-gradient(#121624,#0b0d15)}.card .img{height:auto;aspect-ratio:8/5;position:relative;border-bottom:1px solid #1d2234}.card .cb>b{font-weight:600;font-size:15px;overflow-wrap:anywhere}.card .btn{margin-top:auto;text-align:center;text-decoration:none;padding:9px 6px}
+.pr{justify-content:flex-start;align-items:center}.pr .ic{width:16px;height:16px}.pr small{font-size:14px!important;color:var(--txt)!important}.pr i{color:#4a5170;font-style:normal}.pr .coin{color:#ffb21c}
+.st{position:absolute;left:7px;top:7px;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px;color:#fff!important;background:#13713c}.st.busy{background:#b30d18}.st.wait{background:#8a5a00}
+.ucg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ucg.many{grid-template-columns:repeat(3,1fr)}.ucg .card{text-align:center}.ucg .cb{padding:0 8px 9px;gap:3px}.ucg .cb>b{font-size:17px}.ucg .price{color:#fff;font-size:17px;font-weight:700;margin-bottom:6px}.ucg .ui{width:100%;aspect-ratio:3/2;object-fit:contain;display:block;mix-blend-mode:lighten;-webkit-mask:radial-gradient(closest-side,#000 82%,#0000);mask:radial-gradient(closest-side,#000 82%,#0000)}.ucg .ui.own{mix-blend-mode:normal;-webkit-mask:none;mask:none;object-fit:cover}@media(min-width:560px){.ucg,.ucg.many{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:12px 0;padding:14px 6px}.feat div{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:1.25}.feat .ic{width:30px;height:30px}
+nav{background:#090b13;max-width:none}nav a{padding:8px 2px 9px}nav a .ic{display:block;margin:0 auto 3px;width:25px;height:25px}nav a.on{color:#ff1f2b;font-weight:700}nav a.on .ic{filter:drop-shadow(0 0 7px #ff1f2b)}nav a{position:relative}nav a em{position:absolute;top:3px;left:55%}
+/* нүүр */
+.p-home{padding-bottom:0}.p-home main{padding:0;max-width:480px}.p-home #team,.p-home #about{max-width:480px}.hm{position:relative;line-height:0}.hm>img{width:100%;height:auto;display:block}.hs{position:absolute;background:none;border-radius:14px;-webkit-tap-highlight-color:#ff2a3533}.hs:active{background:#ff2a3530}.pad{padding:0 14px}
+#mn{margin:0;border:0;border-right:1px solid var(--line);height:100%;max-height:none;width:min(290px,82vw);background:#0a0c15;color:var(--txt);padding:18px 14px}#mn::backdrop{background:#000a}#mn a{display:flex;gap:14px;align-items:center;color:inherit;text-decoration:none;padding:13px 8px;border-radius:10px;font-weight:600;font-size:16px}#mn a:active{background:var(--red)}#mn img{width:170px;mix-blend-mode:lighten;display:block;margin:0 auto 10px}
+/* админ самбар */
+.p-panel{padding-bottom:0}.p-panel main{max-width:1100px;padding:0}.adm{display:grid;grid-template-columns:78px minmax(0,1fr);min-height:100dvh}.side{background:#090b13;border-right:1px solid var(--line);padding:12px 6px}.side>div{position:sticky;top:12px}.side img{width:100%;height:auto;display:block;mix-blend-mode:lighten;margin-bottom:10px}.side button{position:relative;width:100%;background:none;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 1px;font-size:11px;line-height:1.15;color:#c3c8dc;margin-bottom:3px;text-align:center}.side button.on{background:linear-gradient(#f5141f,#cf0610);color:#fff;font-weight:700}.side em{position:absolute;right:3px;top:3px;font:700 11px/17px KZ,sans-serif;background:var(--gold);color:#1a1300;border-radius:9px;min-width:17px;padding:0 4px}
+.dash{padding:12px;min-width:0}.ah{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.ah svg{flex:none}.ah h2{margin:0;font-size:19px;line-height:1.2}.ah p{font-size:12.5px;color:#c3c8dc}.ah>span{margin-left:auto;border:1px solid #8a6417;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.sts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.sts div{border:1px solid;border-radius:12px;padding:13px 6px;text-align:center;font-size:13px}.sts .ic{width:30px;height:30px;display:block;margin:0 auto 5px;fill:currentColor;stroke:none}.sts b{display:block;font-size:25px;line-height:1.2}.sts span{color:#fff}.sts b{color:#fff}
+.s1{background:linear-gradient(160deg,#122a5c,#0b1430);border-color:#24458c!important;color:#58a6ff}.s2{background:linear-gradient(160deg,#0d3c33,#08211f);border-color:#1b6353!important;color:#39d98a}.s3{background:linear-gradient(160deg,#341a5e,#190e33);border-color:#583092!important;color:#b07cff}.s4{background:linear-gradient(160deg,#4a2a14,#26150c);border-color:#7d4a20!important;color:#ffc02e}
+.row2{display:grid;gap:12px;margin-bottom:12px}.row2 .box{margin:0}.row2>img{width:100%;height:auto;max-width:180px;margin:0 auto;border-radius:12px;display:block}.acth{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.acth button{background:none;color:#5b9dff;font-size:13px;min-height:36px}.act{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.act:last-child{border:0}.act .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#1d2438;border:1px solid #3a4568}.act b{display:block;overflow-wrap:anywhere;line-height:1.2}.act small{color:#aab0c6}.act>span:last-child{text-align:right}.act>span:last-child small{display:block}.bdg{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;background:#0e3d2c;color:#4be39a;white-space:nowrap;margin-top:3px}.bdg.n{background:#32400c;color:#c4ec3c}.bdg.x{background:#2a2f42;color:#c3c8dc}
+.adm .li{flex-wrap:wrap}.adm .li button,.adm .uh{min-height:38px}
+@media(min-width:760px){.adm{grid-template-columns:200px minmax(0,1fr)}.side{padding:16px 12px}.side img{width:130px;margin:0 auto 14px}.side button{flex-direction:row;gap:14px;font-size:14px;padding:11px 12px;text-align:left}.sts{grid-template-columns:repeat(4,1fr)}.row2{grid-template-columns:minmax(0,1fr) 220px;align-items:start}.row2>img{max-width:none}}
 </style>
+<link rel="preload" as="image" href="img/home.webp">
 </head>
 <body>
-<header>👑&nbsp;KENZO&nbsp;<b>GAME STORE</b></header>
+<header id="hd" hidden></header>
+<div id="srch" hidden><input id="sq" type="search" placeholder="Хайх..." aria-label="Хайх" oninput="q=this.value.trim().toLowerCase();page=1;drawList()"></div>
+<dialog id="mn" aria-label="Цэс" onclick="if(event.target==this||event.target.closest('a'))this.close()"></dialog>
 <main id="app"></main>
 <!-- Google уншдаг текст: зөвхөн Нүүр хуудсанд харагдана -->
 <!-- Midman: админ хэсгээс оруулна, хоосон бол харагдахгүй -->
@@ -89,89 +115,6 @@ const $=s=>document.querySelector(s);
 const num=v=>+String(v).replace(/[^\d.]/g,"");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>"₮"+Number(n).toLocaleString("en-US");
-
-/* НҮҮРНИЙ ХӨДӨЛГӨӨНТ ТАНИЛЦУУЛГА: 14 секундийн давталт, видео файлгүй, кодоор зурагдана */
-const INTRO=14,CUES=[0,3.6,7.2,10.6];
-const intro=(()=>{
- const G=292,TAU=Math.PI*2,HITS=[4.6,5.6,6.6],HOPS=[...HITS,11.5,12.5],STOP=8.6,GO=10.6,V=190;
- const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),k=(t,a,b)=>cl((t-a)/(b-a)),out=x=>1-(1-x)**3,back=x=>1+2.7*(x-1)**3+1.7*(x-1)**2,rnd=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
- const run=t=>V*(cl(t,3.3,STOP)-3.3+Math.max(0,t-GO));
- const hop=t=>HOPS.reduce((m,h)=>{const x=(t-h)/.36;return Math.max(m,x>-1&&x<1?(1-x*x)*62:0)},0);
- let c;
- const circ=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);c.fill()};
- const poly=(p,f)=>{c.fillStyle=f;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fill()};
- const box=(x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fill()};
- const line=(p,w,s)=>{c.strokeStyle=s;c.lineWidth=w;c.lineCap=c.lineJoin="round";c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
- const txt=(s,x,y,z,f,o)=>{c.font=`900 ${z}px "Segoe UI",Roboto,Arial,sans-serif`;c.textAlign="center";c.textBaseline="middle";if(o){c.strokeStyle=o;c.lineWidth=z/4;c.lineJoin="round";c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)};
- const at=(x,y,r,s,f)=>{c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);f();c.restore()};
- const crown=(x,y,s,r=0)=>at(x,y,r,s,()=>{poly([[-15,8],[-18,-9],[-8,-1],[0,-15],[8,-1],[18,-9],[15,8]],"#f5b942");box(-15,6,30,6,2,"#d98f1c");circ(-18,-10,2.6,"#ffe39a");circ(0,-16,3,"#ffe39a");circ(18,-10,2.6,"#ffe39a");circ(0,9,2,"#e11d2e")});
- const coin=(x,y,r,ph)=>{const w=Math.abs(Math.cos(ph));c.save();c.translate(x,y);c.scale(Math.max(.15,w),1);circ(0,0,r,"#c97a12");circ(0,0,r*.86,"#ffc94d");if(w>.45)txt("UC",0,1,r*.86,"#8a4b05");c.restore()};
- /* Баатар: хөлийн цэг нь x,y */
- function kid(x,y,o){const f=o.f||0,air=o.air,sw=o.run?Math.sin(f):0,cs=o.run?Math.cos(f):0;
-  at(x,y-(o.run&&!air?Math.abs(Math.sin(f))*4:0),o.tilt||0,1,()=>{
-   const leg=(s,d)=>{const a=air?s*.7+.25:sw*s*.9,kx=Math.sin(a)*15,b=air?-.9:o.run?-Math.max(0,cs*s)*1.3-.1:0,hx=s*4;line([[hx,-28],[hx+kx,-28+Math.cos(a)*14],[hx+kx+Math.sin(a+b)*13,-28+Math.cos(a)*14+Math.cos(a+b)*12]],9,d);circ(hx+kx+Math.sin(a+b)*13+3,-27+Math.cos(a)*14+Math.cos(a+b)*12,5.5,"#f2f3f8")};
-   const arm=(s,d)=>{const up=o.up,a=up?Math.PI-.35*s:air?s*1.9:-sw*s*.9+.25,ex=s*9,q=up?.1*s:.9;line([[ex,-52],[ex+Math.sin(a)*12,-52+Math.cos(a)*12],[ex+Math.sin(a)*12+Math.sin(a+q)*11,-52+Math.cos(a)*12+Math.cos(a+q)*11]],8,d);circ(ex+Math.sin(a)*12+Math.sin(a+q)*11,-52+Math.cos(a)*12+Math.cos(a+q)*11,5,"#ffd9b0")};
-   leg(-1,"#1f2540");arm(-1,"#9c1220");box(-21,-58,15,27,5,"#3c4a2f");box(-19,-46,11,4,1,"#6d8450");
-   leg(1,"#2b3358");box(-13,-60,26,34,9,"#e11d2e");box(-13,-35,26,6,2,"#7c0e19");txt("K",1,-46,14,"#fff");
-   arm(1,"#ff3a4b");
-   circ(1,-76,20,"#171b2e");c.save();c.beginPath();c.arc(1,-76,20,0,TAU);c.clip();box(-3,-85,30,17,8,"#f5b942");poly([[6,-86],[13,-86],[6,-67],[-1,-67]],"rgba(255,255,255,.55)");c.restore();
-   box(-14,-62,14,4,2,"#e11d2e");crown(-1,-100+(o.crown||0),1,-.08)})}
- function chute(x,y,s,a){at(x,y,a,s,()=>{for(const q of[-46,-16,16,46])line([[q,-72],[0,0]],1.2,"rgba(255,255,255,.55)");
-  c.beginPath();c.moveTo(-52,-70);c.bezierCurveTo(-50,-128,50,-128,52,-70);c.quadraticCurveTo(35,-82,17,-70);c.quadraticCurveTo(0,-82,-17,-70);c.quadraticCurveTo(-35,-82,-52,-70);c.closePath();c.fillStyle="#e11d2e";c.fill();c.save();c.clip();poly([[-17,-70],[-9,-125],[9,-125],[17,-70],[0,-82]],"#f5b942");c.restore();crown(0,-96,.62)})}
- const burst=(x,y,t,n,col,R=60)=>{if(t<=0||t>=1)return;c.globalAlpha=1-t;for(let i=0;i<n;i++){const a=i/n*TAU+rnd(i)*.6,d=out(t)*R*(.5+rnd(i+9)*.6);circ(x+Math.cos(a)*d,y+Math.sin(a)*d+t*t*22,4*(1-t)+1,col[i%col.length])}c.globalAlpha=1};
- function sky(W,t,sc){let g=c.createLinearGradient(0,0,0,G);g.addColorStop(0,"#0b0d24");g.addColorStop(.55,"#3a1140");g.addColorStop(1,"#d0342f");c.fillStyle=g;c.fillRect(-W/2,-20,W,G+30);
-  for(let i=0;i<46;i++){c.globalAlpha=.35+.5*Math.abs(Math.sin(t*1.6+i));circ((rnd(i)-.5)*W,rnd(i+50)*150,.8+rnd(i+99)*1.2,"#fff")}c.globalAlpha=1;
-  g=c.createLinearGradient(0,115,0,G);g.addColorStop(0,"#ffd15c");g.addColorStop(1,"#ff3d3d");circ(20,212,84,g);
-  for(let i=0;i<4;i++){c.fillStyle="rgba(150,28,58,.55)";c.fillRect(-70,222+i*17,180,3+i*1.8)}
-  const N=Math.ceil(W/130)+2;
-  for(let l=0;l<2;l++){const sp=l?.32:.13,w=l?150:210,off=(sc*sp)%w,b=Math.floor(sc*sp/w),n=Math.ceil(W/w)+3;
-   for(let i=-1;i<n;i++){const h=(l?52:88)*(.6+rnd((i+b+40)%(l?5:3)+l*20)*.7),x=-W/2+i*w-off;poly([[x-w*.25,G],[x+w*.5,G-h],[x+w*1.25,G]],l?"#2a0f33":"#571a45");if(!l)poly([[x+w*.5,G-h],[x+w*.4,G-h*.82],[x+w*.5,G-h*.87],[x+w*.6,G-h*.82]],"#ffb27a")}}
-  const w=260,off=(sc*.55)%w;for(let i=-1;i<Math.ceil(W/w)+2;i++){const x=-W/2+i*w-off+90;c.fillStyle="#160a22";c.beginPath();c.moveTo(x-27,G);c.lineTo(x-27,G-19);c.quadraticCurveTo(x,G-46,x+27,G-19);c.lineTo(x+27,G);c.fill();box(x-6,G-17,12,17,1,"#ffb02e");line([[x-27,G-19],[x+27,G-19]],2,"#e11d2e")}
-  /* газар */
-  g=c.createLinearGradient(0,G,0,490);g.addColorStop(0,"#2b0d25");g.addColorStop(.35,"#12101f");g.addColorStop(1,"#0a0b12");c.fillStyle=g;c.fillRect(-W/2,G,W,240);c.fillStyle="#ff5a4d";c.fillRect(-W/2,G,W,2.5);
-  c.globalAlpha=.3;for(let i=-N*2;i<N*2;i++){const x=i*62-(sc%62);line([[x,G+3],[x*2.6,G+110]],1.2,"#ff5a4d")}c.globalAlpha=1}
- function card(x,y,lbl,ph,hit){at(x,y,Math.sin(ph)*.08,1+hit*.35,()=>{c.globalAlpha=1-hit;box(-28,-36,56,72,8,"#f5b942");box(-25,-33,50,66,6,"#1a2148");circ(0,-13,12,"#e11d2e");circ(0,-15,6,"#ffd9b0");crown(0,-26,.42);box(-21,8,42,18,5,"#0a0b12");txt(lbl,0,17.5,lbl.length>5?9.5:11.5,"#f5b942");c.globalAlpha=1})}
- return function draw(ctx,w,h,t){
-  c=ctx;const s=h/512,W=w/s,pops=[],sc=run(t),shake=t>2.9&&t<3.25?Math.sin(t*90)*5*(3.25-t)/.35:0;
-  c.save();c.scale(s,s);c.translate(W/2,shake);
-  sky(W,t,sc);
-  const hx=-W*.17;
-  /* 1. шүхрээр буух */
-  if(t<3.6){const pl=k(t,0,1.5);at(-W/2-60+pl*(W+150),52,-.04,1,()=>{box(-38,-7,70,14,7,"#0a0b16");poly([[-34,-4],[-46,-22],[-30,-22],[-20,-4]],"#0a0b16");poly([[-6,0],[-20,20],[-4,20],[16,0]],"#171b33");circ(22,-2,2.5,"#ffd15c")})}
-  for(let i=0;i<4;i++){const x=((rnd(i+3)*W+t*(10+i*5)-sc*.08)%(W+140)+W+140)%(W+140)-W/2-70,y=40+i*27;c.globalAlpha=.16;c.fillStyle="#fff";c.beginPath();c.arc(x,y,17,0,TAU);c.arc(x+20,y+4,22,0,TAU);c.arc(x+43,y+6,14,0,TAU);c.fill();c.globalAlpha=1}
-  let y=G,kd={};
-  if(t<2.95){const d=k(t,.45,2.95),sw=Math.sin(t*3)*.13*(1-d*.7);y=-20+(G+20)*(d*.88+.12*d*d);const x=hx+Math.sin(t*3+1)*20*(1-d);chute(x,y-58,1,sw);kid(x,y,{air:1,up:1,tilt:sw,f:0})}
-  else{
-   if(t<3.8){const f=k(t,2.95,3.8);c.globalAlpha=1-f;chute(hx-f*110,G-58+f*30,1-f*.35,-f*1.1);c.globalAlpha=1}
-   /* 2. данснууд */
-   HITS.forEach((q,i)=>{const x=hx+(q-t)*V,yy=G-128,z=k(t,q,q+.3);if(t>3.6&&z<1)card(z?hx:x,yy-z*22,["1 ЦАГ","ШӨНӨ","1 ӨДӨР"][i],t*5+i,z);
-    burst(hx,yy,k(t,q,q+.6),16,["#f5b942","#34d27b","#fff"]);const p=k(t,q,q+.85);if(p>0&&p<1)pops.push(["СУЛ!",hx+66,yy-14-p*34,24,p,"#34d27b","#06240f"])});
-   /* 3. хайрцаг */
-   if(t>7.2&&t<12.6){const x=hx+118+run(STOP)-sc,f=k(t,7.2,8.45),cy=G-(1-f)*330,op=k(t,8.95,9.25),bn=t>8.45?Math.abs(Math.sin(k(t,8.45,8.8)*Math.PI))*9:0;
-    if(f<1)chute(x,cy-46,.9,Math.sin(t*4)*.07);
-    if(op>0){const a=op*(t>10.4?1-k(t,10.4,10.8):1),g=c.createLinearGradient(0,G-40,0,40);g.addColorStop(0,`rgba(255,209,92,${.75*a})`);g.addColorStop(1,"rgba(255,209,92,0)");poly([[x-22,G-40],[x-70,30],[x+70,30],[x+22,G-40]],g)}
-    box(x-29,cy-42-bn,58,42,4,"#8c1420");box(x-29,cy-27-bn,58,7,0,"#f5b942");box(x-5,cy-42-bn,10,42,0,"#c98a1f");
-    at(x-29-op*6,cy-42-bn,-op*1.9,1,()=>box(-2,-10,62,12,3,"#b81a2a"));
-    burst(x,G-52,k(t,8.95,9.8),26,["#f5b942","#ff5a4d","#fff"],120);
-    if(op>0){const u=back(k(t,9,9.5));at(x,G-52-u*74,Math.sin(t*4)*.09,u,()=>{box(-39,-29,78,58,8,"#f5b942");box(-36,-26,72,52,6,"#1a2148");circ(-17,-1,11,"#e11d2e");circ(-17,-4,6,"#ffd9b0");crown(-17,-15,.45);box(2,-14,26,5,2,"#6f7bb8");box(2,-5,20,5,2,"#6f7bb8");txt("₮",15,12,20,"#34d27b")});
-     const z=k(t,9.7,9.95);if(z>0)at(x,G-124,-.2,2.2-1.2*out(z),()=>{c.globalAlpha=z;box(-45,-12,90,24,5,"#1b8449");txt("ЗАРАГДЛАА",0,1,13,"#fff");c.globalAlpha=1})}}
-   /* 4. UC бороо */
-   if(t>GO){for(let i=0;i<34;i++){const st=10.5+rnd(i)*2.4,f=(t-st)/.95;if(f<0||f>1.5)continue;const x=(rnd(i+31)-.5)*W*1.05,b=f<1?f*f:1-Math.sin((f-1)*TAU)*.12;coin(x-(f>1?(f-1)*150:0),-20+b*(G+8),9+rnd(i+7)*5,t*7+i)}
-    [[11.5,"+60 UC"],[12.5,"+660 UC"]].forEach(([q,l])=>{for(let j=-2;j<3;j++){const tt=q+j*.13,x=hx+(tt-t)*V;if(t<tt)coin(x,G-128+j*j*6,13,t*6+j);burst(hx,G-125,k(t,tt,tt+.4),8,["#ffc94d","#fff"],38)}
-     const p=k(t,q,q+.9);if(p>0&&p<1)pops.push([l,hx+84,G-146-p*34,25,p,"#ffc94d","#3a1d00"])})}
-   const hp=hop(t),still=t<3.3||(t>STOP&&t<GO);y=G-hp;
-   circ(0,0,0,"#000");c.fillStyle="rgba(0,0,0,.4)";c.beginPath();c.ellipse(hx,G+4,22-hp*.14,4,0,0,TAU);c.fill();
-   if(!still&&!hp)for(let i=0;i<4;i++){const p=(t*3+i/4)%1;c.globalAlpha=.35*(1-p);circ(hx-16-p*42,G-3-p*9,3+p*5,"#ffb3a0")}c.globalAlpha=1;
-   const cheer=t>9.1&&t<GO;kid(hx,y-(cheer?Math.abs(Math.sin(t*8))*13:0),{run:!still,air:hp>5,f:t*13,up:cheer||hp>5,crown:cheer?-Math.abs(Math.sin(t*8+.6))*7:0,tilt:still?0:.08});
-   const l=k(t,2.95,3.6);if(l<1){c.globalAlpha=1-l;for(const q of[-1,1])for(let i=0;i<5;i++)circ(hx+q*(12+out(l)*(24+i*15)),G-3-i%2*7,8*(1-l)+3,"#ffb3a0");c.globalAlpha=1}}
-  for(const [l,x,yy,z,p,f,o] of pops){c.globalAlpha=1-p**3;txt(l,x,yy,z*back(cl(p*5)),f,o);c.globalAlpha=1}
-  /* төгсгөл: титэм томорч дараагийн давталт руу */
-  const e=k(t,13.1,14);if(e>0){c.globalAlpha=cl(e*3);const g=c.createRadialGradient(0,170,10,0,170,W*.7+200);g.addColorStop(0,"#ff4a4a");g.addColorStop(1,"#4a0712");c.fillStyle=g;c.fillRect(-W/2,-20,W,560);for(let i=0;i<14;i++){const a=i/14*TAU+t*.6;poly([[0,170],[Math.cos(a)*700,170+Math.sin(a)*700],[Math.cos(a+.2)*700,170+Math.sin(a+.2)*700]],"rgba(245,185,66,.16)")}crown(0,185,4.6*back(cl(e*2.4)),Math.sin(t*9)*.05);c.globalAlpha=1}
-  const fl=1-k(t,0,.35);if(fl>0){c.fillStyle=`rgba(74,7,18,${fl})`;c.fillRect(-W/2,-20,W,560)}
-  /* бичвэр уншигдахын тулд доод талыг харлуулна */
-  const g=c.createLinearGradient(0,G+10,0,400);g.addColorStop(0,"rgba(10,11,18,0)");g.addColorStop(1,"rgba(10,11,18,.96)");c.fillStyle=g;c.fillRect(-W/2,G+10,W,230);
-  c.restore()}
-})();
 
 /* ДАТА ХАДГАЛАЛТ: Firebase Realtime Database (бүх хүнд харагдана) */
 const store={
@@ -209,7 +152,41 @@ setTimeout(()=>{if(!cloud.loaded){cloud.slow=true;if(["#rent","#sell","#uc"].inc
 let links=store.get("links",{fb:"https://facebook.com/",ms:"https://m.me/"});
 let admin=false,page=1,first=true;
 const ADMIN_EMAILS=["altanbileg99@gmail.com"]; // Админ Gmail нэмэхдээ энд бич
-const pages=[["home","🏠","Нүүр"],["rent","🕹️","Түрээс"],["sell","👑","Зар"],["uc","🪙","UC"],["admin","⚙️","Админ"]];
+const pages=[["home","home","Нүүр"],["sell","acc","Аккаунт"],["rent","rent","Түрээс"],["uc","uc","UC"],["admin","user","Профайл"]];
+const ICO={home:'<path d="M3 11 12 3l9 8M5 9.500V21h5v-6h4v6h5V9.500"/>',acc:'<circle cx="12" cy="7.500" r="4"/><path d="M4 21c.5-5 3.500-7 8-7M14 18l2.500 2.500L21 16"/>',rent:'<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="9.500" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/>',uc:'<path d="M5 4h14l3 3v10l-3 3H5l-3-3V7z"/><path d="M7 9v4a2 2 0 0 0 4 0V9M17.500 10a2.200 2.200 0 0 0-3.500 2 2.200 2.200 0 0 0 3.500 2"/>',user:'<circle cx="12" cy="7.500" r="4"/><path d="M4 21c.5-5 3.500-7 8-7s7.500 2 8 7z"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',go:'<path d="M4 12h16m-6-6 6 6-6 6"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 5 5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="currentColor"/>',bolt:'<path d="M14 2 5 13.500h6L9 22l10-12.500h-6.500z"/>',shield:'<path d="M12 2.500 20 5.500v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',head:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h3v6H5.500A1.500 1.500 0 0 1 4 17.500zM20 13h-3v6h1.500a1.500 1.500 0 0 0 1.500-1.500zM18.500 19c0 2-2 2.500-5 2.500"/>',grid:'<path d="M3 4h8v7H3zM14 4h7v4h-7zM14 11h7v9h-7zM3 14h8v6H3z"/>',list:'<path d="M3 4h18v16H3zM3 9.500h18M3 15h18M9 4v16"/>',info:'<path d="M4 3h16v18H4z"/><path d="M12 11v6M12 7.500v.1"/>',gear:'<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',out:'<path d="M14 4H4v16h10M10 12h11m-4-4 4 4-4 4"/>',bag:'<path d="M5 8h14l1.500 13h-17zM8 8V6.500a4 4 0 0 1 8 0V8h-1.800V6.500a2.200 2.200 0 0 0-4.400 0V8z"/>',star:'<path d="m12 2 3 6.700 7.200.800-5.400 4.900 1.500 7.200L12 18l-6.300 3.600 1.500-7.200L1.800 9.500 9 8.700z"/>',plus:'<path d="M12 4v16M4 12h16"/>'};
+const I=(n,c="")=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${c}>${ICO[n]}</svg>`;
+const CROWN=w=>`<svg width="${w}" viewBox="0 0 48 36" aria-hidden="true"><defs><linearGradient id="cg" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f7a928"/><stop offset="1" stop-color="#b5600f"/></linearGradient></defs><path fill="url(#cg)" d="M8 32 2 10l12 9L24 3l10 16 12-9-6 22z"/><path fill="#7a3a08" d="M8.500 28h31l-1 4h-29z" opacity=".55"/><g fill="#ffe9a8"><circle cx="2.500" cy="9" r="2.200"/><circle cx="24" cy="3" r="2.600"/><circle cx="45.500" cy="9" r="2.200"/></g></svg>`;
+let q="",sCat="",rTerm="",itemId=0,adm="dash",actAll=false; // хайлт, шүүлтүүр, нээсэн зар, админ хэсэг
+const back=()=>go({order:"rent",item:"sell"}[location.hash.slice(1)]||"home");
+const cart=()=>mine().filter(o=>["wait","paid","ok"].includes(o.status)).length;
+function drawHead(cur){const p=cur=="admin"&&admin;document.body.className="p-"+(p?"panel":cur);$("#hd").hidden=$("#nav").hidden=cur=="home"||p;const n=cart();
+ $("#hd").innerHTML=`<div><button aria-label="Буцах" onclick="back()">${I("back")}</button></div><a href="#home"><img src="img/logo.webp" width="378" height="120" alt="KENZO GAME STORE"></a><span>${["sell","rent","uc"].includes(cur)?`<button aria-label="Хайх" onclick="findBox()">${I("find")}</button>`:""}<button aria-label="Миний захиалга" onclick="go('cart')">${I("rent")}${n?`<em>${n}</em>`:""}</button></span>`}
+function findBox(){const s=$("#srch");s.hidden=!s.hidden;if(s.hidden){q=$("#sq").value="";drawList()}else $("#sq").focus()}
+function drawList(){const e=$("#list"),f={"#sell":listSell,"#rent":listRent,"#uc":listUc}[location.hash];if(e&&f)e.innerHTML=f()}
+function openMenu(){$("#mn").innerHTML=`<img src="img/logo.webp" alt="">`+[["home","home","Нүүр"],["sell","acc","Аккаунт худалдаа"],["rent","rent","Аккаунт түрээс"],["uc","uc","UC худалдаа"],["cart","bag","Миний захиалга"],["admin","user",admin?"Админ хэсэг":"Профайл"]].map(m=>`<a href="#${m[0]}">${I(m[1])}${m[2]}</a>`).join("")+`<a href="#sell" onclick="setTimeout(toForm,150)">${I("plus")}Зар оруулах</a>`;$("#mn").showModal()}
+function toForm(){const e=$("#post");if(e)e.scrollIntoView({behavior:"smooth"})}
+const ban=(f,w,h,t)=>`<h1 class="ban"><img src="img/${f}.webp" width="${w}" height="${h}" alt="${t}"></h1>`;
+const chips=(v,cur,l)=>`<div class="chips">${l.map(([k,t])=>`<button class="${k==cur?"on":""}" aria-pressed="${k==cur}" onclick="${v}='${k}';page=1;render()">${t}</button>`).join("")}</div>`;
+const hit=(...t)=>!q||t.join(" ").toLowerCase().includes(q);
+const CATS=["Багаж","Эпик","Легендар"],inCat=s=>!sCat||(s.cat?s.cat==sCat:(s.name+" "+(s.desc||"")).toLowerCase().includes(sCat.toLowerCase()));
+function listSell(){const l=sells.filter(s=>inCat(s)&&hit(s.name,s.desc||""));
+ return listMsg(l,sells.length?"Тохирох зар алга.":"Одоогоор зар алга.")+`<div class="grid">${l.map(s=>`<div class="card">${imgTag(s.img,"🎮")}<div class="cb"><b>${esc(s.name)}</b><span class="pr">${I("coin",'style="color:#ffb21c"')}<span class="price">${fmt(s.price)}</span></span><button class="btn" onclick="openItem(${Number(s.id)})">Дэлгэрэнгүй${I("go")}</button></div></div>`).join("")}</div>`}
+function openItem(id){itemId=id;go("item")}
+function listRent(){const pp=6,all=rent.filter(a=>(!rTerm||opts(a).some(o=>o.id==rTerm))&&hit(a.name,a.desc||"")),tot=Math.max(1,Math.ceil(all.length/pp));if(page>tot)page=tot;
+ return listMsg(all,rent.length?"Тохирох данс алга.":"Одоогоор түрээсийн данс алга.")+`<div class="grid">${all.slice((page-1)*pp,page*pp).map(a=>{const b=isBusy(a),h=held(a.id);return `<div class="card">${imgTag(a.img,"🎮",`<span class="st ${b?"busy":h?"wait":"free"}">${b?"Түрээслэгдсэн":h?"Захиалга хийгдэж байна":"Сул"}</span>`)}<div class="cb"><b>${esc(a.name)}</b>${accRate(a.id)}${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr">${I("clock")}<small>${esc(o.short)}</small><i>|</i><span class="price">${fmt(o.price)}</span></span>`).join("")}
+  ${b&&a.until?`<small class="busy">Сул болох хүртэл <b class="cd" data-cd="${Number(a.until)}">${left(a.until)}</b> (${hm(a.until)})</small>`:""}
+  ${b||h?waitBtn(a):pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах${I("go")}</button>`:`<a class="btn" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах${I("go")}</a>`}</div></div>`}).join("")}</div>
+ <div class="pg">${all.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>`}
+/* UC зураг: загварын зоос. Админ шинээр зураг оруулбал (own) тэр нь гарна */
+function listUc(){const l=[...uc].sort((a,b)=>a.uc-b.uc).map((u,i)=>({...u,i})).filter(u=>hit(u.uc+" uc"));
+ return listMsg(l,uc.length?"Тохирох UC алга.":"Одоогоор UC алга.")+`<div class="ucg ${l.length>4?"many":""}">${l.map(u=>`<div class="card"><img class="ui ${u.own&&u.img?"own":""}" src="${u.own&&u.img?esc(u.img):`img/uc${Math.min(u.i,4)+1}.webp`}" alt=""><div class="cb"><b>${esc(u.uc)} UC</b><span class="price">${fmt(u.price)}</span><a class="btn" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a></div></div>`).join("")}</div>`}
+/* АДМИН: сүүлийн үйлдлүүд, тоо, хэрэглэгчид */
+const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return m<1?"дөнгөж сая":m<60?m+" мин өмнө":m<1440?Math.floor(m/60)+" цаг өмнө":Math.floor(m/1440)+" өдөр өмнө"};
+function acts(){const S={wait:["Төлөөгүй","x"],paid:["Шинэ","n"],ok:["Идэвхтэй",""],done:["Дууссан","x"],no:["Татгалзсан","x"]};
+ return [...orders.map(o=>({n:splitRef(o.contact).c,a:"Түрээс захиаллаа: "+o.name,t:o.t,b:S[o.status]||["",""]})),...pend.map(p=>({n:p.contact,a:p.type=="rent"?"Түрээсийн зар орууллаа":"Аккаунт зар орууллаа",t:p.t,b:["Шинэ","n"]})),...reviews.map(v=>({n:v.n,a:"Үнэлгээ өглөө: "+v.s+" ★",t:v.t,b:["Нийтэлсэн",""]}))].sort((x,y)=>y.t-x.t)}
+const actRow=x=>{const n=String(x.n||"Зочин");return `<div class="act"><span class="av">${esc([...n][0].toUpperCase())}</span><span><b>${esc(n)}</b><small>${esc(x.a)}</small></span><span><small>${ago(x.t)}</small><span class="bdg ${x.b[1]}">${x.b[0]}</span></span></div>`};
+function people(){const m={};const add=(u,n,k)=>{if(!u)return;const p=m[u]=m[u]||{n:"",o:0,z:0};p.n=p.n||n;if(k)p[k]++};orders.forEach(o=>add(o.uid,splitRef(o.contact).c,"o"));pend.forEach(p=>add(p.uid,p.contact+" · "+p.email,"z"));Object.values(info).forEach(i=>i&&i.uid&&add(i.uid,i.contact+" · "+i.email,"z"));reviews.forEach(v=>add(v.uid,v.n));return Object.values(m)}
+const setAdm=k=>{adm=k;editing=null;render()};
 let timer,tick,softT;
 let ntf={},pay={},orders=[],holds={},cust=null,ordId=0; // захиалга
 let user=null,pend=[],info={},working=false; // pend: хүлээгдэж буй зар, info: зар эзний холбоо барих (зөвхөн админ)
@@ -223,8 +200,8 @@ function softRender(){
  render();keep.forEach(([i,o])=>{const n=document.getElementById(i);if(o&&n)n.replaceWith(o)});scrollTo(0,y)}
 function render(){
  clearInterval(timer);clearInterval(tick);
- const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)||h=="order"?h:"home",badge=pend.length+orders.filter(o=>o.status=="paid").length;
- $("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==(cur=="order"?"rent":cur)?"on":""}"><span>${p[1]}</span>${p[2]}${p[0]=="admin"&&admin&&badge?`<em>${badge}</em>`:""}</a>`).join("");
+ const h=(location.hash||"#home").slice(1);const cur=pages.some(p=>p[0]==h)||["order","item","cart"].includes(h)?h:"home",badge=pend.length+orders.filter(o=>o.status=="paid").length;
+$("#nav").innerHTML=pages.map(p=>`<a href="#${p[0]}" class="${p[0]==({order:"rent",item:"sell"}[cur]||cur)?"on":""}">${I(p[1])}${p[2]}${p[0]=="admin"&&admin&&badge?`<em>${badge}</em>`:""}</a>`).join("");drawHead(cur);
  $("#app").innerHTML=views[cur]();$("#about").hidden=cur!="home";drawTeam();
  if(views[cur+"_init"])views[cur+"_init"]();
  scrollTo(0,0);
@@ -236,34 +213,14 @@ const gtBar=()=>gtN===null?"":`<span>${gtN>=GOAL?"Гацуур бүрэн чим
 async function gtLive(){const E=()=>document.querySelectorAll(".gtc");if(!E().length||!shopTree||!window.kzDb)return;E().forEach(e=>e.hidden=false);if(Date.now()-gtAt<30000)return;gtAt=Date.now();
  try{const r=await fetch(window.kzDb+"/orns/"+shopTree+".json?shallow=true");if(!r.ok)return;gtN=Object.keys(await r.json()||{}).length;E().forEach(e=>{e.querySelector(".gtp").innerHTML=gtBar();if(gtN>=GOAL)e.querySelector("a").textContent="Гацуур харах"})}catch(e){}}
 const views={
- home(){return `<div class="hero" id="hero"><canvas id="intro" aria-hidden="true"></canvas>
-  <div id="slides"><div class="slide on"><h1>KENZO<br>GAME STORE</h1><p class="hint">Play · Buy · Enjoy</p></div>
-  <div class="slide"><h1>PUBG Mobile<br>аккаунт түрээс</h1><p class="hint">Цагаар, шөнөөр, өдрөөр.</p></div>
-  <div class="slide"><h1>Аккаунтаа<br>зараарай</h1><p class="hint">Зураг, үнээ оруулаад л болоо.</p></div>
-  <div class="slide"><h1>UC<br>худалдаа</h1><p class="hint">Messenger-ээр захиална.</p></div></div>
-  <div class="bar"><i></i></div>
-  <button class="btn" onclick="go('rent')">Дэлгүүрт нэвтрэх</button></div>${gtCard()}`},
- home_init(){
-  const s=[...document.querySelectorAll(".slide")],cv=$("#intro"),bar=$("#hero .bar i"),x=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let cur=0,last=0,t=0;
-  const show=()=>{const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
-   intro(x,w,h,t);const n=CUES.filter(q=>t>=q).length-1;if(n!=cur){s[cur].classList.remove("on");s[n].classList.add("on");cur=n}bar.style.transform=`scaleX(${t/INTRO})`};
-  if(calm){t=9.95;show();return}
-  const loop=now=>{if(!cv.isConnected)return;if(last)t+=Math.min(.1,(now-last)/1000);last=now;
-   if(t>=INTRO){if(first){first=false;go("rent");return}t-=INTRO}
-   show();requestAnimationFrame(loop)};
-  requestAnimationFrame(loop)
- },
- rent(){
-  const pp=6,tot=Math.max(1,Math.ceil(rent.length/pp));if(page>tot)page=tot;
-  const list=rent.slice((page-1)*pp,page*pp);
-  return `<h2>Аккаунт түрээс</h2><p class="hint">Нэг хуудсанд 6 аккаунт. Ногоон нь сул. Улаан дээр 🔔 дарвал сул болмогц мэдэгдэнэ.</p>${spinBox()}
-  ${myRef()?`<div class="box"><b>🎁 Найзынхаа урилгаар орж ирлээ</b><p class="hint">Доороос дансаа сонгоод захиалаарай. Төлбөр баталгаажмагц найзад чинь 1 үнэгүй цаг орно.</p></div>`:""}${myOrders()}${listMsg(rent,"Одоогоор түрээсийн данс алга.")}
-  <div class="grid">${list.map(a=>`<div class="card">${imgTag(a.img,"🎮")}<div class="cb"><b>${esc(a.name)}</b>${accRate(a.id)}
-  ${a.desc?`<small>${esc(a.desc)}</small>`:""}${opts(a).map(o=>`<span class="pr"><small>${esc(o.short)}</small><span class="price">${fmt(o.price)}</span></span>`).join("")}
-  <span class="${isBusy(a)?"busy":held(a.id)?"wait":"free"}">${isBusy(a)?"Түрээслэгдсэн"+(a.until?`<br><small>Сул болох хүртэл <b class="cd" data-cd="${Number(a.until)}">${left(a.until)}</b> (${hm(a.until)})</small>`:""):held(a.id)?"Захиалга хийгдэж байна":"Сул"}</span>
-  ${isBusy(a)||held(a.id)?waitBtn(a):pay.acct?`<button class="btn" onclick="openOrder(${Number(a.id)})">Захиалах</button>`:`<a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a>`}</div></div>`).join("")}</div>
-  <div class="pg">${rent.length<=pp?"":Array.from({length:tot},(_,i)=>`<button class="${i+1==page?"on":""}" onclick="page=${i+1};render()">${i+1}</button>`).join("")}</div>${inviteBox()}${reviewBox()}`},
+home(){const b=(l,t,w,h,a,f)=>`<button class="hs" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%" aria-label="${a}" onclick="${f}"></button>`;
+  return `<div class="hm"><h1 class="sr">KENZO GAME STORE: PUBG Mobile дэлгүүр. Таны тоглоомын ертөнцийг илүү хүчирхэг болгоё!</h1><img src="img/home.webp" width="1248" height="2277" alt="">${b(1,4,16,8,"Цэс","openMenu()")}${b(83,.5,16,9,"Профайл","go('admin')")}${b(11,59,23,14,"Аккаунт худалдаа","go('sell')")}${b(39,59,22,14,"Аккаунт түрээс","go('rent')")}${b(67,59,22,14,"UC худалдаа","go('uc')")}${b(13,74,73,8.5,"Дэлгүүрт нэвтрэх","go('rent')")}</div><div class="pad">${gtCard()}</div>`},
+ /* Эхний удаа 14 секунд хөдлөхгүй байвал дэлгүүр рүү өөрөө орно */
+ home_init(){if(first&&!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setTimeout(()=>{if(scrollY<40&&!$("#mn").open){first=false;go("rent")}},14000)},
+ rent(){return `${ban("rent",1224,333,"Аккаунт түрээс. Тоглоомоо түрээсэлж, туршаад үз!")}${spinBox()}
+  ${myRef()?`<div class="box"><b>🎁 Найзынхаа урилгаар орж ирлээ</b><p class="hint">Доороос дансаа сонгоод захиалаарай. Төлбөр баталгаажмагц найзад чинь 1 үнэгүй цаг орно.</p></div>`:""}${myOrders()}${chips("rTerm",rTerm,[["","Бүх хугацаа"],["h","1 цаг"],["n","Шөнө"],["d","1 өдөр"]])}<div id="list">${listRent()}</div>${inviteBox()}${reviewBox()}`},
+ cart(){return `<h2 style="margin-top:10px">Миний захиалга</h2>${myOrders()||`<div class="box"><p class="hint">Танд идэвхтэй захиалга алга.</p></div>`}<button class="btn" onclick="go('rent')">Түрээс үзэх</button>`},
+ item(){const s=sells.find(x=>x.id==itemId);return s?`<div class="box" style="margin-top:8px">${s.img?`<img class="pic" style="max-height:460px;object-fit:contain" src="${esc(s.img)}" alt="">`:""}<h2 style="margin:0">${esc(s.name)}</h2><div class="sum">${fmt(s.price)}</div>${s.desc?`<p style="margin:8px 0;white-space:pre-line;overflow-wrap:anywhere">${esc(s.desc)}</p>`:""}<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${esc(links.fb)}" target="_blank" rel="noopener">Холбогдох (Facebook)</a></div><button class="btn alt" onclick="go('sell')">Буцах</button>`:`${listMsg([],"Энэ зар олдсонгүй.")}<button class="btn alt" onclick="go('sell')">Бүх зар үзэх</button>`},
  order(){
   const a=rent.find(x=>x.id==ordId),mine=orders.find(o=>o.uid==cust&&o.acc==ordId&&["wait","paid","ok"].includes(o.status)),back=`<button class="btn alt" onclick="go('rent')">Буцах</button>`;
   if(mine)return `<h2>Миний захиалга</h2>${orderCard(mine)}${back}`;
@@ -276,41 +233,29 @@ const views={
   <div class="kv"><span>Нийт төлөх</span><span class="sum" id="ot"></span></div><p class="free" id="os" aria-live="polite"></p>
   <button class="btn" id="ob" style="margin-top:10px" onclick="makeOrder()">Захиалга үүсгэх</button></div>${back}`},
  order_init(){if($("#ok"))calcOrder()},
- sell(){return `<h2>Аккаунт зар</h2>
+ sell(){return `${ban("sell",1230,333,"Аккаунт худалдаа. Өөрийн дуртай аккаунтаа худалдаж ав!")}${chips("sCat",sCat,[["","Бүх зар"],...CATS.map(c=>[c,c])])}<div id="list">${listSell()}</div><div id="post" style="margin-top:16px"></div>
   ${user?`<div class="box" id="sform"><b>Зар оруулах</b><p class="hint">Админ баталгаажуулсны дараа сайт дээр гарна.</p>
   <select id="sk" aria-label="Зарын төрөл" onchange="document.getElementById('st').hidden=this.value!='rent'"><option value="sell">Аккаунтаа зарах</option><option value="rent">Аккаунтаа түрээслүүлэх</option></select>
   <input id="sn" maxlength="80" placeholder="Аккаунтын нэр (жишээ: Ace · 100+ Skin)"><input id="sp" type="text" inputmode="numeric" placeholder="Үнэ (₮)">
   <input id="st" maxlength="40" placeholder="Түрээсийн хугацаа (1 цаг, 1 өдөр...)" hidden><textarea id="sd" rows="2" maxlength="500" placeholder="Тайлбар"></textarea>
   <input id="sc" maxlength="100" placeholder="Утас эсвэл Facebook (зөвхөн админд харагдана)">
   <input id="sf" type="file" accept="image/*"><button class="btn" id="sb" onclick="submitAd()">Админд илгээх</button></div>
-  ${myAds()}`:`<div class="box"><b>Зар оруулах</b><p class="hint">Аккаунтаа зарах эсвэл түрээслүүлэхийн тулд эхлээд нэвтэрнэ үү.</p>${loginBox()}</div>`}
-  ${listMsg(sells,"Одоогоор зар алга.")}${sells.map(s=>`<div class="box">${s.img?`<img class="pic" src="${esc(s.img)}" alt="">`:""}<b>${esc(s.name)}</b><div class="price">${fmt(s.price)}</div><p class="hint">${esc(s.desc||"")}</p>
-  <a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(links.fb)}" target="_blank" rel="noopener">Холбогдох (Facebook)</a></div>`).join("")}`},
- uc(){return `<h2>UC худалдаа</h2><p class="hint">Шуурхай хүргэлт, найдвартай төлбөр, 24/7 дэмжлэг.</p>${listMsg(uc,"Одоогоор UC алга.")}
-  <div class="grid">${uc.map(u=>`<div class="card">${imgTag(u.img,"🪙")}<div class="cb"><b>${u.uc} UC</b><span class="price">${fmt(u.price)}</span>
-  <a class="btn" style="text-align:center;text-decoration:none" href="${esc(links.ms)}" target="_blank" rel="noopener">Захиалах</a></div></div>`).join("")}</div>`},
+  ${myAds()}`:`<div class="box"><b>Зар оруулах</b><p class="hint">Аккаунтаа зарах эсвэл түрээслүүлэхийн тулд эхлээд нэвтэрнэ үү.</p>${loginBox()}</div>`}`},
+ uc(){return `${ban("ucb",1378,262,"UC худалдаа. Шууд, хурдан, найдвартай!")}<div id="list">${listUc()}</div><div class="feat"><div>${I("bolt")}<span>Шуурхай<br>хүргэлт</span></div><div>${I("shield",'style="color:#4d8dff"')}<span>Аюулгүй<br>төлбөр</span></div><div>${I("head")}<span>24/7<br>Дэмжлэг</span></div></div>`},
  admin(){
-  if(user&&!admin)return `<h2>Админ хэсэг</h2><div class="box"><p class="hint">${esc(user.email)} админ биш байна.</p><button class="btn alt" onclick="fbLogout()">Гарах</button></div>`;
-  if(!admin)return `<h2>Админ нэвтрэх</h2><p class="hint">Зөвхөн админ нэвтэрнэ. Энгийн зочинд энэ хуудас хэрэггүй.</p>
-   <div class="box">${loginBox()}<p class="hint" id="ae2"></p></div>`;
-  return `<h2>Админ хэсэг</h2>
-  <div class="box" id="cloud">${cloudHtml()}</div>
-  <div class="box"><b>Захиалга (${orders.filter(o=>o.status=="paid").length} шинэ баримт)</b>${orders.filter(o=>["paid","ok","wait"].includes(o.status)).map(orderRow).join("")||"<p class='hint'>Захиалга алга</p>"}</div>
-  <div class="box"><b>Баталгаажуулах зар (${pend.length})</b>${pend.map(pendRow).join("")||"<p class='hint'>Хүлээгдэж буй зар алга</p>"}</div>
-  <div class="box" id="rform"><b>Аккаунт түрээс нэмэх</b><input id="rname" placeholder="Нэр">${priceFields("r",{})}<input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div>
-  <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div>
-  <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>
-  <div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>
-  <div class="box"><b>🎄 KENZO-гийн сэтгэгдлийн гацуур</b>${stAdmin()}</div>
-  <div class="box"><b>🎄 Шинэ жилийн гацуур</b>${gtAdmin()}</div>
-  <div class="box"><b>🎡 Азын хүрд</b>${wheelAdmin()}</div>
-  <div class="box"><b>Найзаа урь</b>${refAdmin()}</div>
-  <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div>
-  <div class="box"><b>Утасны мэдэгдэл</b>${ntfHtml()}</div>
-  <div class="box"><b>Midman</b><p class="hint">Нүүр хуудсанд баннерын доор гарна. 3 хүртэл хүн. Хасах бол нэр, линкийг нь хоослоод хадгална.</p>${teamAdmin()}</div>
-  <div class="box"><b>Төлбөр хүлээн авах данс</b><p class="hint">Захиалсан хүнд харагдана. Хоосон бол «Захиалах» товч Messenger рүү явна.</p><input id="pb" maxlength="40" value="${esc(pay.bank||"")}" placeholder="Банк (жишээ: Хаан банк)"><input id="pa" maxlength="40" value="${esc(pay.acct||"")}" placeholder="Дансны дугаар"><input id="ph" maxlength="60" value="${esc(pay.holder||"")}" placeholder="Хүлээн авагчийн нэр"><input id="pn" type="text" inputmode="numeric" value="${pay.night||""}" placeholder="Ерөнхий шөнийн үнэ (өөрийн шөнийн үнэгүй дансанд)"><label class="hint" for="pq">Банкны QR зураг (банкны апп дээрх QR-ынхаа дэлгэцийн зураг)</label><input id="pq" type="file" accept="image/*">${safeImg(pay.qr)?`<img src="${safeImg(pay.qr)}" alt="Одоогийн QR" style="display:block;width:160px;border-radius:10px;margin:0 0 10px"><button class="btn alt" style="margin-bottom:8px" onclick="dropQr(this)">QR устгах</button>`:""}<button class="btn" onclick="savePay()">Хадгалах</button></div>
-  <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div>
-  <button class="btn alt" onclick="fbLogout()">Гарах</button>`}
+  if(!admin)return `<h2 style="margin-top:10px">Профайл</h2>${user?`<div class="box"><b>${esc(user.email)}</b><p class="hint">Нэвтэрсэн байна.</p><button class="btn alt" onclick="fbLogout()">Гарах</button></div>${myAds()}`:`<div class="box"><b>Нэвтрэх</b><p class="hint">Нэвтэрвэл аккаунтаа зарах, түрээслүүлэх зар оруулна. Түрээслэхэд нэвтрэх шаардлагагүй.</p>${loginBox()}</div>`}<div class="two"><button class="btn" onclick="go('cart')">Миний захиалга</button><button class="btn alt" onclick="go('sell');setTimeout(toForm,150)">Зар оруулах</button></div>`;
+  const paid=orders.filter(o=>o.status=="paid").length,A=acts(),tabs=[["dash","grid","Хяналтын самбар",paid],["ads","list","Бүх зарууд",pend.length],["uc","uc","UC-ийн үнэ"],["ppl","acc","Хэрэглэгчид"],["info","info","Мэдээлэл"],["set","gear","Тохиргоо"]];
+  const V={
+  dash:()=>`<div class="sts"><div class="s1">${I("user")}<span>Нийт хэрэглэгч</span><b>${people().length.toLocaleString("en-US")}</b></div><div class="s2">${I("bag")}<span>Нийт зар</span><b>${(rent.length+sells.length+pend.length).toLocaleString("en-US")}</b></div><div class="s3">${I("uc",'style="fill:none;stroke:currentColor"')}<span>Нийт захиалга</span><b>${orders.length.toLocaleString("en-US")}</b></div><div class="s4">${I("star")}<span>Идэвхтэй зар</span><b>${(rent.filter(a=>!isBusy(a)).length+sells.length).toLocaleString("en-US")}</b></div></div>
+   <div class="row2"><div class="box"><div class="acth"><b>Сүүлийн үйлдлүүд</b>${A.length>3?`<button onclick="actAll=!actAll;render()">${actAll?"Хураах":"Бүгдийг харах →"}</button>`:""}</div>${A.slice(0,actAll?40:3).map(actRow).join("")||"<p class='hint'>Үйлдэл алга</p>"}</div><img src="img/promo.webp" width="471" height="666" alt="KENZO GAME STORE. Тоглоомоо илүү хүчирхэг болгоё!"></div>
+   <div class="box"><b>Захиалга (${orders.filter(o=>o.status=="paid").length} шинэ баримт)</b>${orders.filter(o=>["paid","ok","wait"].includes(o.status)).map(orderRow).join("")||"<p class='hint'>Захиалга алга</p>"}</div>`,
+  ads:()=>`<div class="box"><b>Баталгаажуулах зар (${pend.length})</b>${pend.map(pendRow).join("")||"<p class='hint'>Хүлээгдэж буй зар алга</p>"}</div> <div class="box" id="rform"><b>Аккаунт түрээс нэмэх</b><input id="rname" placeholder="Нэр">${priceFields("r",{})}<input id="rf" type="file" accept="image/*"><button class="btn" onclick="addRent()">Нэмэх</button></div> <div class="box"><b>Түрээсийн жагсаалт</b> <button class="alt" onclick="clearAll('rent',this)">Бүгдийг устгах</button>${rent.map(rentRow).join("")}</div> <div class="box"><b>Зарууд</b> <button onclick="clearAll('sells',this)">Бүгдийг устгах</button>${sells.map(sellRow).join("")||"<p class='hint'>Зар алга</p>"}</div>`,
+  uc:()=>`<div class="box" id="uform"><b>UC нэмэх</b><input id="un" type="text" inputmode="numeric" placeholder="UC хэмжээ (жишээ: 60)"><input id="up" type="text" inputmode="numeric" placeholder="Үнэ (₮)"><input id="uf" type="file" accept="image/*"><button class="btn" onclick="addUC()">Нэмэх</button></div><div class="box"><b>UC тариф</b> <button onclick="clearAll('uc',this)">Бүгдийг устгах</button>${uc.map(ucRow).join("")}</div>`,
+  ppl:()=>`<div class="box"><b>Хэрэглэгчид (${people().length})</b><p class="hint">Захиалга өгсөн, зар оруулсан, үнэлгээ бичсэн хүмүүс.</p>${people().map(p=>`<div class="li"><span>${esc(p.n||"Зочин")}<br><small class="hint">${p.o} захиалга · ${p.z} зар</small></span></div>`).join("")}</div><div class="box"><b>Найзаа урь</b>${refAdmin()}</div> <div class="box"><b>Үнэлгээ${rvOn&&reviews.length?` (${reviews.length} · ★ ${avg(reviews)})`:""}</b>${rvAdmin()}</div> <div class="box"><b>Midman</b><p class="hint">Нүүр хуудсанд баннерын доор гарна. 3 хүртэл хүн. Хасах бол нэр, линкийг нь хоослоод хадгална.</p>${teamAdmin()}</div>`,
+  info:()=>`<div class="box" id="cloud">${cloudHtml()}</div> <div class="box"><b>🎄 KENZO-гийн сэтгэгдлийн гацуур</b>${stAdmin()}</div> <div class="box"><b>🎄 Шинэ жилийн гацуур</b>${gtAdmin()}</div> <div class="box"><b>🎡 Азын хүрд</b>${wheelAdmin()}</div>`,
+  set:()=>`<div class="box"><b>Төлбөр хүлээн авах данс</b><p class="hint">Захиалсан хүнд харагдана. Хоосон бол «Захиалах» товч Messenger рүү явна.</p><input id="pb" maxlength="40" value="${esc(pay.bank||"")}" placeholder="Банк (жишээ: Хаан банк)"><input id="pa" maxlength="40" value="${esc(pay.acct||"")}" placeholder="Дансны дугаар"><input id="ph" maxlength="60" value="${esc(pay.holder||"")}" placeholder="Хүлээн авагчийн нэр"><input id="pn" type="text" inputmode="numeric" value="${pay.night||""}" placeholder="Ерөнхий шөнийн үнэ (өөрийн шөнийн үнэгүй дансанд)"><label class="hint" for="pq">Банкны QR зураг (банкны апп дээрх QR-ынхаа дэлгэцийн зураг)</label><input id="pq" type="file" accept="image/*">${safeImg(pay.qr)?`<img src="${safeImg(pay.qr)}" alt="Одоогийн QR" style="display:block;width:160px;border-radius:10px;margin:0 0 10px"><button class="btn alt" style="margin-bottom:8px" onclick="dropQr(this)">QR устгах</button>`:""}<button class="btn" onclick="savePay()">Хадгалах</button></div> <div class="box"><b>Facebook ба Messenger линк</b><input id="lf" value="${esc(links.fb)}" placeholder="Facebook линк"><input id="lm" value="${esc(links.ms)}" placeholder="Messenger линк"><button class="btn" onclick="saveLinks()">Хадгалах</button></div> <div class="box"><b>Утасны мэдэгдэл</b>${ntfHtml()}</div>`};
+  return `<div class="adm"><aside class="side"><div><a href="#home" aria-label="Сайт руу буцах"><img src="img/adm.webp" width="270" height="210" alt="KENZO ADMIN"></a>${tabs.map(t=>`<button class="${t[0]==adm?"on":""}" onclick="setAdm('${t[0]}')">${I(t[1])}<span>${t[2]}</span>${t[3]?`<em>${t[3]}</em>`:""}</button>`).join("")}<button onclick="fbLogout()">${I("out")}<span>Гарах</span></button></div></aside>
+  <div class="dash"><div class="ah">${CROWN(44)}<div><h2>Админ Хэсэг</h2><p>Бүх үйл ажиллагааг удирдана</p></div><span>${CROWN(17)} Админ</span></div>${V[adm]()}</div></div>`}
 };
 let editing=null;
 function toast(t,c){document.querySelectorAll(".tst").forEach(x=>x.remove());const d=document.createElement("div");d.className="tst";d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);background:"+(c||"#e11d2e")+";padding:12px;border-radius:10px;z-index:9;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
@@ -322,7 +267,7 @@ function rentRow(a){
  if(isEd("rent",a.id))return `<div class="li" style="display:block"><input id="ename" value="${esc(a.name)}" placeholder="Нэр">${priceFields("e",prices(a))}${opts(a).some(o=>o.id=="u")?`<p class="hint">Одоогийн үнэ: ${esc(a.term)} · ${fmt(a.price)}. Дээр үнэ бичвэл солигдоно.</p>`:""}${edBtns}</div>`;
  return `<div class="li"><span>${esc(a.name)}<br><small class="hint">${opts(a).map(o=>esc(o.short)+" "+fmt(o.price)).join(" · ")}</small>${owner(a.id)}</span><span><button onclick="startEdit('rent',${a.id})">Засах</button> <button onclick="toggleRent(${a.id})">${isBusy(a)?"Сул болгох":"Түрээслэгдсэн"}</button> <button onclick="delRent(${a.id})">Устгах</button></span></div>${untilRow(a)}`}
 function sellRow(x){
- if(isEd("sells",x.id))return `<div class="li" style="display:block"><input id="en" value="${esc(x.name)}" placeholder="Нэр"><input id="ep" type="text" inputmode="numeric" value="${x.price}" placeholder="Үнэ"><textarea id="ed" rows="2" placeholder="Тайлбар">${esc(x.desc||"")}</textarea>${edBtns}</div>`;
+ if(isEd("sells",x.id))return `<div class="li" style="display:block"><input id="en" value="${esc(x.name)}" placeholder="Нэр"><input id="ep" type="text" inputmode="numeric" value="${x.price}" placeholder="Үнэ"><textarea id="ed" rows="2" placeholder="Тайлбар">${esc(x.desc||"")}</textarea><label class="hint" for="ec">Ангилал</label><select id="ec"><option value="">Сонгоогүй</option>${CATS.map(c=>`<option ${x.cat==c?"selected":""}>${c}</option>`).join("")}</select>${edBtns}</div>`;
  return `<div class="li"><span>${esc(x.name)} · ${fmt(x.price)}${owner(x.id)}</span><span><button onclick="startEdit('sells',${x.id})">Засах</button> <button onclick="delSell(${x.id})">Устгах</button></span></div>`}
 function ucRow(u){
  if(isEd("uc",u.id))return `<div class="li" style="display:block"><input id="en" type="text" inputmode="numeric" value="${u.uc}" placeholder="UC хэмжээ"><input id="ep" type="text" inputmode="numeric" value="${u.price}" placeholder="Үнэ">${edBtns}</div>`;
@@ -332,8 +277,8 @@ async function saveEdit(){
  if(ea&&!ep.some(Boolean)&&!opts(ea).some(o=>o.id=="u"))return toast("Цаг, шөнө, өдрийн аль нэг үнийг бичнэ үү.");
  const img=await readImg("ef");
  if(k=="rent"){const a=rent.find(x=>x.id==id);a.name=$("#ename").value.trim()||a.name;if(ep.some(Boolean))setPrices(a,...ep);if(img)a.img=img;store.set("rent",rent)}
- else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();if(img)x.img=img;store.set("sells",sells)}
- else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img)u.img=img;store.set("uc3",uc)}
+ else if(k=="sells"){const x=sells.find(y=>y.id==id);x.name=$("#en").value.trim()||x.name;x.price=num($("#ep").value)||x.price;x.desc=$("#ed").value.trim();x.cat=$("#ec").value;if(img)x.img=img;store.set("sells",sells)}
+ else{const u=uc.find(y=>y.id==id);u.uc=num($("#en").value)||u.uc;u.price=num($("#ep").value)||u.price;if(img){u.img=img;u.own=true}store.set("uc3",uc)}
  editing=null;render()}
 /* MIDMAN (kz/team): 3 хүртэл хүн {n:нэр, r:үүрэг, l:Facebook линк, i:зураг} */
 let team=[];
@@ -396,7 +341,7 @@ function termMs(t){const m=String(t||"").toLowerCase().replace(/minut/g,"мин�
 function endOf(o){const n=Date.now();if(o.kind=="night"){const d=24*H,l=n+8*H;let e=Math.floor(l/d)*d+8*H;if(e<=l)e+=d;return e-8*H}const m=termMs(o.term);return m?n+m*o.qty:0}
 const toLocal=t=>t?new Date(t+8*H).toISOString().slice(0,16):"",fromLocal=v=>v?Date.parse(v+":00+08:00"):0;
 let lastBusy="";
-setInterval(()=>{const k=rent.filter(isBusy).map(a=>a.id).join();if(k!=lastBusy){lastBusy=k;if(["#rent","#order","#admin"].includes(location.hash))softRender()}sweep()},15000);
+setInterval(()=>{const k=rent.filter(isBusy).map(a=>a.id).join();if(k!=lastBusy){lastBusy=k;if(["#rent","#order","#cart","#admin"].includes(location.hash))softRender()}sweep()},15000);
 /* Дууссан захиалгыг админ хуудас нээлттэй үед хаана */
 async function sweep(){if(!admin||working||!cloud.loaded)return;const o=orders.find(o=>{if(o.status!="ok")return false;const a=rent.find(x=>x.id==o.acc);return a&&a.ord==o.code&&a.until&&Date.now()>=a.until});if(!o)return;working=true;try{await fbEnd(o)}catch(e){console.error(e)}finally{working=false}}
 
@@ -868,14 +813,14 @@ function delRent(id){dropInfo([id]);rent=rent.filter(x=>x.id!=id);store.set("ren
 function delSell(id){dropInfo([id]);sells=sells.filter(x=>x.id!=id);store.set("sells",sells);render()}
 function saveLinks(){links={fb:$("#lf").value.trim(),ms:$("#lm").value.trim()};store.set("links",links);render()}
 function readImg(id){return new Promise(res=>{const el=$("#"+id),f=el&&el.files[0];if(!f)return res("");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(f)})}
-function imgTag(s,e){return `<div class="img">${s?`<img src="${esc(s)}" alt="">`:e}</div>`}
-async function addUC(){const n=num($("#un").value),p=num($("#up").value);if(!n)return toast("UC хэмжээгээ бичнэ үү.");if(!p)return toast("Үнээ бичнэ үү.");const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img});store.set("uc3",uc);render()}
+function imgTag(s,e,x=""){return `<div class="img">${s?`<img src="${esc(s)}" alt="">`:e}${x}</div>`}
+async function addUC(){const n=num($("#un").value),p=num($("#up").value);if(!n)return toast("UC хэмжээгээ бичнэ үү.");if(!p)return toast("Үнээ бичнэ үү.");const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img,own:!!img});store.set("uc3",uc);render()}
 function delUC(id){uc=uc.filter(x=>x.id!=id);store.set("uc3",uc);render()}
 let armed="";
 function clearAll(k,b){if(armed!=k){armed=k;b.textContent="Дахин дарж баталгаажуул";return}armed="";if(k=="rent"){dropInfo(rent.map(x=>x.id));rent=[];store.set("rent",rent)}else if(k=="sells"){dropInfo(sells.map(x=>x.id));sells=[];store.set("sells",sells)}else{uc=[];store.set("uc3",uc)}render()}
 addEventListener("focusin",e=>{if(e.target.matches("input,textarea")){$("#nav").style.display="none";setTimeout(()=>e.target.scrollIntoView({block:"center"}),300)}});
 addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement.matches("input,textarea"))$("#nav").style.display=""},150));
-addEventListener("hashchange",render);render();
+addEventListener("hashchange",()=>{q=$("#sq").value="";$("#srch").hidden=true;page=1;if($("#mn").open)$("#mn").close();render()});render();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
