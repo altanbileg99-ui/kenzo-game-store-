@@ -1,0 +1,13 @@
+{
+  "name": "kenzo-game-store",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-17",
+  // Dashboard дээрх одоогийн тохиргоог хэвээр үлдээнэ
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "assets": { "directory": "./", "binding": "ASSETS" },
+  // Чат туслахын тархи: Cloudflare Workers AI. API түлхүүр шаардахгүй
+  "ai": { "binding": "AI" },
+  // Нэг хүн минутад 10 асуулт
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
+}

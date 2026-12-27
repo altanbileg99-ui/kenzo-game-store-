@@ -6,6 +6,9 @@ PUBG Mobile данс түрээс, данс зарах зар, UC худалда
 
 ## Файл
 - `index.html`: дэлгүүрийн бүх код энэ нэг файлд байна.
+- `chat.js`: чат туслахын цонх.
+- `worker/index.js`: чат туслахын сервер тал (Cloudflare Workers AI, API түлхүүргүй).
+- `wrangler.jsonc`, `.assetsignore`: Cloudflare-ийн тохиргоо.
 - `img/`: загварын зураг (нүүр, баннер, UC, лого) ба фонт.
 
 ## Хуудаснууд
