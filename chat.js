@@ -17,6 +17,10 @@ const D=$("#kzc"),L=$("#kzl"),F=$("#kzf"),inp=F.querySelector("input"),send=F.qu
 let msgs=[],busy=false;
 // Үндсэн хуудасны focusin цэс нуудаг тул чатны талбарт хамаарахгүй
 ["focusin","focusout"].forEach(e=>D.addEventListener(e,x=>x.stopPropagation()));
+// Утасны гар (keyboard) гарахад цонхыг харагдаж байгаа хэсэгт нь багтаана, эс бөгөөс бичих талбар доор нь орно
+const vv=window.visualViewport,fit=()=>{if(!vv||!D.open)return;const kb=innerHeight-vv.height>120||vv.height<520,h=Math.round(kb?vv.height:Math.min(640,vv.height*.86));D.style.cssText=`height:${h}px;max-height:none;top:${Math.round(vv.offsetTop+vv.height-h)}px;bottom:auto;margin:0 auto`;L.scrollTop=L.scrollHeight};
+if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+inp.addEventListener("focus",()=>setTimeout(fit,300));
 const add=(t,c="")=>{const p=document.createElement("p");p.className=c;p.textContent=t;L.append(p);L.scrollTop=L.scrollHeight;return p};
 const btns=l=>{if(!l.length)return;const d=document.createElement("div");d.className="kb";l.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;d.append(b)});L.append(d);L.scrollTop=L.scrollHeight};
 const to=p=>()=>{D.close();go(p)};
@@ -36,7 +40,7 @@ async function askAi(t){
   w.remove();add(j.text);msgs.push({r:"a",t:j.text});btns((j.btn||[]).map(mk).filter(Boolean))
  }catch(e){w.remove();msgs.pop();inp.value=inp.value||t;add(ERR[e&&e.k]||"Туслах одоо хариулж чадсангүй. Доорх товчоор үргэлжлүүлээрэй.","w");btns([mk({k:"rent"}),mk({k:"msg"})].filter(Boolean))}
  busy=send.disabled=false}
-$("#kzb").onclick=()=>{D.showModal();if(!L.children.length){add("Сайн байна уу! Сул данс, үнэ, UC, захиалах аргын талаар асуугаарай.");btns(["Сул данс байна уу?","Шөнийн түрээс хэд вэ?","Яаж захиалах вэ?"].map(t=>[t,()=>askAi(t)]))}};
+$("#kzb").onclick=()=>{D.showModal();fit();if(!L.children.length){add("Сайн байна уу! Сул данс, үнэ, UC, захиалах аргын талаар асуугаарай.");btns(["Сул данс байна уу?","Шөнийн түрээс хэд вэ?","Яаж захиалах вэ?"].map(t=>[t,()=>askAi(t)]))}};
 D.querySelector(".kh button").onclick=()=>D.close();
 D.addEventListener("click",e=>{if(e.target==D)D.close()});
 F.onsubmit=e=>{e.preventDefault();askAi(inp.value)};
