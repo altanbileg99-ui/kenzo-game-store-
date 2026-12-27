@@ -40,7 +40,7 @@ async function askAi(t){
   const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({msgs:msgs.slice(-8),cat:cat()}),signal:AbortSignal.timeout(45000)}),j=await r.json();
   if(!r.ok)throw{k:j.error};
   w.remove();add(j.text);msgs.push({r:"a",t:j.text});btns((j.btn||[]).map(mk).filter(Boolean))
- }catch(e){w.remove();msgs.pop();inp.value=inp.value||t;add(ERR[e&&e.k]||"Туслах одоо хариулж чадсангүй. Доорх товчоор үргэлжлүүлээрэй.","w");btns([mk({k:"rent"}),mk({k:"msg"})].filter(Boolean))}
+ }catch(e){w.remove();msgs.pop();if(!F.hidden)inp.value=inp.value||t;add(ERR[e&&e.k]||"Туслах одоо хариулж чадсангүй. Доорх товчоор үргэлжлүүлээрэй.","w");btns([mk({k:"rent"}),mk({k:"msg"})].filter(Boolean))}
  busy=send.disabled=false}
 /* БЭЛЭН АСУУЛТ: хариултыг сайтын мэдээллээс шууд гаргана. */
 const adForm=["Зар оруулах",()=>{hide();go("sell");setTimeout(toForm,400)}];
@@ -62,7 +62,15 @@ const LOAD=()=>["Мэдээлэл ачаалж байна. Хэдэн секун
 QA.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{if(busy)return;const u=add(t,"u"),[x,l]=cloud.loaded?f():LOAD();add(x);btns(l.filter(Boolean));if(cloud.loaded)msgs.push({r:"u",t},{r:"a",t:x.slice(0,500)});L.scrollTop=u.offsetTop-L.offsetTop-8};$("#kzq div").append(b)});
 $("#kzb").onclick=()=>{show();if(!L.children.length)add("Сайн байна уу! Доорх асуултаас сонгоход хариултыг нь шууд гаргана.")};
 /* Дарсан агшинд нь талбарыг нээж, гарыг шууд гаргана */
-$("#kza").onclick=()=>{F.hidden=false;inp.focus()};
+/* Зарим утсанд хуудасны талбарт бичсэн үсэг гарахгүй гацдаг тул мэдрэгч дэлгэцтэй төхөөрөмжид системийн бичих цонх ашиглана.
+   Апп доторх зарим хөтөч prompt-ыг дэмждэггүй (шууд null буцаана): тэр үед л талбарыг нээнэ */
+const field=()=>{F.hidden=false;inp.focus()};
+$("#kza").onclick=()=>{
+ if(busy)return;
+ if(!matchMedia("(pointer:coarse)").matches)return field();
+ const t0=performance.now();let t=null;try{t=prompt("AI туслахаас юу асуух вэ?","")}catch(e){}
+ if(t===null){if(performance.now()-t0<150)field();return}
+ askAi(t)};
 const sub=()=>{const t=inp.value;inp.blur();askAi(t)};send.onclick=sub;inp.addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();sub()}});
 D.querySelector(".kh button").onclick=()=>hide();
 })();
