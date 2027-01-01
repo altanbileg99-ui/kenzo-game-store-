@@ -1,4 +1,5 @@
 /* KENZO чат туслах. Сайтын файлууд өөрөө үйлчилнэ, энд зөвхөн /api/chat ирнэ. */
+import { pushAll } from "./push.js";
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const MAX_BODY = 40000;
 
@@ -98,8 +99,24 @@ async function chat(req, env) {
   } catch { return json({ error: "ai" }, 503); }
 }
 
+/* Захиалга, баримт, зар ирэхэд админы утсанд мэдэгдэнэ. Гарчгийг сервер өөрөө сонгоно */
+const TITLES = { order: "Шинэ захиалга 🛒", paid: "Төлбөрийн баримт ирлээ 💰", ad: "Шинэ зар ирлээ", test: "KENZO туршилт ✓" };
+async function push(req, env) {
+  if (req.method != "POST") return json({ error: "method" }, 405);
+  if (req.headers.get("origin") !== new URL(req.url).origin) return json({ error: "origin" }, 403);
+  const { success } = await env.LIMIT.limit({ key: "push:" + (req.headers.get("cf-connecting-ip") || "x") });
+  if (!success) return json({ error: "limit" }, 429);
+  const raw = await req.text(); if (raw.length > 2000) return json({ error: "size" }, 413);
+  let b; try { b = JSON.parse(raw); } catch { return json({ error: "json" }, 400); }
+  if (!Object.hasOwn(TITLES, b?.k)) return json({ error: "kind" }, 400);
+  if (!env.PUSH_KEY) return json({ error: "key" }, 503);
+  try { return json(await pushAll(env, { t: TITLES[b.k], m: str(b.m, 200), g: str(b.g, 20) })); }
+  catch (e) { console.error(String(e)); return json({ error: "push" }, 502); }
+}
+
 export default {
   async fetch(req, env) {
+    if (new URL(req.url).pathname == "/api/push") return push(req, env);
     if (new URL(req.url).pathname == "/api/chat") return chat(req, env);
     return env.ASSETS.fetch(req);
   }
