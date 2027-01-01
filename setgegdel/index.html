@@ -197,6 +197,8 @@ let wasOpen=isOpen();setInterval(()=>{const c=$("#cd");if(c)c.textContent=left()
 (()=>{const c=$("#snow"),x=c.getContext("2d"),q=matchMedia("(prefers-reduced-motion:reduce)").matches;let F=[];const fit=()=>{const d=Math.min(2,devicePixelRatio||1);c.width=c.clientWidth*d;c.height=c.clientHeight*d;F=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:(1+Math.random()*2.6)*d,v:.02+Math.random()*.04,p:Math.random()*6}))};fit();addEventListener("resize",fit);let l=0;const f=t=>{const s=Math.min(.05,(t-l)/1000);l=t;x.clearRect(0,0,c.width,c.height);x.fillStyle="rgba(255,255,255,.85)";for(const o of F){o.y=(o.y+o.v*s*2)%1;x.beginPath();x.arc(((o.x+Math.sin(t/1700+o.p)*.018)%1)*c.width,o.y*c.height*.8,o.r,0,7);x.fill()}if(!q)requestAnimationFrame(f)};requestAnimationFrame(f)})();
 
 (async()=>{const q=new URLSearchParams(location.search),ID=/^[A-Za-z0-9]{10}$/;$("#tree").innerHTML=treeArt();
+ /* Сэтгэгдлийн гацуурыг сайтаас авсан (2027-01-01). Зөвхөн админ хэсгийн нууц линкээр нээгдэнэ */
+ if(!/^#k=/.test(location.hash)&&!ls.g("mine")){location.replace("../");return}
  try{const m=await api("/kz/stree/items/id.json");if(ID.test(m||""))main=m}catch(e){}
  const t=main;
  if(!t){draw();return}
