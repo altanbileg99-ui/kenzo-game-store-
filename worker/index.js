@@ -1,5 +1,5 @@
 /* KENZO чат туслах. Сайтын файлууд өөрөө үйлчилнэ, энд зөвхөн /api/chat ирнэ. */
-import { pushAll } from "./push.js";
+import { pushAll, rentEnds } from "./push.js";
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const MAX_BODY = 40000;
 
@@ -119,5 +119,8 @@ export default {
     if (new URL(req.url).pathname == "/api/push") return push(req, env);
     if (new URL(req.url).pathname == "/api/chat") return chat(req, env);
     return env.ASSETS.fetch(req);
+  },
+  async scheduled(ev, env) {
+    await rentEnds(env, Math.floor(ev.scheduledTime / 60000) * 60000);
   }
 };

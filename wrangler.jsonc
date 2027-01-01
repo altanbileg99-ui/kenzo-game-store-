@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-17",
   // Dashboard дээрх одоогийн тохиргоог хэвээр үлдээнэ
   "keep_vars": true,
+  // Минут бүр дуусах түрээсийг шалгаж, админд мэдэгдэнэ
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   "assets": { "directory": "./", "binding": "ASSETS" },
   // Чат туслахын тархи: Cloudflare Workers AI. API түлхүүр шаардахгүй

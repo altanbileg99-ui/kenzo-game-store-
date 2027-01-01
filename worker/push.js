@@ -1,5 +1,5 @@
 /* Админы утас руу шууд мэдэгдэл (Web Push: RFC 8291, 8292). Нууц түлхүүр: PUSH_KEY (Cloudflare secret, JWK) */
-const DB = "https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app/kz/push/items.json";
+const KZ = "https://kenzo-game-store-default-rtdb.asia-southeast1.firebasedatabase.app/kz/", DB = KZ + "push/items.json";
 const HOSTS = /^(fcm\.googleapis\.com|web\.push\.apple\.com|[\w.-]+\.push\.services\.mozilla\.com|[\w.-]+\.notify\.windows\.com)$/;
 const E = new TextEncoder();
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -37,4 +37,19 @@ export async function pushAll(env, msg) {
     } catch (e) { console.error("push", String(e)); return 0; }
   }));
   return { devices: subs.length, sent: res.filter(c => c >= 200 && c < 300).length };
+}
+
+/* Минут бүр: дараагийн 1 минутад дуусах түрээсийг олж, яг дуусах үед нь мэдэгдэнэ.
+   Дансны зураг том тул жагсаалтыг бүтнээр татахгүй, зөвхөн дуусах цагийг уншина */
+export async function rentEnds(env, from, wait = ms => new Promise(r => setTimeout(r, ms))) {
+  const get = async q => { const r = await fetch(KZ + q); if (!r.ok) throw new Error("db " + r.status); return r.json(); };
+  const ids = Object.keys(await get("rent/items.json?shallow=true") || {}).filter(k => /^\d{1,4}$/.test(k)).slice(0, 45);
+  const due = (await Promise.all(ids.map(async i => ({ i, u: Number(await get(`rent/items/${i}/until.json`)) || 0 })))).filter(x => x.u > from && x.u <= from + 60000);
+  await Promise.all(due.map(async x => {
+    const [busy, name, ord] = await Promise.all(["busy", "name", "ord"].map(f => get(`rent/items/${x.i}/${f}.json`)));
+    if (!busy) return;
+    await wait(Math.max(0, x.u - Date.now()));
+    await pushAll(env, { t: "Түрээсийн хугацаа дууслаа ⏰", m: `${String(name || "Данс").slice(0, 80)}${ord ? " · " + String(ord).slice(0, 10) : ""}. Дансныхаа нууц үгийг солиорой.`, g: "end" + x.i });
+  }));
+  return due.length;
 }

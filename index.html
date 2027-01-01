@@ -379,7 +379,7 @@ setInterval(()=>{const k=rent.filter(isBusy).map(a=>a.id).join();if(k!=lastBusy)
 /* Дууссан захиалгыг админ хуудас нээлттэй үед хаана */
 async function sweep(){if(!admin||working||!cloud.loaded)return;const o=orders.find(o=>{if(o.status!="ok")return false;const a=rent.find(x=>x.id==o.acc);return a&&a.ord==o.code&&a.until&&Date.now()>=a.until});if(!o)return;working=true;try{await fbEnd(o)}catch(e){console.error(e)}finally{working=false}}
 
-/* УТАСНЫ МЭДЭГДЭЛ (ntfy.sh). Хувийн мэдээлэл явуулахгүй */
+/* УТАСНЫ МЭДЭГДЭЛ (Web Push, worker/push.js). Түрээс дуусахыг сервер өөрөө мэдэгдэнэ */
 const VKEY="BBbJrToaH_s_b5Tga5XfeW-A5WxOkSZfzcyhkcZ9crLnc00sWiQ_6ovr2hcZt1jw3RAf7A0wWEuO8vNBvnb5E6Q";
 let pushL=[],pushMe=""; // pushL: мэдэгдэл авах төхөөрөмжүүд (kz/push), pushMe: энэ төхөөрөмж
 const pushOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -397,16 +397,8 @@ async function pushOn(b){b.disabled=true;b.textContent="Асааж байна...
 async function pushTest(){const r=await tell("test","Захиалга ирэх бүрд утсанд чинь ингэж мэдэгдэнэ.");toast(r&&r.sent?"Туршилтын мэдэгдэл явлаа ✓":"Туршилт явсангүй. Дахин оролдоно уу.",r&&r.sent?"#1b8449":"")}
 async function pushOff(b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж унтраа";return}const l=pushL.filter(x=>x.e!=pushMe);if(await store.set("push",l)){pushL=l;try{const g=await navigator.serviceWorker.getRegistration("/push-sw.js"),s=g&&await g.pushManager.getSubscription();s&&await s.unsubscribe()}catch(e){}pushMe="";render()}}
 const pushHere=()=>!!pushMe&&pushL.some(x=>x.e==pushMe);
-function pushHtml(){return pushHere()?`<p class="free">Энэ утсанд асаалттай</p><p class="hint">Захиалга үүсэх, баримт, шинэ зар ирэх бүрд сайт хаалттай байсан ч мэдэгдэнэ.</p><div class="two"><button class="btn alt" onclick="pushTest()">Туршиж үзэх</button><button class="btn alt" onclick="pushOff(this)">Унтраах</button></div>`:!pushOk()||inApp?`<p class="wait">Энэ хөтөч дэмжихгүй байна</p><p class="hint">Сайтаа Chrome дээр нээж, админаар нэвтрээд энэ хэсэгт дахин орно уу.</p>`:`<p class="hint">Захиалга ирмэгц утас чинь дуугарна. Тусдаа апп хэрэггүй.</p><button class="btn big" onclick="pushOn(this)">Мэдэгдэл асаах</button>`}
+function pushHtml(){return pushHere()?`<p class="free">Энэ утсанд асаалттай</p><p class="hint">Захиалга, баримт, шинэ зар ирэх, түрээс дуусах бүрд сайт хаалттай байсан ч мэдэгдэнэ.</p><div class="two"><button class="btn alt" onclick="pushTest()">Туршиж үзэх</button><button class="btn alt" onclick="pushOff(this)">Унтраах</button></div>`:!pushOk()||inApp?`<p class="wait">Энэ хөтөч дэмжихгүй байна</p><p class="hint">Сайтаа Chrome дээр нээж, админаар нэвтрээд энэ хэсэгт дахин орно уу.</p>`:`<p class="hint">Захиалга ирмэгц утас чинь дуугарна. Тусдаа апп хэрэггүй.</p><button class="btn big" onclick="pushOn(this)">Мэдэгдэл асаах</button>`}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data=="orders"){adm="ord";if(location.hash=="#admin")render();else go("admin")}});
-async function notify(title,message,at){
- if(!ntf.topic)return false;
- const url=location.origin+location.pathname+"?adm=ord#admin",send=()=>fetch("https://ntfy.sh/",{method:"POST",keepalive:true,body:JSON.stringify({topic:ntf.topic,title,message,priority:5,tags:["crown"],click:url,actions:[{action:"view",label:"Шалгаж баталгаажуулах",url}],...(at?{delay:String(Math.floor(at/1000))}:{})})});try{let r=await send().catch(()=>null);if(!r||!r.ok){await new Promise(x=>setTimeout(x,1500));r=await send()}return r.ok}catch(e){console.error("Мэдэгдэл явсангүй",e);return false}
-}
-async function ntfOn(){const t="kenzo-"+[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(36).padStart(2,"0")).join("");if(await store.set("notify",{topic:t})){ntf={topic:t};render()}}
-async function ntfOff(b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж унтраа";return}if(await store.set("notify",{off:true})){ntf={};render()}}
-async function ntfTest(){toast(await notify("Туршилт ✓","KENZO мэдэгдэл ажиллаж байна")?"Явууллаа. Утсанд чинь дуугарах ёстой":"Явсангүй. Интернетээ шалгана уу.","#3a4160")}
-function ntfHtml(){return ntf.topic?`<p class="free">Асаалттай</p><p class="hint">1. Google Play-ээс <b>ntfy</b> апп суулгана.<br>2. Доорх товчоор нээгээд бүртгүүлнэ. Эсвэл аппад + дараад энэ нэрийг тавина.<br>3. Аппад мэдэгдэл явуулах зөвшөөрөл өгнө.</p>${kv("Нэр",ntf.topic,1)}<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="ntfy://ntfy.sh/${esc(ntf.topic)}">ntfy апп дээр нээх</a><div class="two"><button class="btn alt" onclick="ntfTest()">Туршиж үзэх</button><button class="btn alt" onclick="ntfOff(this)">Унтраах</button></div>`:`<p class="hint">Шинэ захиалга, төлбөрийн баримт, шинэ зар ирэхэд болон түрээс дуусахад утсанд чинь дуугарна.</p><button class="btn" onclick="ntfOn()">Мэдэгдэл асаах</button>`}
 
 /* ЗАХИАЛГА: wait → paid (баримт ирсэн) → ok (админ баталсан) → done */
 const HOLD=18e5,HOLDP=216e5; // төлөх хүртэл 30 минут, баримтын дараа 6 цаг барина
@@ -828,7 +820,6 @@ async function okOrder(u,k){const o=findO(u,k),n=noteOf(u,k),e=document.getEleme
  let t=fromLocal(e.value);if(e.value==e.defaultValue&&t)t=endOf(o); // өөрчлөөгүй бол яг одооноос тоолно
  if(t&&t<=Date.now())return toast("Дуусах цаг өнгөрсөн байна. Дахин сонгоно уу.");
  if(await job(()=>fbOk(o,n,t),"Баталгаажлаа ✓ Данс түрээслэгдсэн боллоо")){
-  if(t&&t-Date.now()>15000&&t-Date.now()<71*H)notify("Түрээс дууслаа",`${o.name} · ${o.code}. Дансныхаа нууц үгийг солиорой.`,t);
   render()}}
 async function noOrder(u,k,b){if(!b.dataset.a){b.dataset.a=1;b.textContent="Дахин дарж татгалз";return}const o=findO(u,k),n=noteOf(u,k);if(await job(()=>fbNo(o,n),"Татгалзлаа"))render()}
 async function endOrder(u,k){const o=findO(u,k);if(await job(()=>fbEnd(o),"Дууслаа ✓ Данс сул боллоо"))render()}
