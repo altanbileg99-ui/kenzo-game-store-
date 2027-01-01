@@ -121,6 +121,6 @@ export default {
     return env.ASSETS.fetch(req);
   },
   async scheduled(ev, env) {
-    await rentEnds(env, Math.floor(ev.scheduledTime / 60000) * 60000);
+    await rentEnds(env, ev.scheduledTime);
   }
 };

@@ -113,6 +113,13 @@ input[type=file]{padding:6px;color:var(--mut);font-size:14px}input[type=file]::f
 .inf{font-size:24px;line-height:1.25;margin:2px 0 4px!important}.inf+.sum{font-size:28px}
 .acc{display:flex;gap:14px;align-items:center}.acc .ava{flex:none;width:52px;height:52px;font-size:22px}.acc b{overflow-wrap:anywhere}
 .btn.big{min-height:52px;font-size:17px}a.btn.big{display:flex;align-items:center;justify-content:center;text-decoration:none}
+/* НЭМЭЛТ: зураг томруулах, нүүрний сул данс, ачаалах үеийн хэлбэр, захиалгын доод мөр */
+.card .img{aspect-ratio:4/3}.zm{position:absolute;inset:0;width:100%;background:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:7px}.zm .ic{width:34px;height:34px;padding:8px;border-radius:9px;background:#06070dbf}
+#zv{margin:0;border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;color:#fff}#zv[open]{display:flex;flex-direction:column}#zv div{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px}#zv b{flex:1;min-width:0;overflow-wrap:anywhere}#zv div button{background:#262a3b;width:48px;height:48px;border-radius:50%;font-size:26px;line-height:1}#zs{flex:1;min-height:0;overflow:auto;display:grid;padding:0!important}#zs img{width:100%;height:100%;object-fit:contain;min-height:0}#zs.big img{width:240%;height:auto;max-width:none;align-self:center}#zv p{text-align:center;color:var(--mut);font-size:13px;padding:10px}
+.sk{pointer-events:none}.sk .img,.sk u{background:#171b2a;animation:sk 1.2s ease-in-out infinite alternate}.sk u{display:block;height:14px;border-radius:5px;margin:4px 0}.sk u:last-child{height:42px;border-radius:9px;margin-top:10px}@keyframes sk{to{background:#242a3f}}@media(prefers-reduced-motion:reduce){.sk .img,.sk u{animation:none}}
+#hot{padding:22px 14px 4px}#hot h2{margin:0}.hh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.hh button{background:none;color:var(--gold);font-weight:700;min-height:44px}.hr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:0 14px 4px;scroll-padding:14px}.hr::-webkit-scrollbar{display:none}.hr button{flex:0 0 68%;max-width:270px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0}.hr button:only-child{flex-basis:100%;max-width:none}.hr .img{height:auto;aspect-ratio:16/10;position:relative}.hr span.t{display:block;padding:11px 13px 13px}.hr b{display:block;overflow-wrap:anywhere}.hr small{color:var(--mut);font-size:14px}.hr small em{font-style:normal;color:var(--gold);font-weight:800}
+.how{list-style:none;padding:0;margin:26px 0 0;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:12px;padding-bottom:16px;position:relative}.how li::before{content:counter(n);width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:900;font-size:18px;z-index:1}.how li:not(:last-child)::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}.how p{color:var(--mut);font-size:14px}
+.bar2{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);background:var(--card);margin:0 -12px -12px;padding:4px 12px 12px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;z-index:2}
 </style>
 <link rel="preload" as="image" href="img/home.webp">
 </head>
@@ -120,6 +127,7 @@ input[type=file]{padding:6px;color:var(--mut);font-size:14px}input[type=file]::f
 <header id="hd" hidden></header>
 <div id="srch" hidden><input id="sq" type="search" placeholder="Хайх..." aria-label="Хайх" oninput="q=this.value.trim().toLowerCase();page=1;drawList()"></div>
 <dialog id="mn" aria-label="Цэс" onclick="if(event.target==this||event.target.closest('a'))this.close()"></dialog>
+<dialog id="zv" aria-label="Томруулсан зураг"></dialog>
 <main id="app"></main>
 <!-- Google уншдаг текст: зөвхөн Нүүр хуудсанд харагдана -->
 <!-- Midman: админ хэсгээс оруулна, хоосон бол харагдахгүй -->
@@ -172,7 +180,8 @@ async function testCloud(){
 
 let rent=[],sells=[],uc=[]; // Firebase-ээс ирнэ
 /* Жагсаалт ачаалж дуусаагүй, эсвэл хоосон үеийн мэдэгдэл */
-const listMsg=(l,e)=>cloud.loaded?(l.length?"":`<div class="box"><p class="hint">${e}</p></div>`):`<div class="box load" role="status">${cloud.fail||cloud.slow?`<p class="hint">${cloud.fail?"Мэдээлэл уншиж чадсангүй.":"Интернет удаан байна. Түр хүлээнэ үү."}</p><button class="btn alt" onclick="location.reload()">Дахин ачаалах</button>`:`<i></i><p class="hint">Ачаалж байна...</p>`}</div>`;
+const SKEL=`<div class="grid" role="status" aria-label="Ачаалж байна">${`<div class="card sk"><div class="img"></div><div class="cb"><u style="width:70%"></u><u style="width:45%"></u><u></u></div></div>`.repeat(4)}</div>`;
+const listMsg=(l,e)=>!cloud.loaded&&!cloud.fail&&!cloud.slow?SKEL:cloud.loaded?(l.length?"":`<div class="box"><p class="hint">${e}</p></div>`):`<div class="box load" role="status">${cloud.fail||cloud.slow?`<p class="hint">${cloud.fail?"Мэдээлэл уншиж чадсангүй.":"Интернет удаан байна. Түр хүлээнэ үү."}</p><button class="btn alt" onclick="location.reload()">Дахин ачаалах</button>`:`<i></i><p class="hint">Ачаалж байна...</p>`}</div>`;
 setTimeout(()=>{if(!cloud.loaded){cloud.slow=true;if(["#rent","#sell","#uc"].includes(location.hash))softRender()}},12000);
 let links=store.get("links",{fb:"https://facebook.com/",ms:"https://m.me/"});
 let admin=false,page=1,first=true;
@@ -243,9 +252,9 @@ async function gtLive(){const E=()=>document.querySelectorAll(".gtc");if(!E().le
  try{const r=await fetch(window.kzDb+"/orns/"+shopTree+".json?shallow=true");if(!r.ok)return;gtN=Object.keys(await r.json()||{}).length;E().forEach(e=>{e.querySelector(".gtp").innerHTML=gtBar();if(gtN>=GOAL)e.querySelector("a").textContent="Гацуур харах"})}catch(e){}}
 const views={
 home(){const b=(l,t,w,h,a,f)=>`<button class="hs" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%" aria-label="${a}" onclick="${f}"></button>`;
-  return `<div class="hm"><h1 class="sr">KENZO GAME STORE: PUBG Mobile дэлгүүр. Таны тоглоомын ертөнцийг илүү хүчирхэг болгоё!</h1><img src="img/home.webp" width="1248" height="2277" alt="">${b(1,4,16,8,"Цэс","openMenu()")}${b(83,.5,16,9,"Профайл","go('admin')")}${b(11,59,23,14,"Аккаунт худалдаа","go('sell')")}${b(39,59,22,14,"Аккаунт түрээс","go('rent')")}${b(67,59,22,14,"UC худалдаа","go('uc')")}${b(13,74,73,8.5,"Дэлгүүрт нэвтрэх","go('rent')")}</div><div class="pad">${gtCard()}</div>`},
+  return `<div class="hm"><h1 class="sr">KENZO GAME STORE: PUBG Mobile дэлгүүр. Таны тоглоомын ертөнцийг илүү хүчирхэг болгоё!</h1><img src="img/home.webp" width="1248" height="2277" alt="">${b(1,4,16,8,"Цэс","openMenu()")}${b(83,.5,16,9,"Профайл","go('admin')")}${b(11,59,23,14,"Аккаунт худалдаа","go('sell')")}${b(39,59,22,14,"Аккаунт түрээс","go('rent')")}${b(67,59,22,14,"UC худалдаа","go('uc')")}${b(13,74,73,8.5,"Дэлгүүрт нэвтрэх","go('rent')")}</div><div id="hot"></div><div class="pad">${gtCard()}</div>`},
  /* Эхний удаа 14 секунд хөдлөхгүй байвал дэлгүүр рүү өөрөө орно */
- home_init(){if(first&&!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setTimeout(()=>{if(scrollY<40&&!$("#mn").open){first=false;go("rent")}},14000)},
+ home_init(){drawHot();if(first&&!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setTimeout(()=>{if(scrollY<40&&!$("#mn").open){first=false;go("rent")}},14000)},
  rent(){const fr=rent.filter(a=>!isBusy(a)&&!held(a.id)).length,sp=canSpin().length>0;return `${ban("rent",1224,333,"Аккаунт түрээс. Тоглоомоо түрээсэлж, туршаад үз!")}${orderLinks()}${sp?spinBox():""}
   ${myRef()?`<div class="box"><b>🎁 Найзынхаа урилгаар орж ирлээ</b><p class="hint">Доороос дансаа сонгоод захиалаарай. Төлбөр баталгаажмагц найзад чинь 1 үнэгүй цаг орно.</p></div>`:""}${cloud.loaded&&rent.length?`<div class="top"><p>${fr?`${fr} данс сул байна`:"Одоо сул данс алга"}<small>${fr?"Сонгоод шууд захиална":"Мэдэгдэл асаавал сул болоход хэлнэ"}</small></p></div>`:""}${chips("rTerm",rTerm,[["","Бүх хугацаа"],["h","1 цаг"],["n","Шөнө"],["d","1 өдөр"]])}<div id="list">${listRent()}</div>${sp?"":spinBox()}${inviteBox()}${reviewBox()}`},
  cart(){const m=myOrders();return `<h2 class="pt">Миний захиалга</h2>${m||`<div class="box"><b>Идэвхтэй захиалга алга</b><p class="hint">Түрээслэх дансаа сонгоход захиалга чинь энд гарна.</p><button class="btn big" style="margin-top:8px" onclick="go('rent')">Данс сонгох</button></div>`}${m?`<button class="btn alt" onclick="go('rent')">Өөр данс үзэх</button>`:""}`},
@@ -260,8 +269,8 @@ home(){const b=(l,t,w,h,a,f)=>`<button class="hs" style="left:${l}%;top:${t}%;wi
   <div id="oqw"><label class="fl" for="oq" id="oql"></label><div class="qty"><button type="button" aria-label="Нэгээр хасах" onclick="stepQ(-1)">−</button><input id="oq" type="number" inputmode="numeric" min="1" max="24" value="1" oninput="calcOrder()"><button type="button" aria-label="Нэгээр нэмэх" onclick="stepQ(1)">+</button></div></div>
   <label class="fl" for="ow">Хэзээ эхлэх вэ?</label><input id="ow" maxlength="60" value="Одоо"><div class="quick">${["Одоо","1 цагийн дараа","Орой"].map(t=>`<button type="button" onclick="$('#ow').value=this.textContent">${t}</button>`).join("")}</div>
   <label class="fl" for="oc">Утас эсвэл Facebook нэр</label><input id="oc" maxlength="100" placeholder="Зөвхөн админд харагдана">
-  <div class="kv" style="border:0"><span>Нийт төлөх</span><span class="sum" id="ot"></span></div><p class="free" id="os" aria-live="polite"></p>
-  <button class="btn big" id="ob" style="margin-top:10px" onclick="makeOrder()">Захиалга үүсгэх</button></div>${back}`},
+  <div class="bar2"><div class="kv" style="border:0"><span>Нийт төлөх</span><span class="sum" id="ot"></span></div><p class="free" id="os" aria-live="polite"></p>
+  <button class="btn big" id="ob" style="margin-top:4px" onclick="makeOrder()">Захиалга үүсгэх</button></div></div>${back}`},
  order_init(){if($("#ok"))calcOrder()},
  sell(){return `${ban("sell",1230,333,"Аккаунт худалдаа. Өөрийн дуртай аккаунтаа худалдаж ав!")}<div class="top"><p>${cloud.loaded?sells.length+" данс зарагдаж байна":"Зарын жагсаалт"}</p><button class="btn alt" onclick="toForm()">Зар оруулах</button></div>${chips("sCat",sCat,[["","Бүх зар"],...CATS.map(c=>[c,c])])}<div id="list">${listSell()}</div><h2 class="sec" id="post">Өөрийн дансаа зарах</h2>
   ${user?`<div class="box" id="sform"><b>Зар оруулах</b><p class="hint">Админ баталгаажуулсны дараа сайт дээр гарна.</p>
@@ -316,6 +325,10 @@ async function saveEdit(){
  editing=null;render()}
 /* MIDMAN (kz/team): 3 хүртэл хүн {n:нэр, r:үүрэг, l:Facebook линк, i:зураг} */
 let team=[];
+/* НҮҮР: одоо сул байгаа данс, түрээслэх алхам */
+function drawHot(){const e=$("#hot");if(!e)return;const l=rent.filter(a=>!isBusy(a)&&!held(a.id)&&opts(a).length).slice(0,8);
+ const h=(l.length?`<div class="hh"><h2>Одоо сул данс</h2><button onclick="go('rent')">Бүгдийг үзэх</button></div><div class="hr">${l.map(a=>{const o=opts(a)[0];return `<button onclick="pay.acct?openOrder(${Number(a.id)}):go('rent')">${imgTag(a.img,"",'<span class="st free">Сул</span>')}<span class="t"><b>${esc(a.name)}</b><small>${esc(o.short)} <em>${fmt(o.price)}</em></small></span></button>`}).join("")}</div>`:"")+`<h2 style="margin-top:26px">Хэрхэн түрээслэх вэ?</h2><ol class="how" style="margin-top:14px"><li><div><b>Дансаа сонгоно</b><p>Сул данснаас сонгоод хугацаагаа тохируулна.</p></div></li><li><div><b>Төлбөрөө шилжүүлнэ</b><p>Дансаар төлөөд баримтынхаа зургийг илгээнэ.</p></div></li><li><div><b>Нэвтэрч тоглоно</b><p>Төлбөр баталгаажмагц Messenger-ээр дансанд оруулж өгнө.</p></div></li></ol>`;
+ if(e._h!==h){const x=e.querySelector(".hr"),y=x?x.scrollLeft:0;e.innerHTML=h;e._h=h;const z=e.querySelector(".hr");if(z)z.scrollLeft=y}}
 const fbUrl=v=>{v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v))v="https://"+v.replace(/^\/+/,"");try{const u=new URL(v);u.protocol="https:";return /(^|\.)(facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com|instagram\.com)$/i.test(u.hostname)&&u.pathname.length>1?u.href:""}catch(e){return""}};
 function drawTeam(){const e=$("#team"),l=team.filter(m=>m&&m.n&&fbUrl(m.l));e.hidden=!l.length||(location.hash||"#home")!="#home";
  e.innerHTML=l.length?`<div class="box"><h2>🤝 Midman</h2><p class="hint">Аккаунт зарах, авахдаа эдгээр хүмүүсээр дамжуулж болно. Хуурамч хүнээс сэргийлж, зөвхөн эндхийн линкээр холбогдоорой.</p><div class="team">${l.map(m=>{const i=safeImg(m.i);return `<a href="${esc(fbUrl(m.l))}" target="_blank" rel="noopener">${i?`<img src="${i}" alt="">`:`<span class="ava">${esc([...m.n][0].toUpperCase())}</span>`}<b>${esc(m.n)}</b>${m.r?`<small>${esc(m.r)}</small>`:""}<span class="fbk">Facebook</span></a>`}).join("")}</div></div>`:""}
@@ -807,7 +820,7 @@ function newOrd(){const l=orders.filter(o=>["wait","paid"].includes(o.status)),k
 const findO=(u,k)=>orders.find(o=>o.uid==u&&o.key==k);
 async function makeOrder(){
  const a=rent.find(x=>x.id==ordId),p=a&&pickOpt(),qty=calcOrder(),contact=$("#oc").value.trim().slice(0,76),start=$("#ow").value.trim()||"Одоо";
- if(!a)return toast("Данс олдсонгүй.");if(!p)return toast("Түрээсийн төрлөө дахин сонгоно уу.");if(!contact)return toast("Утас эсвэл Facebook нэрээ бичнэ үү.");
+ if(!a)return toast("Данс олдсонгүй.");if(!p)return toast("Түрээсийн төрлөө дахин сонгоно уу.");if(!contact){const c=$("#oc");c.scrollIntoView({block:"center"});c.focus({preventScroll:true});return toast("Утас эсвэл Facebook нэрээ бичнэ үү.")}
  const z=priced(p,qty),b=$("#ob"),code="K"+(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);b.disabled=true;b.textContent="Үүсгэж байна...";
  const ok=await job(()=>fbOrder({acc:a.id,name:String(a.name).slice(0,80),term:p.term.slice(0,40),kind:p.kind,qty:z.qty,total:z.total,contact:contact+(z.s?" [s:"+z.s+"]":"")+(myRef()?" [r:"+myRef()+"]":""),start,code,status:"wait"}),"Захиалга үүслээ ✓ Одоо төлбөрөө төлнө үү");
  if(ok){tell("order",`${a.name} · ${kindTxt({kind:p.kind,qty:z.qty,term:p.term})} · ${fmt(z.total)} · ${code}. Төлбөр хүлээж байна.`,code);render()}else{b.disabled=false;b.textContent="Захиалга үүсгэх"}
@@ -881,7 +894,9 @@ function delRent(id){dropInfo([id]);rent=rent.filter(x=>x.id!=id);store.set("ren
 function delSell(id){dropInfo([id]);sells=sells.filter(x=>x.id!=id);store.set("sells",sells);render()}
 function saveLinks(){links={fb:$("#lf").value.trim(),ms:$("#lm").value.trim()};store.set("links",links);render()}
 function readImg(id){return new Promise(res=>{const el=$("#"+id),f=el&&el.files[0];if(!f)return res("");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(f)})}
-function imgTag(s,e,x=""){return `<div class="img">${s?`<img src="${esc(s)}" alt="" loading="lazy">`:CROWN(84).replace("<svg",'<svg class="ph"')}${x}</div>`}
+function imgTag(s,e,x=""){return `<div class="img">${s?`<img src="${esc(s)}" alt="" loading="lazy">`:CROWN(84).replace("<svg",'<svg class="ph"')}${x}${s&&e?`<button class="zm" aria-label="Зургийг томруулах" onclick="zoom(this)">${I("find")}</button>`:""}</div>`}
+/* Зургийг бүтэн дэлгэцээр. Дахин дарахад ойртоно */
+function zoom(b){const i=b.parentNode.querySelector("img"),n=b.closest(".card"),d=$("#zv");d.innerHTML=`<div><b></b><button aria-label="Хаах" onclick="this.closest('dialog').close()">×</button></div><div id="zs" onclick="this.classList.toggle('big')"><img alt=""></div><p>Зураг дээр дарвал ойртоно</p>`;d.querySelector("b").textContent=n?n.querySelector(".cb b").textContent:"";d.querySelector("img").src=i.src;d.showModal()}
 async function addUC(){const n=num($("#un").value),p=num($("#up").value);if(!n)return toast("UC хэмжээгээ бичнэ үү.");if(!p)return toast("Үнээ бичнэ үү.");const img=await readImg("uf");uc.push({id:Date.now(),uc:n,price:p,img,own:!!img});store.set("uc3",uc);render()}
 function delUC(id){uc=uc.filter(x=>x.id!=id);store.set("uc3",uc);render()}
 let armed="";
@@ -920,7 +935,7 @@ onValue(ref(db,"kz"),s=>{
  const wk=JSON.stringify([v.spun||{},!!(v.wheel&&v.wheel.items&&v.wheel.items.on)])!==JSON.stringify([spun,wheelOn]);spun=v.spun||{};wheelOn=!!(v.wheel&&v.wheel.items&&v.wheel.items.on);
  const np=(v.pay&&v.pay.items)||{},nt=v.team&&v.team.items?Object.values(v.team.items):[],tc=JSON.stringify(nt)!==JSON.stringify(team);team=nt;drawTeam();
  const changed=JSON.stringify([nr,ns,nu,nl,np,nn])!==JSON.stringify([rent,sells,uc,links,pay,ntf]);
- pushL=v.push&&v.push.items?Object.values(v.push.items).filter(x=>x&&x.e):[];rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();
+ pushL=v.push&&v.push.items?Object.values(v.push.items).filter(x=>x&&x.e):[];rent=nr;sells=ns;uc=nu;links=nl;pay=np;ntf=nn;openChat();drawHot();
  if((changed||rc||tc||wk||!was)&&(location.hash||"#home")!=="#home")softRender();
 },e=>{console.error("DB унших алдаа:",e);cloud.ok=false;cloud.msg="Мэдээлэл уншиж чадсангүй. "+why(e);showCloud();toast(cloud.msg);if(!cloud.loaded){cloud.fail=true;if((location.hash||"#home")!=="#home")softRender()}});
 
