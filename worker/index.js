@@ -1,4 +1,5 @@
 /* KENZO чат туслах. Сайтын файлууд өөрөө үйлчилнэ, энд зөвхөн /api/chat ирнэ. */
+import { pics } from "./pics.js";
 import { pushAll, rentEnds } from "./push.js";
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash"];
 const MAX_BODY = 40000;
@@ -117,6 +118,7 @@ async function push(req, env) {
 export default {
   async fetch(req, env) {
     if (new URL(req.url).pathname == "/api/push") return push(req, env);
+    if (new URL(req.url).pathname.startsWith("/pic/")) return pics(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname == "/api/chat") return chat(req, env);
     return env.ASSETS.fetch(req);
   },

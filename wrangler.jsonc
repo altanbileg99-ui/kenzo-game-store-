@@ -8,6 +8,8 @@
   "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   "assets": { "directory": "./", "binding": "ASSETS" },
+  // Дансны том зургууд (worker/pics.js)
+  "kv_namespaces": [{ "binding": "PICS", "id": "94b52dae9fc14ea885ac16d1436ae429" }],
   // Чат туслахын тархи: Cloudflare Workers AI. API түлхүүр шаардахгүй
   "ai": { "binding": "AI" },
   // Нэг хүн минутад 10 асуулт
